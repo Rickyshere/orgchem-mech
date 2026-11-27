@@ -1,0 +1,83 @@
+{
+  "tag": "round5_v5_100k_52m",
+  "results": {
+    "pure": {
+      "Suite_A_Blind300": {
+        "n": 298,
+        "produced": 296,
+        "top1": 63,
+        "top1_pct": 21.14,
+        "top4": 123,
+        "top4_pct": 41.28,
+        "mech_gate": 289,
+        "mech_gate_pct": 96.98,
+        "joint": 63,
+        "joint_pct": 21.14,
+        "elapsed_s": 136.4
+      },
+      "Suite_B_Human150": {
+        "n": 150,
+        "produced": 150,
+        "top1": 17,
+        "top1_pct": 11.33,
+        "top4": 48,
+        "top4_pct": 32.0,
+        "mech_gate": 146,
+        "mech_gate_pct": 97.33,
+        "joint": 17,
+        "joint_pct": 11.33,
+        "elapsed_s": 70.1
+      },
+      "Suite_C_Fukuyama120": {
+        "n": 120,
+        "produced": 115,
+        "top1": 2,
+        "top1_pct": 1.67,
+        "top4": 3,
+        "top4_pct": 2.5,
+        "mech_gate": 104,
+        "mech_gate_pct": 86.67,
+        "joint": 2,
+        "joint_pct": 1.67,
+        "elapsed_s": 51.4
+      },
+      "Suite_D_oMe200": {
+        "n": 200,
+        "produced": 198,
+        "top1": 7,
+        "top1_pct": 3.5,
+        "top4": 18,
+        "top4_pct": 9.0,
+        "mech_gate": 195,
+        "mech_gate_pct": 97.5,
+        "joint": 7,
+        "joint_pct": 3.5,
+        "elapsed_s": 101.1
+      },
+      "Suite_E_SynEPD150": {
+        "n": 150,
+        "produced": 150,
+        "top1": 30,
+        "top1_pct": 20.0,
+        "top4": 63,
+        "top4_pct": 42.0,
+        "mech_gate": 145,
+        "mech_gate_pct": 96.67,
+        "joint": 30,
+        "joint_pct": 20.0,
+        "elapsed_s": 69.9
+      },
+      "OVERALL": {
+        "n": 918,
+        "top1": 119,
+        "top1_pct": 12.96,
+        "top4": 255,
+        "top4_pct": 27.78,
+        "mech_gate": 879,
+        "mech_gate_pct": 95.75,
+        "joint": 119,
+        "joint_pct": 12.96
+      }
+    }
+  }
+}

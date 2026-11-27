@@ -1,0 +1,14 @@
+{
+  "round": 1,
+  "explore_top1_pct": 7.0,
+  "explore_top4_pct": 15.75,
+  "harvested_verified_steps": 66,
+  "mined_hard_negatives": 170,
+  "holdout_n": 100,
+  "holdout_top1": 9,
+  "holdout_top1_pct": 9.0,
+  "holdout_top4": 15,
+  "holdout_top4_pct": 15.0,
+  "holdout_mech_gate_pct": 99.0,
+  "elapsed_s": 218.9
+}

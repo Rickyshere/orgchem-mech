@@ -1,0 +1,4758 @@
+--- PAGE 1 ---
+Electron flow matching for generative reaction
+mechanism prediction obeying conservation laws
+Joonyoung F. Joung1,2†, Mun Hong Fong1†, Nicholas Casetti1,
+Jordan P. Liles1, Ne S. Dassanayake3, Connor W. Coley1,4*
+1*Department of Chemical Engineering, Massachusetts Institute of
+Technology, 77 Massachusetts Ave., Cambridge, 02139, Massachusetts,
+United States.
+2Department of Chemistry, Kookmin University, 77 Jeongneung-ro,
+Seongbuk-gu, Seoul, 02707, Republic of Korea.
+3Department of Chemistry, Massachusetts Institute of Technology, 77
+Massachusetts Ave., Cambridge, 02139, Massachusetts, United States.
+4Department of Electrical Engineering and Computer Science,
+Massachusetts Institute of Technology, 77 Massachusetts Ave.,
+Cambridge, 02139, Massachusetts, United States.
+*Corresponding author(s). E-mail(s): ccoley@mit.edu;
+Contributing authors: jjoung@mit.edu; fong410@mit.edu;
+ncasetti@mit.edu; jliles@mit.edu; nedassa@mit.edu;
+†These authors contributed equally to this work.
+Abstract
+Central to our understanding of chemical reactivity is the principle of mass
+conservation, which is fundamental for ensuring physical consistency, balanc-
+ing equations, and guiding reaction design. However, data-driven computational
+models for tasks such as reaction product prediction rarely abide by this most
+basic constraint. In this work, we recast the problem of reaction prediction as
+a problem of electron redistribution using the modern deep generative frame-
+work of flow matching. Our model, FlowER, overcomes limitations inherent in
+previous approaches by enforcing exact mass conservation, thereby resolving hal-
+lucinatory failure modes, recovering mechanistic reaction sequences for unseen
+substrate scaffolds, and generalizing effectively to out-of-domain reaction classes
+with extremely data-efficient fine-tuning. FlowER additionally enables estima-
+tion of thermodynamic or kinetic feasibility and manifests a degree of chemical
+intuition in reaction prediction tasks. This inherently interpretable framework
+1
+arXiv:2502.12979v1  [cs.LG]  18 Feb 2025
+
+
+--- PAGE 2 ---
+represents a significant step in bridging the gap between predictive accuracy and
+mechanistic understanding in data-driven reaction outcome prediction.
+Keywords: machine learning, generative AI, reaction mechanism, computer-aided
+synthesis planning
+1 Introduction
+Mass conservation is a fundamental principle in chemistry, servicing as a critical con-
+straint for accurately modeling chemical reactions. Postulated by Antoine Lavoisier
+in the eighteenth century, it asserts that the total mass of reactants equals the total
+mass of products, forming the basis for stoichiometry and chemical equation balanc-
+ing. Despite its simplicity and essentiality, many machine learning models trained on
+chemical reaction data do not inherently enforce mass conservation. In this work, we
+introduce a new modeling formulation for reaction outcome prediction that achieves
+exact conservation by modeling chemical reactivity as a generative and probabilistic
+process of electron redistribution.
+The task of reaction outcome prediction has become a popular target for super-
+vised machine learning [1, 2]. While chemists typically conceptualize, visualize, and
+communicate understanding of chemical reactions through mechanistic arrow-pushing
+diagrams, most data-driven models bypass this formalism and focus solely on pre-
+dicting the major product in an end-to-end manner. Common approaches include
+predicting bond-breaking and formation as edits to molecular graphs [3–5], infer-
+ring pseudo-mechanisms from overall reactions [6, 7], or translating reactant(s) to
+product(s) in the language of SMILES strings [8–10]. These “black-box” methods are
+unable to explain why a certain product is predicted and can perform unpredictably
+on extrapolative, out-of-distribution settings [11].
+Limited efforts have been made to train predictive models that understand trans-
+formations in synthetic organic chemistry in terms of individual mechanistic steps.
+Pioneering work from Baldi has produced a range of approaches trained on textbook
+reactions that rank possible electron flows between donors and acceptors [12–16]. In
+our own prior work, we have adapted methods from end-to-end reaction prediction
+to operate at the level of elementary steps by retraining on mechanistic reaction data
+[17]. However, deep learning architectures are prone to the hallucination of atoms or
+electrons, resembling “alchemy”, and—excepting work from Baldi—fail to adhere to
+fundamental physical laws [1, 17, 18]. Such limitations expose a critical gap in current
+machine learning approaches to reaction prediction.
+Generative modeling has become a robust framework for learning complex data
+distributions and offers a path toward mitigating these limitations. Among generative
+modeling approaches, score-based [19] and denoising diffusion probabilistic models [20]
+have emerged as particularly popular frameworks. Both approaches have demonstrated
+success in molecular applications such as de novo protein design [21–24], small molecule
+generation [25–27], retrosynthesis [28–30] and transition state prediction [31, 32]. Flow
+matching generalizes diffusion-based approaches, offers faster inference, and enables
+2
+
+
+--- PAGE 3 ---
+arbitrary prior distribution sampling while maintaining or even improving sample
+quality over diffusion models [33–35].
+This work introduces flow matching for electron redistribution (FlowER), a model
+that represents chemical reactions as a generative process of electron redistribu-
+tion. This perspective captures the physical principles of conservation, conceptually
+aligns with arrow-pushing formalisms, and thus achieves useful interpretive clarity.
+By employing the generative paradigm of flow matching, we capture the probabilistic
+nature of chemical reactions where multiple outcomes are reached through branching
+mechanistic networks evolving in time (Fig. 1a). Conservation of all atoms and elec-
+trons is accomplished by explicitly tracking electron movement to ensure physically
+realistic predictions using the Bond-Electron (BE) matrix framework championed by
+Ugi [36, 37], where atomic identities and their electron configurations are encoded as a
+compact representation of the reaction system (Fig. 1b). FlowER’s primary task is to
+predict changes in the BE matrix that describe how electrons redistribute from reac-
+tants (the prior distribution) to products (the target distribution). Parameterizating
+predictions with deep neural networks enables generalization to electron redistribution
+across a wide variety of chemical reactions.
+We demonstrate that FlowER’s mass-conserving flow matching strategy provides
+a physically grounded understanding of chemical reactions and achieves impressive
+empirical performance on the task of reaction outcome prediction. The model excels
+in recovering complete mechanistic sequences with strict mass conservation, learning
+fundamental chemical principles directly from data that connect to expert intuition.
+Conservation further enables downstream thermodynamic evaluations of reaction
+feasibility. Finally, we demonstrate that FlowER achieves impressive fine-tuning per-
+formance on unseen reaction classes with only 32 reaction examples, demonstrating
+adaptability with unprecedented sample efficiency.
+2 Results
+2.1 FlowER is a generative flow matching model for predicting
+electron redistribution
+FlowER models the movement of electrons as a continuous process. The state of a
+reacting system is defined by a fixed set of atoms and the BE matrix, which natu-
+rally describes covalent bonding and lone pairs. Each elementary step in a chemical
+reaction is represented by changes in the BE matrix (Fig. 1b). The collective flow of
+electrons throughout the chemical transformation is formalized as the transformation
+of a probability distribution of electron localization from the reactants’ state to the
+products’ state. (Extended Fig. 1a) This design inherently prevents the creation or
+destruction of atoms and electrons during reaction prediction.
+FlowER learns to analyze any state between reactants and products within an ele-
+mentary step by featurizing the BE matrix and atom identities at a pseudo-timepoint
+t, where t = 0 corresponds to the reactant state (prior) and t = 1 corresponds to the
+product state (target). At its core is a graph transformer architecture [38, 39] with an
+expressive multi-headed attention mechanism (Fig. 1c). Predicted electron movements,
+akin to partial arrow pushing, are applied to the reacting atoms to update the BE
+3
+
+
+--- PAGE 4 ---
+b
+H3 C1
+H2
+C4
+H6
+H5
+O7
+H10
+N9
+H8
+H11
++
+C1
+C4 N+9
+H3
+O
+-7
+H2
+H6 H5
+H8
+H10
+H11
+C1
+C4 N9
+H3
+O7
+H2
+H6 H5
+H10
+H11
+H8
+Bond-electron matrix
+Flow matching
+Atom conservation
+Electron conservation
+Flow matching
+Electron conservation
+Arrow pushing prediction
+Arrow pushing prediction
+Final product
+Atom conservation
+c
+Bond-electron matrix
+z ~ N(0,σ)
++
+Radial basis function
+C
+C
+N
+H
+O
+H
+H
+H
+H
+H
+H
+t = 0
+C
+C
+N
+H
+O
+H
+H
+H
+H
+H
+H
+t = 0.2
+Time step embedding
+Lone pair prediction
+Bond prediction
+Transformer
+block × 6
+C
+C
+N
+H
+O
+H
+H
+H
+H
+H
+H
+t = 0.2+Δt
++
+Structure transformation
+C H H C H H O H N H H
+Atom identity
+One-hot encoding
+ΔΒΕ
+𝑒𝑒−𝛾𝛾||𝑛𝑛−𝑛𝑛′||2
+Time
+Time
+a
+Chemical space
+Time
+Reactants
+Intermediates
+Products
+Time
+N
+C
+O
+O
+F
+HO
+N
+OH
+O
+F
+O
+NH
+O
+O
+F
+O
+N
+O
+OH
+F
+O
+N
+O
+OH
+F
+O
+N
+O
+O
+O
+Fig. 1
+a. Representation of flow in a hypothetical 1D chemical space. Starting from the initial
+reactant electron configuration on the far left, the reaction progresses probabilistically through inter-
+mediate states to produce a distribution over products on the far right. Each molecule occupies a
+position in a 1D chemical space, representing its state during the reaction. The transition between
+states represents the flow of the reaction, wherein the electron configuration is gradually redistributed,
+ultimately transforming the reactant into the product. b. To enforce strict conservation, FlowER for-
+malizes a chemical reaction as the redistribution of valence electrons between atoms present among
+the reacting species. The state of a system with fixed atomic identities is represented by a bond-
+electron (BE) matrix as championed by Ugi in the 1970s [36, 37]. The electron redistribution process
+is learned through flow matching, and electrons are conserved throughout. c. FlowER takes in a
+“transient" state at any given timepoint as input. The molecular structure is represented by a BE
+matrix and a matrix of atom features. This information is processed by a series of transformer blocks
+employing a multi-head attention mechanism to finally predict the changes in lone pair and bond
+electrons, the sum of which is constrained to be zero.
+4
+
+
+--- PAGE 5 ---
+matrix for the next timepoint. Recursive predictions yield a full reaction mechanism
+step-by-step while ensuring that each intermediate state adheres to strict conserva-
+tion principles. (Extended Fig. 1b) The distributional nature of flow matching as a
+generative paradigm means that repeated sampling may produce distinct hypotheti-
+cal products each time, allowing FlowER to propose branching mechanistic pathways,
+side products, and potential impurities.
+In order to train FlowER, we impute mechanistic pathways for a subset of
+the USPTO-Full dataset [40] containing approximately 1.1 million experimentally-
+demonstrated reactions in patents from the United States Patent and Trademark
+Office. 1,220 expert-curated reaction templates were constructed for 252 well-described
+reaction classes, leading to a total of 1.4 million elementary reaction steps. Following
+the typical training procedure for conditional flow matching [33], interpolative trajec-
+tories sampled between reactant and product BE matrices are used as input, and the
+difference in the reactant-product BE matrices are used as the ground truth during
+model training. Additional details of training can be found in Methods.
+Throughout this work, we compare FlowER to a prototypical sequence-based
+model, Graph2SMILES [10], which shares similar input features but proposes products
+directly as SMILES strings as a sequence-generation task. We evaluate Graph2SMILES
+as trained on traditional canonicalized SMILES strings (G2S) as well as on Kekulé
+structures with explicit hydrogens (G2S+H).
+2.2 FlowER resolves hallucinatory failure modes of
+sequence-based models by enforcing strict mass and
+electron conservation
+At the core of FlowER’s prediction is the ∆BE matrix, which captures changes in elec-
+tron configurations with a net sum of zero, thereby enforcing electron conservation.
+The ∆BE matrix representation directly reflects the conventions of arrow-pushing
+diagrams, providing predictions that align with how chemists visualize reaction mech-
+anisms. We try to capture the nuanced roles of electrons in chemical bonding and
+reactivity by further distinguishing lone pair and bond electron distributions. This
+design ensures that the prediction of the model is both physically consistent and inter-
+pretable, making a robust framework for understanding reactions at the mechanistic
+level.
+To demonstrate FlowER’s unique ability to uphold the law of mass conservation,
+we evaluate models’ predictions at the single elementary step level (Fig. 2a). Valid
+intermediate or product SMILES strings are generated in approximately 95% of test
+reactions. Valence rules are learned, not enforced, so structural anomalies like oxy-
+gens with four bonds are infrequently observed (details in Supplementary Section S3).
+The direct generation of SMILES tokens leads to substantially higher rates of invalid
+SMILES predictions (68.9% valid), but could be partially mitigated through Kekulé
+structures with explicit hydrogens (77.28% valid) by virtue of their longer sequence
+length, providing more opportunities for the model to learn the syntax associated with
+generating valid SMILES.
+While per-atom valence rules are not strictly enforced during generation, FlowER
+guarantees heavy atom, proton, and electron conservation as a direct consequence
+5
+
+
+--- PAGE 6 ---
+a
+b
+c
+d
+5 steps
+5 steps
+5 steps
+5 steps
+5 steps
+3 steps
+Fig. 2 a. Validity and conservation performance of FlowER compared to Graph2SMILES without
+(G2S) or with (G2S+H) Kekulé structures and explicit hydrogens. FlowER achieves higher rates of
+structure validity, heavy atom conservation, proton conservation, and electron conservation between
+reactants and products. b. Top-k step accuracy for predicting the product of a single elementary step.
+c. Top-k pathway accuracy for predicting the full reaction pathway during beam search, showing the
+minimum beam width (k) required to capture the correct sequence of elementary steps. d. FlowER
+predictions and corresponding numbers of elementary steps for an example amide condensation under
+different reaction conditions: without a catalyst, using only DCC (N,N’-Dicyclohexylcarbodiimide),
+using DCC with HOBt (1-Hydroxybenzotriazole), using CDI (Carbonyldiimidazole), using BOP
+(Benzotriazol-1-yloxytris(dimethylamino)phosphonium hexafluorophosphate), and using HATU (O-
+(7-Azabenzotriazol-1-yl)-N,N,N’,N’-tetramethyluronium hexafluorophosphate). FlowER successfully
+predicts the major products and byproducts for all six cases; some species are left activated and
+would be subsequently neutralized.
+of its BE matrix representation. By contrast, despite being trained on a balanced
+mechanistic dataset (i.e., where the training data reflects conservation laws), sequence
+generative models violate conservation laws for the majority of predictions. Specifically,
+only 31.4% (G2S) and 30.1% (G2S+H) of predictions maintain heavy atom conser-
+vation; when proton and electron conservation are also considered, the cumulative
+conservation rate drops to 14.3% and 17.3%.
+These results highlight the critical failure of sequence-generation models to adhere
+to the fundamental principle of mass conservation even when trained on balanced
+datasets of more than one million elementary steps. Such inherent architectural limi-
+tations leads to nonsensical and hallucinatory failure modes and reduces confidence in
+these models when used by chemists. To underscore the premise of this work, FlowER
+6
+
+
+--- PAGE 7 ---
+inherently satisfies conservation laws, offering greater reliability, better user confidence,
+and predictions that are readily amenable to downstream tasks where precise mass
+and electron balances are essential, such as automated quantum chemical calculations
+as shown later.
+2.3 FlowER demonstrates high predictive accuracy on
+common reaction types and mechanistic pathways
+Prediction of plausible reaction mechanisms is benefited by, but not guaranteed by,
+adherence to conservation principles. We evaluate predictive performance in antici-
+pating intermediates and final products across diverse chemical pathways in terms of
+two metrics: top-k step and top-k pathway accuracies. To reiterate the distributional
+nature of conditional flow matching, FlowER can be sampled multiple times given the
+same reactants to yield multiple possible outcomes, which can then be ranked based
+on their frequency. Additional details of sampling can be found in Methods.
+The top-k step accuracy measures the proportion of individual elementary steps
+where the recorded product appears within the top-k ranked predictions. Multiple
+valid products can arise from the same reactants due to factors like variations in reac-
+tion conditions (e.g., different acids or bases) or in resonance forms, yet only one
+outcome is considered “correct” for each test reaction in our dataset. This results in
+an upper limit for top-k step accuracy (Fig. 2b, dashed black line). Beyond indi-
+vidual steps, the top-k pathway accuracy evaluates the ability to identify complete
+reaction pathways through recursive application of elementary step prediction. Specif-
+ically, pathway accuracy measures the minimum beam width k required for the model
+to reconstruct the correct sequence of intermediate steps leading to the final product.
+Pathway accuracy measures performance against experimentally-observed reaction
+outcomes from the patent literature and is not affected by any imperfections in our
+imputed mechanistic pathways.
+For the 240 reaction types used in training, encompassing a total of 1,413,515
+elementary steps across 251,796 reactions, FlowER demonstrates superior top-k step
+accuracy compared to both G2S and G2S+H (Fig. 2b). However, for top-1 path-
+way accuracy, FlowER achieves 88.8% accuracy, slightly lower than G2S (92.0%) and
+G2S+H (89.2%) (Fig. 2c). In spite of this, FlowER surpassed both models in top-
+2 (and larger k) pathway accuracy, highlighting its substantially improved coverage
+when full, branching mechanistic pathways are generated (Supplementary Section S4).
+Notably, grounding product prediction in mechanistic understanding enables this
+high level of expressivity and performance with fewer parameters and fewer training
+examples. The performance comparisons in Fig. 2 are shown for a FlowER model with
+7.2M parameters, compared to the 18.0M parameters required by G2S. Extended Data
+Fig. 4 demonstrates our ability to maintain strong predictive performance even with
+significantly reduced training data. When trained on only 500 elementary steps uni-
+formly sampled from the original training set, FlowER achieves top-1 and top-10 step
+accuracies of approximately 35% and 40%, respectively, compared to near-zero perfor-
+mance by G2S. As demonstrated later in Section 2.6, this data efficiency extends to
+sample efficient fine-tuning on unseen reaction types with minimal additional training.
+7
+
+
+--- PAGE 8 ---
+Beyond quantitative predictive accuracy and efficiency, qualitative analysis illus-
+trates how FlowER captures the influence of specific reaction conditions into its
+mechanistic reasoning capabilities. Reaction conditions, such as temperature, concen-
+trations, solvent, catalyst or reagent, and pH, play a critical role in determining the
+outcome of chemical reactions. These variables can influence reaction rates, selectivity,
+and overall yield. While FlowER does not explicitly account for continuous variables
+like temperature, concentration, or solvent polarity, it represents catalysts, solvents,
+and other agents in the BE matrix as participants in the reaction mechanisms.
+As illustrated in Fig. 2d, FlowER predicts the hypothetical condensation of a car-
+boxylic acid and amine in the presence of pyridine as a base, accomplishing the reaction
+in three steps without the explicit definition of a coupling reagent. However, when
+coupling reagents such as DCC (N,N’-Ddicyclohexylcarbodiimide), DCC with HOBt
+(1-hydroxybenzotriazole), CDI (carbonyldiimidazole), HATU (O-(7-azabenzotriazol-
+1-yl)-N,N,N’,N’-tetramethyluronium hexafluorophosphate), or BOP (benzotriazol-1-
+yloxytris(dimethylamino)phosphonium hexafluorophosphate) are introduced, FlowER
+predicts distinct five-step mechanisms leading to the same amide product but with
+different byproducts and activated intermediates. These predictions show FlowER’s
+ability to differentiate between reaction pathways based on the choice of reagents,
+reflecting subtle changes in mechanistic steps while preserving the consistency of the
+final major product.
+2.4 Predictions of elementary steps align with textbook
+chemistry principles describing reactivity and selectivity
+trends
+Reactivity trends and heuristics, often derived from fundamental principles and cor-
+roborated by experimental results, play a key role in teaching and understanding
+reactivity. These principles enable chemists to reason bottom-up, starting from basic
+axioms to deduce likely reaction outcomes. Machine learning models instead rely on
+top-down statistical learning. Therefore, a natural question arises: do the same princi-
+ples emerge from models trained only on reaction databases of experimental outcomes?
+Do such models reflect the underlying chemical reasoning encoded in human-developed
+heuristics? To address this, we probe FlowER’s predictions for elementary steps,
+examining whether they align with well-established textbook principles as a post hoc
+analysis.
+Many reactions are strongly influenced by—and reliant on—acid-base chemistry.
+At a textbook-level description, a reaction reliant on proton donation or abstraction
+may or may not proceed depending on the pKa values of the species involved. Acid-
+base reactions are prevalent in our dataset and were incorporated during mechanistic
+data curation, as mass conservation requires full bookkeeping of proton sources and
+sinks. This allows FlowER to express a data-driven understanding of basicity (Fig. 3a).
+For example, the α-alkylation of β-ketoesters requires a base to deprotonate the
+α-proton of the β-ketoester. The standardized pKa of this α-proton is set to 9 during
+data curation, regardless of substituent. However, if the base acts as a nucleophile,
+it can favor a competitive SN2 reaction over α-alkylation. We examined FlowER’s
+behavior across 16 unique bases. For the 11 bases shown in Fig. 3a, those whose
+8
+
+
+--- PAGE 9 ---
+b
+O
+O
+F
+F
+F
+H2N
+N
+H
+Br
+H2O
+OH3
++
+HCl
+O
+-
+O
+F
+F
++
+H2
+N
+N
+H
+Br
+H2O
+OH3
++
+HCl
+F
+N
+N
+Br
+F
+F
+F
+H2O
+H2O HCl
+OH3
++
+H2O
+O
+O
+-
+F
+F
+F
+N
+H2
++
+H
+N
+Br
+H2O
+OH3
++
+HCl
+O
+OH
+F
+F
+F
+N
+H
+H
+N
+Br
+H2O
+OH3
++
+HCl
+O
+OH2
++
+F
+F
+F
+N
+H
+H
+N
+Br
+H2O
+H2O
+HCl
+O
+F
+F
+F
+N
+H
++
+H
+N
+Br
+H2O
+H2O
+HCl
+H2O
+O
+F
+F
+F
+N
+H
+N
+Br
+H2O
+OH3
++ HCl
+H2O
+-
+O
+F
+F
+F
+N
++HN
+Br
+H2O
+OH3
++ HCl
+H2O
+HO
+F
+F
+F
+N
+N
+Br
+H2O
+OH3
++ HCl
+H2O
++H2O
+F
+F
+F
+N
+N
+Br
+H2O
+H2O
+HCl
+H2O
+F
+F
+F
+N
+N
+Br
+H2O
+OH3
++ HCl
+H2O H2O
+OH+
+F
+F
+F
+N
+H
+N
+Br
+H2O
+H2O
+HCl
+H2O
+c
+a
+pKa ≈  9
+O
+Br
+O
+C
+H2
+O
+O
+O
+O
+Br
+O
+H
+C
+O
+O
+O
+O
+O
+O
+O
+O
+Br
+-
+B
+-
+BH
+BH
+O
+B
+O
+O
+O
+O
+Br
+-
+pKa
+Alkylation
+Base
+Li
+50
+Li+
+N
+-
+36
+O
+- Na+
+15.9
+Li+
+C
+-
+N
+9.1
+NH3
+9.3
+H2O
+-1.7
+✗
+Br
+-
+Na+
+-9
+✗
+6.4
+✗
+O
+OH
+O
+K
+SN2 reaction pathway
+Keto alpha-alkylation pathway
+H
+C
+Li+
+51
+NaO
+P
+ONa
+O
+ONa
+12.4
+10.3
+O
+O
+-
+-
+O
+K+
+K+
+SN2
+✗
+✗
+✗
+✗
+✗
+✗
+✗
+7
+4
+17
+11
+7
+21
+1
+Reactants
+1
+15
+15
+1
+Product 2
+Product 1
+Fig. 3
+a. Analysis of FlowER predictions as a function of choice of base/nucleophile. The reaction
+can proceed via two distinct pathways: the keto alpha-alkylation pathway and the SN2 pathway. The
+choice between these pathways depends on whether the base functions primarily as a base or as a
+nucleophile. The blue box shows whether FlowER proposes the final product for each pathway when
+using various bases, annotated with their conjugate acid pKa. If both pathways are marked with an
+‘X’, it means that FlowER predicted no reaction. b. An example reaction reported in 2024 [41, 42]
+(Extended Fig. 2a), where FlowER successfully reproduces the two experimentally-recorded products
+in ten sequential steps. The numbers above each arrow represent the number of times that reaction
+was proposed during 32 independent sampling steps. The complete reaction pathway predicted by
+FlowER is provided in Extended Fig. 3. c. Grel values of each state, representing the Gibbs free
+energies, calculated using the B3LYP/6-311G level of theory with water as the solvent, modeled via
+the SMD method.The reaction coordinate spans from the initial reactant state at x = 1, to the
+final product state at x = 11, with intermediate steps corresponding to mechanistic transformations
+predicted by FlowER. The green pathway corresponds to the transformation leading to Product
+1, while the blue pathway represents the route toward Product 2. All energy values are referenced
+relative to the reactant state set at 0 kcal/mol.
+9
+
+
+--- PAGE 10 ---
+conjugate acid pKa exceeds 9 successfully led to the α-alkylation product while weaker
+bases did not. Bases such as sodium ethoxide, ammonia, lithium cyanide, and water
+were perceived by FlowER to have sufficiently strong nucleophilicity to result in SN2
+reaction products.
+An expanded analysis of 29 bases with both neutral and ionic representations is
+summarized in Extended Table 1. Some bases exhibited differing reactivity between
+their neutral and ionic forms, while others showed consistent behavior across forms.
+For example, in the case of sodium ethoxide, the neutral form exclusively predicted
+keto alpha-alkylation, whereas the ionic form predicted both keto alpha-alkylation and
+SN2 pathways. For sodium ethanethiolate (EtSNa, pKa ≈10), neither the neutral nor
+ionic form successfully predicted α-alkylation; instead both predicted the SN2 reaction.
+These nuances in behavior result from dataset trends (e.g., underrepresentation of
+thiols used as bases rather than nucleophiles) and representation conventions (e.g.,
+of neutral sodium salts versus ionized fragments), both of which may be corrected
+through dataset expansion.
+2.5 FlowER predicts reaction pathways beyond training data
+through mechanistic reasoning
+One of our motivations for pursuing predictive chemistry models that operate at the
+mechanistic step level is to generalize to—and provide an explanation for—products
+that do not correspond to standard reaction types used for training. To explore this
+capability, we examined 22,000 reactions from patents reported in 2024 that were not
+assigned a specific reaction class in the Pistachio dataset [43], potentially including
+multiple known transformations that occur in sequence or novel mechanistic pathways.
+We performed a narrow beam search (width 2, depth 9) on 22,000 unrecognized reac-
+tions and successfully recovered 351 products. Several examples of FlowER-predicted
+pathways are provided in Supplementary Section S7.
+One exemplary pathway is illustrated in Fig. 3b. The experimental evidence for this
+reaction originates from two patents [41, 42]. This reaction was labeled as having an
+unknown reaction class due to the existence of two recorded products; although each
+corresponds to well-known pyrazole synthesis, FlowER did not see the Knorr pyra-
+zole synthesis during training. Although reagents were not recorded in Pistachio, we
+added hydrochloric acid, water, and oxonium based on the acidic aqueous conditions
+described in the patents and expanded the beam search to width 5, depth 10.
+FlowER’s predicted 10-step mechanistic pathway begins with an initial nucleophilic
+attack, where 3-bromophenylhydrazine attacks an electrophilic β-diketone. Depend-
+ing on which carbonyl group is attacked, the reaction can proceed via two distinct
+pathways. The nucleophilic attack forms a tetrahedral intermediate, followed by an
+intramolecular proton transfer. The next two steps involve generation of the required
+oxonium and a nitrogen-assisted condensation to form the corresponding iminium.
+Subsequent proton shuffling steps set the stage for a second nucleophilic attack
+and intramolecular cyclization. In the subsequent steps, two additional eliminations
+culminate in the final, experimentally-reported products.
+10
+
+
+--- PAGE 11 ---
+In practical applications, this capability to generalize to new mechanistic sequences
+becomes especially valuable when experimental results deviate from expected out-
+comes. By analyzing the predicted stepwise pathway, chemists can pinpoint where
+deviations might have occurred, propose plausible explanations for unexpected prod-
+ucts, and refine experimental conditions accordingly. Doing so with exact mass
+conservation also enables integration with downstream pipelines for automated com-
+putational feasibility assessment, for example, using density functional theory (DFT)
+calculations. To illustrate this use case, we present the free energies of intermedi-
+ate states in Fig. 3c, calculated at the B3LYP/6-311G level of theory with water as
+the solvent, modeled by the SMD method. This computational analysis on top of
+FlowER’s predictions suggests that Product 2 (blue) is both thermodynamically and
+kinetically favored (assuming the Bell–Evans–Polanyi principle holds), aligning with
+the experimentally observed 8:2 ratio between Products 2 and 1 [41, 42].
+The importance of mass conservation when incorporating quantum chemical cal-
+culations is further highlighted through beam search experiments with G2S under
+identical input conditions. As shown in Extended Fig. 2b, although one of the path-
+ways predicted by G2S reaches one of the major product (the other product is not
+recovered), its sequence violates mass conservation and precludes accurate thermo-
+dynamic calculations. This can be seen even in the top-2 ranked pathway, where the
+reaction terminates prematurely after E1-type elimination and also fails to conserve
+all atoms. Such inconsistencies are particularly prevalent when predicting outcomes of
+reactions dissimilar to training data.
+2.6 FlowER’s understanding of mechanistic steps enables
+sample efficient fine-tuning on previously-unseen reaction
+types
+A fundamental premise of learning reaction mechanisms is the potential for better
+generalization to unseen reaction types that may share mechanistic steps with seen
+reaction types. That is, an “extrapolation” in terms of reaction type may truly be
+an “interpolation” in terms of mechanism. When the reaction proceeds through ele-
+mentary steps that the model is not aware of, it must be retrained or fine-tuned. We
+evaluate FlowER on 12 out-of-distribution reaction types (Fig. 4a). Performance varies
+significantly across these reaction types: for some, top-1 pathway accuracy exceeded
+90%, while for others, it was as low as 0%. High-accuracy predictions tended to occur
+for reactions with elementary steps similar to those in the training set.
+Fine-tuning of reaction prediction models has traditionally made use of relatively
+large datasets, e.g., 25,000 carbohydrate chemistry reactions [44], 9,959 Heck reactions
+[45], or 2,254 Baeyer–Villiger reactions [46]. Here, we fine-tune FlowER on only 32 new
+reactions—orders of magnitude fewer than prior work—and achieve top-1 pathway
+accuracies above 80% for 11 out of the 12 reactions. FlowER’s ability to adapt to
+such a minimal number of examples demonstrates its ability to draw analogy with
+known mechanistic steps and its robustness to scaffold variations within reaction types.
+Importantly, fine-tuning on specific reaction types previously not seen by the model
+does not lead to “catastrophic forgetting” [47] of the original breadth of reactions, as
+evidenced by preservation of accuracy on the original test set (Fig. 4b). This result
+11
+
+
+--- PAGE 12 ---
+demonstrates FlowER’s extensibility to additional reaction types while retaining its
+pretrained knowledge.
+We further analyze the top-1 step accuracy for each elementary step of each unseen
+reaction type (Fig. 4c). For instance, type 5, the Diels-Alder cycloaddition, consists
+of only two steps: the initial concerted cycloaddition and a second step where no
+further changes in the BE matrix occur, indicating reaction completion. Steps with
+high accuracy before fine-tuning are typically those well-covered in the training set
+by other reaction types. An example is step 4-7 in Fig. 4d, the neutralization step in
+the Staudinger reduction, which exhibited 100% accuracy even prior to fine-tuning.
+For other steps, it is understandable that they cannot be predicted well before fine-
+tuning. The transmetalation step in Negishi coupling (7-4) from zinc to palladium
+lacks any precedent in our USPTO-derived training dataset; the only examples of zinc
+participating in a reaction come from supplemental training examples from RMechDB
+and PMechDB [48, 49], enabling 27% step accuracy before fine-tuning. Cycloaddition
+reactions (3-1) are completely novel prior to fine-tuning despite the model’s familiarity
+with dienes and dienophiles in other reaction contexts.
+Transamidation proved to be the most challenging reaction type after fine-tuning.
+This three-step sequence requires (1-1) addition of an amine to the carbonyl carbon
+of an amide, (1-2) an intramolecular proton transfer between amines, and (1-3) elim-
+ination of the original amine. The model’s difficulty with this reaction may stem from
+biases learned during training. First, it has encountered numerous instances where
+amides and amines are present but do not react, leading it to associate these species
+with non-reactivity. Second, while the model has seen proton transfers from amine
+cations, they typically transfer to hydroxyls rather than to other amines. Finally, in
+cases with quaternary carbons, amines rarely act as a leaving group in the training
+data. These factors contribute to the model’s challenge in learning and accurately pre-
+dicting transamidation pathways. Nevertheless, for all other reaction types, FlowER
+successfully generalizes from its 32 fine-tuning examples to the hundreds or thousands
+of test examples in each test set.
+3 Conclusion
+In this work, we establish a new formulation of the reaction prediction task that rigor-
+ously enforces mass and electron conservation. Revisiting classic BE matrix formalisms
+from Ugi, we leveraging the modern generative paradigm of flow matching to rede-
+fine reaction outcome prediction as a process of electron redistribution. In doing so,
+we provide a physically grounded and interpretable framework for modeling chemical
+reactivity. Our model, FlowER, captures mechanistic details at the elementary step
+level, resolving limitations in sequence-based models that often hallucinate atoms or
+violate conservation laws.
+Empirical evaluations demonstrate that FlowER outperforms a prototypical
+sequence-generative approach in recovering standard mechanistic pathways. Addi-
+tionally, the model’s robustness to data scarcity allows it to generalize effectively to
+previously unseen reaction types with minimal fine-tuning, illustrating its potential
+12
+
+
+--- PAGE 13 ---
+O
+N
++Zn
+O
+Pd
+Br
+N
+O
+N
+Pd
+F
+N
+O
++Zn
+Br
++
++
+F
+1-1 Amine attacks carbonyl carbon
+Top-1 accuracy: 4.5% → 6.2% 
+1-2 Intramolecular proton transfer between two amines
+Top-1 accuracy: 0% → 23% 
+Cl
+O
+Cl
+O
++
+3-1 Diels-Alder cyclization
+Top-1 accuracy: 0% → 49% 
+7-4 Transmetalation
+Top-1 accuracy: 27% → 82% 
+2-1 Epoxidation
+Top-1 accuracy: 0% → 67% 
+4-7 Neutralization
+Top-1 accuracy: 100% → 100% 
+Br
+O
+N
+H
+N
+O
+N
+N
+N
+NH2
+Br
+O
+- N
+H
+N
+O
+N
+H2
++
+N
+N
+N
++
+Br
+O
+- N
+H
+N
+O
+N
+H2
++
+N
+N
+N
+Br
+O
+- N
+H2
++
+N
+O
+N
+H
+N
+N
+N
+OH
+OH
+O
+O
+OH
+O
+O
+OH
++
++
+P
+OH+
+NH
+-
+N
+O
+H
+Cl
+F
+P
+O
+NH2
+N
+O
+H
+Cl
+F
++
++
+a
+c
+d
+b
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+Steps
+8 + reagent
+Fig. 4 a. Comparison of top-1 step accuracy and top-1 pathway accuracy before and after fine-tuning
+FlowER on reaction types absent from the training set. Fine-tuning was done using only 32 overall
+reactions per reaction type. Each unseen reaction type is annotated with the number of reactions
+used for evaluation. b. Accuracy of predictions on a 10% random subset of the original test set after
+fine-tuning on unseen reaction types, normalized to performance of the base FlowER model. Each
+fine-tuned model is annotated with the number of steps used during fine-tuning with early stopping.
+c. Evaluation in top-1 step accuracy before and after fine-tuning for each reaction type’s elementary
+steps. Reaction 8 represents carboxylic acid + sulfonamide condensation, which is divided into two
+cases: one using coupling reagents and one without. “E” represents a pseudo-step where molecules
+remain unchanged at the end of a mechanistic sequence. d. Selected elementary steps and the their
+top-1 step accuracies before and after fine-tuning.
+13
+
+
+--- PAGE 14 ---
+for data-efficient adaptation to novel chemistry domains. Beyond its quantitative pre-
+dictive accuracy, FlowER exhibits alignment with textbook chemistry principles. We
+believe its mechanistic fidelity will make it a powerful tool for synthetic planning,
+reaction design, and computational recapitulation of experimental observations. Its
+conservation-aware formulation allows seamless integration with quantum chemical
+calculations, enabling thermodynamic and kinetic assessments of predicted pathways.
+As its training corpus of well-accepted mechanistic pathways expands, so too will the
+coverage of reaction types for which FlowER can make accurate predictions.
+By strengthening the connection between machine learning-driven reaction mod-
+eling and fundamental mechanistic principles, we expect our modeling framework to
+create new opportunities for computational validation of mechanistic hypotheses and
+reaction discovery. Its ability to generate, corroborate, and explain reaction path-
+ways opens new possibilities for improving data-driven reaction design and predictive
+chemistry applications.
+4 Methods
+4.1 Flow matching formulation for reaction outcome prediction
+We frame reaction outcome prediction as an electron redistribution process, where
+the initial reactant electron distribution transforms into the final product electron
+distribution. Following the discussion in Tong et al. [33], this transformation can be
+understood in the context of generative modeling, where the objective is to learn a
+mapping f : Rd →Rd that pushes an initial distribution q0 to a target distribution
+q1. The mapping f when extended to a time-dependent continuous transformation is
+known as an integration map ϕt that defines a pushforward measure pt := [ϕt]#p0,
+describing how the density of points from prior distribution are transported along the
+vector field ut(x) from t = 0 to t. This measure is also commonly referred to as the
+probability path and satisfies the continuity equation,
+∂pt
+∂t = −∇· (ptut),
+ensuring the density’s evolution over time is in accordance with the principle of mass
+conservation. In FlowER’s formulation, time t is bounded by [0, 1], where ρ0 is defined
+as a noised reactant electron distribution. We train a parametrized neural network
+model to learn the transformation towards ρ1, the product electron distribution. Data
+points x sampled from both reactant and product densities are represented using BE
+matrix. However, since the prior and target are both general distributions, the vector
+field ut(x) that generates the probability path pt(x) is unknown, thus intractable to
+compute. Thus, this motivates our use of conditional flow matching (CFM) [33], which
+mitigates this issue of intractability. By conditioning on a variable z, from the data
+distribution q(z), the desired unconditional probability path can be rewritten as an
+average conditional probability path with respect to the data distribution: pt(x) =
+R
+pt(x|z)p1(z) dz, paving the way to define a tractable loss for flow matching. In our
+14
+
+
+--- PAGE 15 ---
+formulation, z = (x0, x1), a tuple of source and target samples corresponds to a pair
+of reactant-product BE matrices, together representing a complete reaction step.
+The conditional probability path pt(x|z) can be described as the trajectory µt(z) of
+electron flow from reactant to product, which we defined as a linear interpolation with
+standard deviation σt moving from reactant to product BE matrix with respect to
+time. In our case where the conditional probability path takes the form of a Gaussian,
+these transitional BE matrix sampled from the trajectory are perturbed using standard
+normal distribution.
+pt(x|z) = N(x|µt(z), σ2
+t ) = N(x|tx1 + (1 −t)x0, σ2
+t )
+To guarantee the conservation of electrons on the BE matrix, where no electrons are
+added or removed during the reparameterization process and the matrix must remain
+symmetric, we introduce a symmetric and zero mean centered Gaussian distribution
+during sampling. This was inspired by EDM’s [25] zero center of mass point clouds.
+Aside from enforcing electron conservation, symmetry ensures that the perturbation
+are consistent across same atom pairs on the BE matrix. This noising method is
+also applied when we sample z ∼q(z), where we introduce stochasticity into x0, the
+reactant BE matrix, to provide sampling diversity.
+The conditional vector field ut(x|z) that generates the conditional probability path
+µt(x|z) has a unique closed-form expression when the latter takes the form of Gaussian.
+ut(x|x0, x1) = σ′
+t
+σt
+(x −µt) + µ′
+t = x1 −x0
+This corresponds to the “velocity” of electrons moving across time in order to form
+the product, represented as ∆BE matrix, a difference between product and reactant
+BE matrix (Fig.1b). The core idea of flow matching is that the unconditional vector
+field ut(x) can be learned through an objective that leverages the conditional vector
+field ut(z),
+LCF M(θ) := Et,q(z),pt(xt|z)||vθ(t, x) −ut(x|z)||2
+where t ∼U([0, 1]), z ∼q(z) (i.e., a reaction sampled from the training distribution),
+and vθ(t, x) represents a parametrized neural network model (Fig. 1c). The training
+objective is to regress against the time-dependent conditional vector field. At inference,
+we can predict reaction outcomes of a noised reactant BE matrix x0 by integrating the
+learned vector field from the parameterized model using off-the shelf numerical ODE
+solvers, i.e, an Euler method. Repeated sampling of the trained model can lead to a
+variety of products as a result of this addition of noise.
+4.2 Bond electron matrix design choices and featurization
+The bond electron (BE) matrix as formalized by Ugi describes the number of shared
+electrons between atoms and lone pairs of valence atoms. Since our objective is to
+simulate the reaction transformation while preserving the total sum of electrons, noise
+added during probability path density sampling is adjusted to be symmetric and sum
+to zero as mentioned above. The number of electrons in each entry of the BE matrix
+is expanded into a vector embedding using radial basis function (RBF) kernels [50]
+15
+
+
+--- PAGE 16 ---
+centered at values evenly spaced between 0 and 8 in increments of 0.1 to capture the
+granularity of BE matrix transition along the conditional probability path.
+The BE matrix used in FlowER diverges from Ugi’s original representation, which
+assigns a value of 1.5 to off-diagonal elements corresponding to aromatic bonds. Rep-
+resenting aromatic bonds as 3 electrons evenly shared between pairs of atoms can lead
+to electron overcounting in polycyclic compounds [36, 37]. Instead, FlowER employs a
+Kekulé representation, where aromatic bonds are converted to alternating single and
+double bonds. Details can be found in the SI.
+FlowER represents electrons as floating point numbers to better facilitate the
+training of CFM which operates on continuous values. This poses a problem when
+converting back from BE matrices to Lewis structure representations (or SMILES
+strings) of molecules, which relies on discrete values for bond representation. Naive
+rounding to integer values can alter the sum and therefore violate electron conserva-
+tion. To bridge this gap, we employ sum-safe rounding [51] as a post-processing step
+to convert continuous BE matrix entries into discrete integers while maintaining the
+sum of electrons.
+After sum-preserving rounding, the bond electron (BE) matrix is transformed
+back into molecular graphs for evaluation. Additionally, we apply an optional valid-
+ity enhancement based on established chemical rules, correcting any discrepancies in
+electron distribution based on the original valence electron counts on the reactant BE
+matrix. For example, carbon atoms are ensured to not exceed 4 bonds. This calibration
+increases the validity of the resulting SMILES by a few percentage points.
+4.3 Mechanistic data preparation
+We use the USPTO-Full dataset as processed by Dai et al. [40], which contains
+1,100,105 reactions as the foundation for our mechanistic dataset. Building on our pre-
+vious methodology for imputing mechanistic pathways from experimentally-validated
+reactions [17], we developed a new dataset encompassing 252 reaction classes and 185
+distinct mechanisms. Reaction types are labeled using NextMove’s NameRxn software
+[52].
+1,200 expert-curated reaction templates were constructed to describe the most
+common reaction mechanisms observed in the dataset as SMARTS strings. Reactions
+requiring protonation or deprotonation are encoded as unimolecular reaction tem-
+plates. This avoids the need for individual SMARTS templates for each conjugate
+acid-base pair. Additionally, approximate pKa values are recorded for 88 distinct acid-
+base pairs. These templates were sequentially applied to the reactants of each reaction
+to impute intermediates and products, generating a detailed mechanistic pathway for
+each reaction. As in our previous work [17], we pruned unproductive intermediates and
+retained only the mechanistic steps leading to the experimentally reported products.
+Mechanistic data was manually and automatically reviewed and cleaned to enhance
+its consistency and reliability. Atom mappings were checked for uniqueness; BE matri-
+ces were verified to be symmetric and non-negative integers. We verified that the sum
+of the BE matrix values remains unchanged before and after each elementary reaction.
+This process resulted in the generation of 1,413,515 elementary steps for the training
+set, 15,744 for the validation set, and 159,573 for the test set.
+16
+
+
+--- PAGE 17 ---
+To augment this patent-derived dataset, we include Baldi’s RMechDB [48] and
+PMechDB [49]. These additional reactions were remapped with RXNMapper [53].
+We then applied the same cleaning protocols as used for our mechanistic dataset
+and merged the processed datasets. Ultimately, the final dataset consisted of 250,782,
+2,801, and 28,049 overall reactions, corresponding to 1,445,189, 15,744, and 162,002
+elementary steps for the training, validation, and testing of FlowER.
+Supplementary information.
+Supplementary information is available for this
+manuscript, which includes Supplementary Sections S1-S8, Supplementary Figs.
+S1-S23, Supplementary Table S1, and additional references.
+Declarations
+Acknowledgements
+We thank our colleagues in the Machine Learning for Pharmaceutical Discovery and
+Synthesis consortium for help discussions regarding this work. The authors acknowl-
+edge the MIT SuperCloud and Lincoln Laboratory Supercomputing Center that have
+contributed to the research results reported within this paper.
+Funding
+This work was supported by the Machine Learning for Pharmaceutical Discovery and
+Synthesis consortium and the National Science Foundation under Grant No. CHE-
+2144153.
+Competing interests
+The authors declare no competing interests.
+Data availability
+The data used in this manuscript and all of the pretrained single-step models are
+available on Figshare at https://doi.org/10.6084/m9.figshare.28359407.v2.
+The full train, validation, and test sets for the 12 out-of-distribution reaction types
+used in 2.6 are available upon request due to license considerations of NameRxn from
+NextMove Software.
+Materials availability
+Not applicable
+Code availability
+Source
+code
+for
+curating
+the
+dataset
+can
+be
+found
+in
+the
+following
+GitHub
+repository:
+https://github.com/jfjoung/Mechanistic_dataset.
+Source
+code
+for
+FlowER
+can
+be
+found
+in
+the
+following
+GitHub
+repository:
+https://github.com/FongMunHong/FlowER. These repositories include a detailed
+README with instructions on how to reproduce the results in this manuscript.
+17
+
+
+--- PAGE 18 ---
+Author contribution
+J.F.J., M.H.F., N.C., and C.W.C. conceptualized the project. J.F.J. and M.H.F. devel-
+oped the methods and conducted computational experiments. J.F.J., M.H.F., and
+N.C. analyzed the results and prepared the original draft. J.F.J., J.P.L., and N.S.D
+curated the data. All authors reviewed and approved the manuscript.
+18
+
+
+--- PAGE 19 ---
+Extended Data Table 1 FlowER’s reaction predictions based on the pKa of the conjugate acid
+of various bases as shown in Figure 3a. A total of 16 products were sampled for each set of reactants.
+“Alkylation” refers to the keto alpha-alkylation pathway, where the numbers separated by vertical
+bars represent the number of successful predictions for individual elementary steps: deprotonation,
+alkylation, and the end of the reaction. “SN2” indicates predictions for the SN2 reaction and the end
+of the reaction. A dash (-) represents that the corresponding pathway was not predicted.
+Base
+pKa
+Alkylation
+SN2
+Base
+pKa
+Alkylation
+SN2
+n-Bu−Li+
+50
+4|12|15
+-
+HCO−
+3 K+
+6.4
+-
+2|13
+n-BuLi
+50
+10|9|14
+-
+HCO3K
+6.4
+-
+-
+s-Bu−Li+
+51
+1|11|15
+-
+2K+ CO2−
+3
+10.3
+6|14|16
+-
+s-BuLi
+51
+8|8|16
+-
+K2CO3
+10.3
+-
+-
+LDA
+36
+7|15|16
+-
+Na+ Br−
+-9
+-
+-
+Ionic LDA
+36
+13|14|16
+-
+NaBr
+-9
+-
+-
+EtO−Na+
+15.9
+2|14|16
+8|16
+Na+ OH−
+15.9
+11|14|15
+1|16
+EtONa
+15.9
+7|15|16
+-
+NaOH
+15.9
+2|15|16
+2|16
+NC−Li+
+9.1
+2|9|16
+1|16
+3Na+ PO3−
+4
+12.4
+7|15|16
+1|15
+NCLi
+9.1
+6|9|15
+-
+Na3PO4
+12.4
+2|14|16
+-
+EtS−Na+
+10
+-
+14|16
+2Na+ HPO2−
+4
+7.2
+-
+4|16
+EtSNa
+10
+-
+2|16
+Na2HPO4
+7.2
+-
+-
+NH3
+9.3
+4|9|15
+1|16
+Na+ H2PO−
+4
+2.1
+-
+1|15
+H2O
+-1.7
+-
+1|16
+NaH2PO4
+2.1
+-
+-
+DBU
+13.5
+11|16|16
+3|16
+19
+
+
+--- PAGE 20 ---
+a
+b
+t=0
+t=1
+⋅ Δ𝑡𝑡=
++
+ΒΕ𝑡𝑡
+ΒΕ𝑡𝑡+Δ𝑡𝑡
+Predicted ΔΒΕ
+H
+C
+H
+C
+H
+H
+O
+H
+N
+H
+H
++
+Δ𝑡𝑡
+ΔΒΕ
+t = 0
+t = 1
+Δ𝑡𝑡
+Δ𝑡𝑡
+Δ𝑡𝑡
+ΔΒΕ
+t = 0
+t = 1
+Δ𝑡𝑡
+Δ𝑡𝑡
+Extended Data Fig. 1 a. Flow matching is a recently-developed generative technique [33] that
+is well suited to learning the process of electron redistribution. This diagram illustrates the flow
+matching training process for the reaction of epoxide and amine and it’s electron distribution in
+Fig.1b. It highlights the changes of electron count on lone pairs and bonds, steered by a vector
+field (black arrow), from t = 0 (reactant) to t = 1 (product). b. Provided a set of reacting species
+represented by their bond-electron matrix, a trained model predicts the redistribution of electrons
+in an iterative manner that ultimately leads to the prediction of one mechanistic step. This can be
+repeated to provide a full multi-step sequence resulting in a stable product.
+20
+
+
+--- PAGE 21 ---
+O
+O
+F
+F
+F
+NH2
+N
+H
+Br
+F
+F
+F
+N
+Br
+N
+F
+F
+F
+N
+Br
+N
+Overall reaction
+a
+O
+O
+F
+F
+F
+H2N
+N
+H
+Br
+H2O
+OH3
++
+HCl
+O
+O
+-
+N
+H2
++
+H
+N
+Br
+F
+F
+F
+HCl
+H2O
+OH3
++
+O
+OH
+N
+H2
++
+H
+N
+Br
+F
+F
+F
+HCl
+H2O
+H2O
+O
+OH
+N
+H
+H
+N
+Br
+F
+F
+F
+HCl
+H2O
+H2O
+O
+N
+H+
+H
+N
+Br
+F
+F
+F
+HCl
+H2O
+H2O
+OH
+-
+O
+N
+H
+N
+Br
+F
+F
+F
+HCl
+H2O
+H2O H2O
+O
+OH
+N
+H
+H
+N
+Br
+F
+F
+F
+HCl
+H2O
+OH3
++
+O
+OH2
++
+N
+H
+H
+N
+Br
+F
+F
+F
+H2O
+Cl
+-
+OH3
++
+O
+N
+H+
+H
+N
+Br
+F
+F
+F
+H2O
+H2O
+Cl
+-
+OH3
++
+OH+
+N
+H
+N
+Br
+F
+F
+F
+H2O
+H2O
+Cl
+-
+OH3
++
+HO
+F
+F
+F
+N
+H+N
+Br
+H2O
+H2O
+Cl
+-
+OH3
++
+HO
+F
+F
+F
+N
+N
+Br
+H2O
+H2O
+Cl
+-
+OH3
++
+H2
++O
+F
+F
+F
+N
+N
+Br
+H2O
+H2O
+H2O
+Cl
+-
+HCl
+H2O H2O H2O
+H2O
+F
+F
+F
+N
+Br
+N
+G2S prediction
+b
+1
+End
+Reactants
+2
+1
+1
+1
+1
+1
+End
+1
+End
+2
+1
+1
+2
+2
+1
+1
+1
+1
+Extended Data Fig. 2 a. An experimental reaction example reported in the patent literature in
+2024 [41, 42], which corresponds to a reaction type not seen during training. b. G2S predicts top
+1 and 2 mechanistic sequence that either remains unreactive or terminates prematurely. Although
+G2S manages to predict one of the major product through a lower ranked pathway, it still exhibits
+“alchemy” which violates mass conservation (highlighted in red where violations occur). The numbers
+above each arrow represent the rank of that reaction as proposed by G2S.
+21
+
+
+--- PAGE 22 ---
+2
+Grel = 0.0 kcal/mol
+3
+1
+1
+1
+1
+1
+1
+1
+1
+2
+2
+2
+2
+1
+1
+1
+1
+3
+3
+1
+1
+End
+End
+Grel = 14.7 kcal/mol
+Grel = 13.4 kcal/mol
+Grel = -26.1 kcal/mol
+Grel = -31.9 kcal/mol
+Grel = -15.7 kcal/mol
+Grel = 5.4 kcal/mol
+Grel = -1.0 kcal/mol
+Grel = -8.1 kcal/mol
+Grel = -28.3 kcal/mol
+Grel = -32.7 kcal/mol
+Reactants
+Product 1
+Product 2
+Grel = 8.6 kcal/mol
+Grel = -0.8 kcal/mol
+Grel = -12.2 kcal/mol
+Grel = -24.9 kcal/mol
+Grel = -27.3 kcal/mol
+Grel = -8.9 kcal/mol
+Grel = -13.5 kcal/mol
+Grel = -9.0 kcal/mol
+Grel = -34.3 kcal/mol
+Grel = -35.9 kcal/mol
+1
+End
+Extended Data Fig. 3
+An example reaction reported in 2024 [41, 42], where FlowER successfully
+reproduces the two experimentally-recorded products in ten sequential steps. The numbers above each
+arrow represent the rank of that reaction as proposed by FlowER. The top 1 mechanistic sequence
+pathway remains unreactive, similar to G2S’s prediction.
+22
+
+
+--- PAGE 23 ---
+a
+b
+c
+d
+Extended Data Fig. 4 In-distribution performance as a function of training size. Subsets of the
+full USPTO-Full derived training set are sampled at random for each training size; FlowER and G2S
+are trained and evaluated on the same splits. a. Top-1 step accuracy. b. Top-1 pathway accuracy. c.
+Top-10 step accuracy. d. Top-10 pathway accuracy.
+23
+
+
+--- PAGE 24 ---
+References
+[1] Schwaller, P., Vaucher, A.C., Laplaza, R., Bunne, C., Krause, A., Cormin-
+boeuf, C., Laino, T.: Machine intelligence for chemical reaction space. Wiley
+Interdisciplinary Reviews: Computational Molecular Science 12(5), 1604 (2022)
+[2] Tu, Z., Stuyver, T., Coley, C.W.: Predictive chemistry: machine learning for reac-
+tion deployment, reaction development, and reaction discovery. Chemical science
+14(2), 226–244 (2023)
+[3] Do, K., Tran, T., Venkatesh, S.: Graph transformation policy network for chemical
+reaction prediction. In: Proceedings of the 25th ACM SIGKDD International
+Conference on Knowledge Discovery & Data Mining, pp. 750–760 (2019)
+[4] Jin, W., Coley, C., Barzilay, R., Jaakkola, T.: Predicting organic reaction out-
+comes with weisfeiler-lehman network. Advances in neural information processing
+systems 30 (2017)
+[5] Coley, C.W., Jin, W., Rogers, L., Jamison, T.F., Jaakkola, T.S., Green, W.H.,
+Barzilay, R., Jensen, K.F.: A graph-convolutional neural network model for the
+prediction of chemical reactivity. Chemical science 10(2), 370–377 (2019)
+[6] Bradshaw, J., Kusner, M.J., Paige, B., Segler, M.H., Hernández-Lobato, J.M.: A
+generative model for electron paths. arXiv preprint arXiv:1805.10970 (2018)
+[7] Bi, H., Wang, H., Shi, C., Coley, C., Tang, J., Guo, H.: Non-autoregressive electron
+redistribution modeling for reaction prediction. In: International Conference on
+Machine Learning, pp. 904–913 (2021). PMLR
+[8] Schwaller, P., Laino, T., Gaudin, T., Bolgar, P., Hunter, C.A., Bekas, C., Lee,
+A.A.: Molecular transformer: a model for uncertainty-calibrated chemical reaction
+prediction. ACS central science 5(9), 1572–1583 (2019)
+[9] Tetko, I.V., Karpov, P., Van Deursen, R., Godin, G.: State-of-the-art aug-
+mented nlp transformer models for direct and single-step retrosynthesis. Nature
+communications 11(1), 5575 (2020)
+[10] Tu, Z., Coley, C.W.: Permutation invariant graph-to-sequence model for template-
+free retrosynthesis and reaction prediction. Journal of chemical information and
+modeling 62(15), 3503–3513 (2022)
+[11] Bradshaw, J., Zhang, A., Mahjour, B., Graff, D.E., Segler, M.H., Coley, C.W.:
+Challenging reaction prediction models to generalize to novel chemistry. arXiv
+preprint arXiv:2501.06669 (2025)
+[12] Chen, J.H., Baldi, P.: No electron left behind: a rule-based expert system to pre-
+dict chemical reactions and reaction mechanisms. Journal of chemical information
+24
+
+
+--- PAGE 25 ---
+and modeling 49(9), 2034–2043 (2009)
+[13] Kayala, M.A., Azencott, C.-A., Chen, J.H., Baldi, P.: Learning to predict chemical
+reactions. Journal of chemical information and modeling 51(9), 2209–2222 (2011)
+[14] Kayala, M.A., Baldi, P.: Reactionpredictor: prediction of complex chemical reac-
+tions at the mechanistic level using machine learning. Journal of chemical
+information and modeling 52(10), 2526–2540 (2012)
+[15] Fooshee, D., Mood, A., Gutman, E., Tavakoli, M., Urban, G., Liu, F., Huynh,
+N., Van Vranken, D., Baldi, P.: Deep learning for chemical reaction prediction.
+Molecular Systems Design & Engineering 3(3), 442–452 (2018)
+[16] Tavakoli, M., Baldi, P., Carlton, A.M., Chiu, Y.T., Shmakov, A., Van Vranken,
+D.: Ai for interpretable chemistry: predicting radical mechanistic pathways via
+contrastive learning. Advances in Neural Information Processing Systems 36
+(2024)
+[17] Joung, J.F., Fong, M.H., Roh, J., Tu, Z., Bradshaw, J., Coley, C.W.: Reproducing
+reaction mechanisms with machine-learning models trained on a large-scale mech-
+anistic dataset. Angewandte Chemie International Edition 63(43), 202411296
+(2024)
+[18] Wang, X., Yao, C., Zhang, Y., Yu, J., Qiao, H., Zhang, C., Wu, Y., Bai, R.,
+Duan, H.: From theory to experiment: transformer-based generation enables rapid
+discovery of novel reactions. Journal of Cheminformatics 14(1), 60 (2022)
+[19] Song, Y., Sohl-Dickstein, J., Kingma, D.P., Kumar, A., Ermon, S., Poole, B.:
+Score-based generative modeling through stochastic differential equations. arXiv
+preprint arXiv:2011.13456 (2020)
+[20] Ho, J., Jain, A., Abbeel, P.: Denoising diffusion probabilistic models. Advances
+in neural information processing systems 33, 6840–6851 (2020)
+[21] Watson, J.L., Juergens, D., Bennett, N.R., Trippe, B.L., Yim, J., Eisenach, H.E.,
+Ahern, W., Borst, A.J., Ragotte, R.J., Milles, L.F., et al.: De novo design of
+protein structure and function with rfdiffusion. Nature 620(7976), 1089–1100
+(2023)
+[22] Yim, J., Campbell, A., Foong, A.Y., Gastegger, M., Jiménez-Luna, J., Lewis,
+S., Satorras, V.G., Veeling, B.S., Barzilay, R., Jaakkola, T., et al.: Fast protein
+backbone generation with se (3) flow matching. arXiv preprint arXiv:2310.05297
+(2023)
+[23] Ingraham, J.B., Baranov, M., Costello, Z., Barber, K.W., Wang, W., Ismail, A.,
+Frappier, V., Lord, D.M., Ng-Thow-Hing, C., Van Vlack, E.R., et al.: Illuminating
+25
+
+
+--- PAGE 26 ---
+protein space with a programmable generative model. Nature 623(7989), 1070–
+1078 (2023)
+[24] Krishna, R., Wang, J., Ahern, W., Sturmfels, P., Venkatesh, P., Kalvet, I., Lee,
+G.R., Morey-Burrows, F.S., Anishchenko, I., Humphreys, I.R., et al.: Generalized
+biomolecular modeling and design with rosettafold all-atom. Science 384(6693),
+2528 (2024)
+[25] Hoogeboom, E., Satorras, V.G., Vignac, C., Welling, M.: Equivariant diffusion
+for molecule generation in 3d. In: International Conference on Machine Learning,
+pp. 8867–8887 (2022). PMLR
+[26] Xu, M., Powers, A.S., Dror, R.O., Ermon, S., Leskovec, J.: Geometric latent diffu-
+sion models for 3d molecule generation. In: International Conference on Machine
+Learning, pp. 38592–38610 (2023). PMLR
+[27] Huang, L., Zhang, H., Xu, T., Wong, K.-C.: Mdm: Molecular diffusion model for
+3d molecule generation. In: Proceedings of the AAAI Conference on Artificial
+Intelligence, vol. 37, pp. 5105–5112 (2023)
+[28] Igashov, I., Schneuing, A., Segler, M., Bronstein, M., Correia, B.: Retrobridge:
+Modeling retrosynthesis with markov bridges. arXiv preprint arXiv:2308.16212
+(2023)
+[29] Wang, Y., Song, Y., Xu, M., Wang, R., Zhou, H., Ma, W.: Retrodiff: Retrosyn-
+thesis as multi-stage distribution interpolation. arXiv preprint arXiv:2311.14077
+(2023)
+[30] Laabid, N., Rissanen, S., Heinonen, M., Solin, A., Garg, V.: Alignment is key
+for applying diffusion models to retrosynthesis. arXiv preprint arXiv:2405.17656
+(2024)
+[31] Kim, S., Woo, J., Kim, W.Y.: Diffusion-based generative ai for exploring tran-
+sition states from 2d molecular graphs. Nature Communications 15(1), 341
+(2024)
+[32] Duan, C., Du, Y., Jia, H., Kulik, H.J.: Accurate transition state generation
+with an object-aware equivariant elementary reaction diffusion model. Nature
+Computational Science 3(12), 1045–1055 (2023)
+[33] Tong, A., Malkin, N., Huguet, G., Zhang, Y., Rector-Brooks, J., Fatras, K.,
+Wolf, G., Bengio, Y.: Conditional flow matching: Simulation-free dynamic optimal
+transport. arXiv preprint arXiv:2302.00482 2(3) (2023)
+[34] Lipman, Y., Chen, R.T., Ben-Hamu, H., Nickel, M., Le, M.: Flow matching for
+generative modeling. arXiv preprint arXiv:2210.02747 (2022)
+26
+
+
+--- PAGE 27 ---
+[35] Liu, X., Gong, C., Liu, Q.: Flow straight and fast: Learning to generate and
+transfer data with rectified flow. arXiv preprint arXiv:2209.03003 (2022)
+[36] Dugundji, J., Ugi, I.: An algebraic model of constitutional chemistry as a basis for
+chemical computer programs. In: Computers in Chemistry, pp. 19–64. Springer,
+Berlin, Heidelberg (1973)
+[37] Ugi, I., Bauer, J., Bley, K., Dengler, A., Dietz, A., Fontain, E., Gruber, B.,
+Herges, R., Knauer, M., Reitsam, K., et al.: Computer-assisted solution of chem-
+ical problems—the historical development and the present state of the art of a
+new discipline of chemistry. Angewandte Chemie International Edition in English
+32(2), 201–227 (1993)
+[38] Vaswani, A., Shazeer, N., Parmar, N., Uszkoreit, J., Jones, L., Gomez, A.N.,
+Kaiser, L., Polosukhin, I.: Attention is all you need. Advances in Neural
+Information Processing Systems (2017)
+[39] Ying, C., Cai, T., Luo, S., Zheng, S., Ke, G., He, D., Shen, Y., Liu, T.-Y.: Do
+transformers really perform badly for graph representation? Advances in neural
+information processing systems 34, 28877–28888 (2021)
+[40] Dai, H., Li, C., Coley, C., Dai, B., Song, L.: Retrosynthesis prediction with condi-
+tional graph logic network. Advances in Neural Information Processing Systems
+32 (2019)
+[41] Kotian, P.L., Babu, Y.S., Wu, M., Chintareddy, V.R., Kumar, V.S., Zhang, W.:
+Human Plasma Kallikrein Inhibitors. US20240150295A1, 2024. Accessed: 2024-
+06-01. https://patents.google.com/patent/US20240150295A1/en
+[42] Kotian, P.L., Babu, Y.S., Wu, M., Chintareddy, V.R., Kumar, V.S., Zhang, W.:
+Human Plasma Kallikrein Inhibitors. US20240150296A1, 2024. Accessed: 2024-
+06-01. https://patents.google.com/patent/US20240150296A1/en
+[43] NextMove Software: Pistachio. https://www.nextmovesoftware.com/pistachio.
+html. Accessed: 2020-11-19
+[44] Pesciullesi, G., Schwaller, P., Laino, T., Reymond, J.-L.: Transfer learning
+enables the molecular transformer to predict regio-and stereoselective reactions
+on carbohydrates. Nature communications 11(1), 4874 (2020)
+[45] Wang, L., Zhang, C., Bai, R., Li, J., Duan, H.: Heck reaction prediction
+using a transformer model based on a transfer learning strategy. Chemical
+Communications 56(65), 9368–9371 (2020)
+[46] Zhang, Y., Wang, L., Wang, X., Zhang, C., Ge, J., Tang, J., Su, A., Duan, H.:
+Data augmentation and transfer learning strategies for reaction prediction in low
+chemical data regimes. Organic Chemistry Frontiers 8(7), 1415–1423 (2021)
+27
+
+
+--- PAGE 28 ---
+[47] Luo, Y., Yang, Z., Meng, F., Li, Y., Zhou, J., Zhang, Y.: An empirical study
+of catastrophic forgetting in large language models during continual fine-tuning.
+arXiv preprint arXiv:2308.08747 (2023)
+[48] Tavakoli, M., Chiu, Y.T.T., Baldi, P., Carlton, A.M., Van Vranken, D.: Rmechdb:
+A public database of elementary radical reaction steps. Journal of chemical
+information and modeling 63(4), 1114–1123 (2023)
+[49] Tavakoli, M., Miller, R.J., Angel, M.C., Pfeiffer, M.A., Gutman, E.S., Mood, A.D.,
+Van Vranken, D., Baldi, P.: Pmechdb: A public database of elementary polar
+reaction steps. Journal of Chemical Information and Modeling 64(6), 1975–1983
+(2024)
+[50] Schütt, K., Kindermans, P.-J., Sauceda Felix, H.E., Chmiela, S., Tkatchenko, A.,
+Müller, K.-R.: Schnet: A continuous-filter convolutional neural network for mod-
+eling quantum interactions. Advances in neural information processing systems
+30 (2017)
+[51] DeBoer, C.: iteround. GitHub. https://github.com/cgdeboer/iteround/ (2018)
+[52] NameRxn. Nextmove Software. https://www.nextmovesoftware.com/namerxn.
+html Accessed 2024-02-01
+[53] Schwaller, P., Hoover, B., Reymond, J.-L., Strobelt, H., Laino, T.: Extraction
+of organic chemistry grammar from unsupervised learning of chemical reactions.
+Science Advances 7(15), 4166 (2021)
+28
+
+
+--- PAGE 29 ---
+Supplementary information for
+Electron flow matching for generative reaction
+mechanism prediction obeying conservation laws
+Joonyoung F. Joung1,2†, Mun Hong Fong1†, Nicholas Casetti1,
+Jordan P. Liles1, Ne S. Dassanayake3, Connor W. Coley1,4*
+1*Department of Chemical Engineering, Massachusetts Institute of
+Technology, 77 Massachusetts Ave., Cambridge, 02139, Massachusetts,
+United States.
+2Department of Chemistry, Kookmin University, 77 Jeongneung-ro,
+Seongbuk-gu, Seoul, 02707, Republic of Korea.
+3Department of Chemistry, Massachusetts Institute of Technology, 77
+Massachusetts Ave., Cambridge, 02139, Massachusetts, United States.
+4Department of Electrical Engineering and Computer Science,
+Massachusetts Institute of Technology, 77 Massachusetts Ave.,
+Cambridge, 02139, Massachusetts, United States.
+*Corresponding author(s). E-mail(s): ccoley@mit.edu;
+Contributing authors: jjoung@mit.edu; fong410@mit.edu;
+ncasetti@mit.edu; jliles@mit.edu; nedassa@mit.edu;
+†These authors contributed equally to this work.
+1
+
+
+--- PAGE 30 ---
+Contents
+S1 Code and Data availability
+3
+S2 Mechanistic dataset preparation
+4
+S2.1 Expert-curated reaction templates
+. . . . . . . . . . . . . . . . . . . .
+4
+S2.2 Stoichiometry and acid-base reactions
+. . . . . . . . . . . . . . . . . .
+4
+S2.3 Kekul´e representation of molecules . . . . . . . . . . . . . . . . . . . .
+5
+S2.4 Data cleaning and validation
+. . . . . . . . . . . . . . . . . . . . . . .
+5
+S2.5 Integration with external databases . . . . . . . . . . . . . . . . . . . .
+6
+S2.6 Final dataset . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+7
+S3 Post processing of model output
+8
+S3.1 Sum-safe rounding . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+8
+S3.2 Validity Fix . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+8
+S3.3 Failure mode analysis
+. . . . . . . . . . . . . . . . . . . . . . . . . . .
+8
+S4 Elaboration of pathway accuracy comparison
+11
+S5 Hyperparameter tuning
+12
+S6 Low data regime experiments
+13
+S7 Recovering reaction pathways with FlowER
+14
+S8 Fine-tuning on previously-unseen reaction types
+19
+S8.1 Performance on out-of-distribution reaction types . . . . . . . . . . . .
+19
+S8.2 Assessing catastrophic forgetting after fine-tuning . . . . . . . . . . . .
+19
+2
+
+
+--- PAGE 31 ---
+S1 Code and Data availability
+All data used in this study, along with pretrained single-step models, are publicly
+available on Figshare: https://doi.org/10.6084/m9.figshare.28359407.v2. The dataset
+is provided in a text format, including reaction SMILES.
+The source code for dataset curation can be found in the following GitHub
+repository: https://github.com/jfjoung/Mechanistic dataset. This repository includes
+scripts for preparing mechanistic dataset.
+The implementation of FlowER, including model training, inference, and eval-
+uation, is available at: https://github.com/FongMunHong/FlowER. This repository
+provides training scripts and inference pipelines necessary to reproduce the results
+presented in this manuscript.
+Both repositories include a detailed README with instructions for installation,
+usage, and result reproduction.
+3
+
+
+--- PAGE 32 ---
+S2 Mechanistic dataset preparation
+We utilized the USPTO-Full dataset [1], which contains 1,100,105 reactions, for
+curating an expanded mechanistic dataset. Building on our previous method for con-
+structing mechanistic datasets [2], we significantly extended the scope of the dataset.
+This involved creating 1,220 unique reaction templates, covering 252 reaction classes
+and 185 distinct mechanisms. By adding more reaction classes and mechanisms, we
+ensured broader coverage and diversity. Since our method of data imputation relies on
+reaction class labels, we classified reactions using NextMove’s NameRxn software [3].
+S2.1 Expert-curated reaction templates
+Expert-curated reaction templates were constructed to represent the most common
+reaction mechanisms observed in the USPTO-Full dataset. Each template was designed
+to encode the specific chemical transformations of an elementary step. To promote
+the accuracy of the constructed templates, three chemists reviewed each mechanism.
+A series of templates corresponding to a given reaction class was then sequentially
+applied to a set of reactants, generating possible intermediates and ultimately the
+products.
+To ensure consistency with the experimentally observed products of the overall
+reactions, we algorithmically pruned unproductive intermediates and retained only the
+mechanistic steps leading to the reported products. Through this process, we were able
+to impute intermediates not explicitly recorded in the overall reactions and identify
+often-overlooked byproducts.
+S2.2 Stoichiometry and acid-base reactions
+A significant number of elementary steps involve acid-base reactions. In our previ-
+ous work [2], hydrogen conservation was not fully addressed due to the challenge of
+explicitly specifying all possible acid-base partners for each template. To overcome this
+limitation, we redesigned the templates to ensure hydrogen conservation and accu-
+rately model acid-base reactions. Each template was constructed as a unimolecular
+reaction, where the intermediate either gains or loses a proton. To account for the
+proton donor or acceptor, we annotated the pKaof the required partner directly in the
+template.
+We compiled pKavalues for 88 distinct acid-base pairs. During the mechanis-
+tic dataset generation process, whenever a template requiring a proton transfer was
+applied, the following procedure was implemented:
+• If the reaction required an acid, the system checked whether an acid with a
+pKalower than the specified value was present in the current set of chemicals. If
+such an acid was found, it was added to the reactant side of the reaction, while the
+corresponding base was added to the product side, transforming the unimolecular
+template into a bimolecular one.
+• Conversely, if a base was required, the system checked for a base with a pKahigher
+than the specified value and adjusted the reaction in the same manner.
+4
+
+
+--- PAGE 33 ---
+This dynamic adjustment allowed us to avoid creating exhaustive templates for
+every possible acid-base reaction, significantly streamlining the dataset construction
+process.
+Additionally, while applying reaction templates, we addressed scenarios where mul-
+tiple equivalents of a reactant were required, a common occurrence in acid-base and
+catalytic reactions. For example, the USPTO-Full dataset often records only one equiv-
+alent of a reactant, even when two or more equivalents are necessary for the reaction
+to proceed. If a template required the same reactant that had already been consumed
+in a previous elementary step, the mechanistic data generation process was adjusted
+as follows:
+1. All earlier elementary steps were revised to duplicate the required reactant,
+ensuring sufficient quantities were present throughout the reaction sequence.
+2. The current template was then applied to the reaction, utilizing the additional
+equivalent of the reactant.
+This approach ensured that the mechanistic pathways generated from the tem-
+plates remained chemically accurate, consistent with stoichiometric requirements, and
+reflecting the realistic reaction conditions.
+S2.3 Kekul´e representation of molecules
+In constructing the BE matrix, we adopted the Kekul´e representation for aromatic
+rings instead of using the classical BE matrix form proposed by Ugi in the 1970s
+[4, 5]. In Ugi’s BE matrix, aromatic bonds are represented with a bond order of 1.5.
+However, in fused ring systems, this approach leads to an issue where certain carbon
+atoms, shared between two aromatic rings, end up with three bonds of order 1.5. As
+shown in the BE matrix of the canonical form in Fig. S1, this results in a total electron
+count of 4.5 for such atoms, requiring lone pairs to be assigned a non-physical value
+of −0.5 electrons to maintain overall electron conservation. While the total electron
+count remains consistent, the introduction of negative fractional electrons is unrealistic
+and undesirable.
+To address this, we adopted the Kekul´e form, explicitly representing aromatic
+bonds as alternating single and double bonds. As seen in the BE matrix of the Kekul´e
+form in Fig. S1, this approach ensures that all bond orders are represented as non-
+negative integers, making the BE matrix more physically meaningful. Kekulization
+was applied systematically using RDKit’s Chem.Kekulize(mol) function.
+S2.4 Data cleaning and validation
+To ensure the reliability and consistency of the mechanistic dataset, we applied
+rigorous cleaning procedures.
+• Atom Mapping Consistency: All atom mappings were verified to be unique
+and consistent between reactants and products.
+• BE Matrix Validation: The BE matrix was checked to be diagonally symmet-
+ric, and all entries were ensured to be either 0 or positive integers. Conservation
+of electrons was verified by confirming that the sum of the BE matrix values
+remained constant before and after each reaction.
+5
+
+
+--- PAGE 34 ---
+H1
+C2
+C3
+N4
+C5
+N6
+H7
+H8
+C9 N10
+C11 H12
+N13
+H1
+C2
+C3
+N4
+C5
+N6
+H7
+H8
+C9 N10
+C11 H12
+N13
+Canonical form
+Kekule form
+Fig. S1
+Comparison of BE matrices for the canonical and Kekul´e forms. The canonical form
+represents aromatic bonds with bond order 1.5, leading to non-physical fractional electron counts. In
+contrast, the Kekul´e form explicitly represents alternating single and double bonds, ensuring integer
+number of electrons.
+• Chemical Validity Check: Structures were screened using RDKit to remove
+chemically invalid molecules, such as those with incorrect valency or problematic
+resonance structures.
+• Kekulization Filtering: If Kekulization failed for a given molecule, all steps
+involving that molecule were removed from the dataset.
+• Pathway Integrity Check: If the removal of invalid steps resulted in the loss of
+a complete reaction pathway from reactants to the observed product, the entire
+sequence was discarded to maintain dataset consistency.
+These validation steps ensured that the final dataset contained only chemically
+meaningful and computationally robust reaction sequences, improving its reliability
+for reaction modeling.
+S2.5 Integration with external databases
+To enhance dataset diversity, we incorporated data from RMechDB [6] and PMechDB
+[7]. Since these external datasets provided atom mappings only for reaction centers, we
+used RXNMapper [8] to extend atom mappings to the entire reaction while ensuring
+consistency with our existing mapping approach.
+Before integration, we applied the same cleaning protocols used for our mechanistic
+dataset, including atom mapping validation, BE matrix verification, and stoichiometry
+checks.
+6
+
+
+--- PAGE 35 ---
+S2.6 Final dataset
+The resulting dataset consisted of:
+• Training Set: 250,782 overall reactions (1,445,189 elementary steps)
+• Validation Set: 2,801 overall reactions (15,744 elementary steps)
+• Test Set: 28,049 overall reactions (162,002 elementary steps)
+The dataset spans 252 reaction classes and 185 distinct mechanisms, covering a
+broad range of organic transformations. The dataset was split into training, validation,
+and test sets using an 89:1:10 ratio.
+7
+
+
+--- PAGE 36 ---
+S3 Post processing of model output
+S3.1 Sum-safe rounding
+The sum-safe rounding is performed through the python package iteround [9]. It
+provides a safe-sum rounding, which ensures the preservation of electron counts after
+rounding from floating point number back to representable integer bond order on the
+BE matrix, allowing us to reconstruct molecules back using RDKit.
+diff = x −round(x)
+This equation represents how each value is incremented / decreased sequentially
+according to the sorted difference. The algorithm alternates between the smallest
+surplus / deficit to alter each floating point back to it’s rounded integer.
+S3.2 Validity Fix
+The validity fix stems from the notion that the product atoms’ valence electron count
+should be the same as the reactant atoms’ valence electron count. E.g., if the input
+reactant valence electron count is [2, 8, 8, 8, 8, 2], predicted product valence electron
+count is [2, 6, 8, 8, 10, 2], difference would be [0, -2, 0, 0, +2, 0]. If the sum of
+difference is zero, we apply this validity fix through “redistributing” the electrons back
+to match it’s reactant valence electron count. Empirically, this fix improves BE matrix
+to SMILES conversion validity by 3-4% on the test set, and typically reactants with
+HCNOF elements that strictly obey the octet rule benefits from it.
+S3.3 Failure mode analysis
+Despite the post-processing techniques described above, FlowER still produces 5.06%
+invalid SMILES during sampling, as mentioned in the main text. To better understand
+these failure cases, we analyzed the invalid outputs and categorized them into three
+major types. Fig. S2 illustrates the distribution of the three failure cases identified in
+FlowER’s sampled predictions.
+• Electron over-redistribution in prediction
+In some cases, FlowER predicts an excessive electron redistribution, mov-
+ing more electrons from the bonds/lone pairs than what is originally available
+in the reactants. This results in negative electron counts in the product BE
+matrix, making it physically invalid. This issue originates from errors in the ∆BE
+matrix prediction, where the model incorrectly estimates the number of electrons
+involved in rearrangement.
+• Diagonal symmetry violation after sum-safe rounding
+While sum-safe rounding ensures that the total number of electrons is pre-
+served, it does not guarantee that the product BE matrix remains diagonally
+symmetric. If the rounding process distorts symmetry, the number of bond-
+ing electrons can become odd-valued, which leads to errors when reconstructing
+molecules.
+8
+
+
+--- PAGE 37 ---
+In BE matrix-based molecule reconstruction, single, double, and triple bonds
+are defined as having 2, 4, and 6 bonding electrons, respectively. If a bond has
+an odd number of electrons due to symmetry breaking, it cannot be correctly
+mapped back to a valid molecular structure, resulting in an invalid SMILES.
+• Chemically invalid molecule despite valid BE matrix
+In some cases, the sampled product BE matrix maintains mass conservation and
+diagonal symmetry but still fails to generate a chemically valid molecule. These
+cases occur when the predicted electron distribution leads to an unstable molec-
+ular structure, violating chemical stability rules. Examples of such chemically
+invalid molecules are illustrated in Fig. S3.
+Negative e −
+& Symmetry
+Negative e −
+Symmetry
+Violation
+Invalid
+Molecule
+0
+5
+10
+15
+20
+25
+30
+35
+40
+Percentage of Invalid Samples (%)
+Fig. S2 Histogram of failure modes in FlowER’s sampled predictions. The four categories represent
+different causes of invalid SMILES: (1) negative electron counts and symmetry violation, (2) negative
+electron counts only, (3) symmetry violation only, and (4) chemically invalid molecules.
+9
+
+
+--- PAGE 38 ---
+O
+N2+
+-
+O
+H
+H
+H
+O
+H
+O
+O
+OH
+H
+H
+-H
+H
+O
+H
+H
+H
+O
+H
+-
+H
+O
+H
+O+
+H
+O
+H
+H
+H
+H
+H
+O
+O
+N+
+-
+O
+H
+H
+H
+-
+O
+O
+C+
+H
+H
+H
+H
+H
+O
+N+
+O
+O
+-
+H
+O
+H
+H
+H
+H
+H
+H
+H
+H
+H
+H
+H
+H
+H
+H
+H
+H
+O
++O
+O
+-
+O
+N+
+-
+O
+H
+O
+H
+H
+H
+O
+H
+N
+H
+H
+N
+H
+H
+N
+C
+O
+H
+H
+H
+N
+H
+H
+N
+N+
+-Pd
+H
+N
+-
+H
+H
+N
+N
+H
+H
+N+
+O
+O
+-
+H
+H
+N
+H
+N
+N
+H
+H
+H
+O
+H
+H
+H
+H
+O2+
+O
+H
+H
+H
+H
+H
+H
+H
+H
+H
+H
+H
+H
+H
+H
+H
+N
+H
+H
+Cl
+H
+H
+H
+H
+Cl
+H
+H
+O2+
+H
+H
+H
+H
+H
+H
+N
+Cl
+H
+H
+H
+H
+O2+
+H
+Br
+H
+H
+H
+H
+H
+H
+C+
+H
+N+
+H
+H
+H
+H
+H
+H
+H
+H
+H
+H
+H
+H
+H
+H
+H
+H
+H
+H
+H
+H
+H
+H
+H
+H H
+H
+H
+O
+Li
+-N+
+H
+Si
+H
+H
+H
+H
+H
+H
+H
+H
+H
+Si
+H
+H
+H
+H
+H
+H
+H
+H
+H
+-
+Fig. S3 Examples of chemically invalid molecules generated by FlowER. Problematic regions within
+the molecules are highlighted in red.
+10
+
+
+--- PAGE 39 ---
+S4 Elaboration of pathway accuracy comparison
+Accurate prediction of chemical reaction pathways requires not only identifying cor-
+rect individual mechanistic steps but also reconstructing the full sequence leading to
+the final product. Pathway accuracy measures a model’s ability to correctly predict
+complete reaction sequences, rather than individual steps. This is particularly impor-
+tant for FlowER, where each elementary step prediction influences subsequent steps,
+making pathway reconstruction inherently more challenging than single-step accuracy.
+Fig. 2c compares the top-k pathway accuracy of FlowER and G2S, showing the
+impact of their different approaches to predicting reaction sequences.
+This discrepancy between top-1 step accuracy and top-1 pathway accuracy can be
+attributed to differences in how FlowER and G2S distribute predictions across reaction
+sequences. In FlowER, top-1 predictions for individual steps are highly accurate, but
+non-top-1 predictions are evenly distributed across sequences. This pattern reflects
+FlowER’s ability to explore diverse mechanistic possibilities for each elementary step.
+However, when evaluating complete pathways, these occasional non-top-1 predictions
+can accumulate, leading to a reduction in top-1 pathway accuracy.
+In contrast, G2S tends to cluster non-top-1 predictions within specific sequences.
+While this limits the diversity of explored pathways, it results in fewer sequences being
+affected by prediction errors. As a result, G2S achieves higher top-1 pathway accuracy
+despite lower top-1 step accuracy. FlowER’s stronger performance in top-2 pathway
+accuracy highlights its broader exploration of alternative pathways, possibly providing
+valuable insights into reaction mechanisms that may not be captured by G2S.
+11
+
+
+--- PAGE 40 ---
+S5 Hyperparameter tuning
+Table S1 Hyperparameter setting used in the experiments for different datasets. Best settings selected based on
+validation are highlighted in bold if multiple values have been experimented.
+Model
+Dataset
+Parameter
+Value(s)
+FlowER
+All
+Embedding size
+128, 256
+Hidden size (same among all modules)
+128, 256
+Filter size in Transformer
+2048
+Attention encoder layers
+6, 8, 12,
+Attention encoder heads
+8, 32
+Sigma
+0.1, 0.13, 0.15, 0.16, 0.17, 2.0
+RBF low, high, step
+{0, 8, 0.1}, {0, 20, 0.1}
+Learning rate
+0.0001, 0.001
+Sample size
+16, 32
+Scheduler
+NoamLR, StepLR, None
+FlowER
+Full
+Total number of steps
+1500000
+FlowER
+50k, 5k, 1500, 500
+Total number of steps
+500000
+Graph2SMILES
+All
+Embedding size
+256, 512
+Hidden size (same among all modules)
+256, 512
+Filter size in Transformer
+2048
+Number of D-MPNN layers
+2, 4, 6
+Attention encoder layers
+4, 6
+Attention encoder heads
+8
+Decoder layers
+4, 6
+Decoder heads
+8
+Number of accumulation steps
+4
+Batch size
+4096
+Graph2SMILES
+Full
+Total Steps
+1200000
+Noam learning rate factor
+2
+Dropout
+0.1
+Graph2SMILES
+50k, 5k, 1500, 500
+Total Steps
+300000
+Noam learning rate factor
+2, 4
+Dropout
+0.1, 0.3
+12
+
+
+--- PAGE 41 ---
+S6 Low data regime experiments
+A data-constrained evaluation is carried out to demonstrate the effectiveness of
+FlowER as compared to sequence translation based approach in predicting reaction
+outcome with only very small amount of data. Training data is randomly subsam-
+pled into smaller partitions of 50k, 5k, 1500, and 500. Using a training set size of
+1500 roughly corresponds to 1 example per reaction class & condition pair from the
+full training set. Despite this very small amount of data, even when training from
+scratch, FlowER’s problem formulation and architecture provides impressive evidence
+of generalization on the reaction outcome prediction task.
+13
+
+
+--- PAGE 42 ---
+S7 Recovering reaction pathways with FlowER
+We analyzed reactions from patents reported in 2024 [10] that were not assigned
+to any of the 2,639 predefined reaction types in NameRxn [3]. These cases include
+reactions that may involve unexpected product formations, combinations of known
+transformations, or mechanistic pathways that are not explicitly categorized within
+existing classification schemes.
+We performed a narrow beam search (width 2, depth 9) on 22,000 unrecognized
+reactions and successfully recovered 351 products.
+The five reaction pathways successfully recovered by FlowER, originating from
+reactions reported in nine patents from 2024 [11–21], are illustrated in Fig. S4 through
+Fig. S12.
+It is important to note that the reactants shown here correspond to those recorded
+in Pistachio [10], including both reactants and reagents. However, certain chemicals
+listed in the patents may be missing, or additional compounds introduced during
+work-up might be included. Furthermore, the overall neutralization reaction was
+not explicitly considered when curating the mechanistic dataset, meaning that some
+molecules may remain unneutralized. Additionally, since the stronger acid/base species
+were not prioritized for use in FlowER’s design, the model may not predict these cases
+accurately.
+B
+O
+O
+OH
+HCl NH3
+O
+B
+O
+O
+OH
+Cl
+- NH3
+OH+
+B
+O
+O
+OH
+Cl
+-
+NH3
++
+OH
+B
+O
+O
+OH
+Cl
+-
+NH2
+OH2
++
+B
+O
+O
+OH H2O
+Cl
+-
+NH2
++
+NH2
+O
+B+
+O
+OH H2O
+Cl
+-
+End
+16
+10
+9
+5
+1
+16
+Fig. S4
+An example reaction reported in 2024 [20], which was not assigned to a specific reaction class
+in our dataset [3, 10]. FlowER successfully reproduces the experimentally-recorded product in green.
+Noteworthy in this example is the proper handling of intermediate protonation states throughout the
+acid-mediated amination (i.e., formation of an oxonium prior to nucleophilic attack); formation of the
+iminium in strongly acidic conditions is well-precedented [22]. Direct α-allylation of imines has been
+described by Alam et al. [23]; a Zimmerman-Traxler six-membered transition state is proposed [24].
+The numbers above each arrow represent the number of times that reaction was proposed during 16
+independent sampling steps.
+14
+
+
+--- PAGE 43 ---
+O
+O
+O
+Br
+Br
+NH2
+O
+O
+Na
+O
+Na
+O
+O
+O
++H2N
+Br
+O
+O
+Na
+O
+Na
+Br
+-
+O
+O
+O
+H
+N
+Br
+O
+OH
+O
+Na
+Br
+-
+Na+
+O
+O
++HN
+O
+O
+OH
+O
+Na
+Br
+-
+Br
+-
+Na+
+O
+O
+N
+O
+O
+OH
+HO
+Br
+-
+Na+
+Br
+-
+Na+
+15
+1
+1
+2
+16
+End
+Fig. S5
+An example reaction reported in 2024 [11], which was not assigned to a specific reaction
+class in our dataset [3, 10]. FlowER successfully reproduces the experimentally-recorded product in
+green. FlowER demonstrates strong performance when handling the first pKa-dependent substitution
+(ammonium pKa= ∼9-11, carbonate pKa= ∼10.33). However, the second deprotonation (en route
+to dihydro-dibenzo[c,e]azepine) requires a second equivalent of carbonate to proceed (bicarbonate
+pKa= ∼6.35). While FlowER has not seen examples of bicarbonate-mediated deprotonations, the
+reaction was not recorded with the required number of carbonates; accordingly, FlowER uses the ’best
+available’ base to provide a reasonable pathway to the observed product despite this omission. This
+example showcases the need for detailed procedural record-keeping to build next-generation models
+that are mass-balance- and mechanism-aware. The numbers above each arrow represent the number
+of times that reaction was proposed during 16 independent sampling steps.
+O
+O
+Ag
+O
+O
+I
+O
+N+
+O
+O
+-
+O
+O
+O
+O
+O
+N+
+O
+O
+-
+Ag+ I
+-
+End
+1
+16
+Fig. S6
+An example reaction reported in 2024 [12], which was not assigned to a specific reaction class
+in our dataset [3, 10]. FlowER successfully reproduces the experimentally-recorded product in green.
+Despite the operational simplicity of the above mechanism, FlowER was provided no examples at
+training incorporating Ag. Successful reconstruction of this SN2 mechanism demonstrates a surprising
+ability to handle out-of-distribution elements, correctly generating the expected ester. The numbers
+above each arrow represent the number of times that reaction was proposed during 16 independent
+sampling steps.
+15
+
+
+--- PAGE 44 ---
+Br
+B
+Br
+Br
+O
+N
+HN
+O
+O
+Si
+Cl
+Cl
+O+
+B
+Br
+Br
+N
+HN
+O
+O
+Si
+Cl
+Cl
+Br
+-
+Br
+O
+HN
+N
+O
+B
+Br
+Br
+O
+Si
+Cl
+Cl
+Br
+O
+HN
+N
+O
+-
+O+
+B
+Br
+Br
+Si
+Cl
+Cl
+Br
+O
+NH
+N
+O
+Si
+O
+B
+Br
+Br
+Cl
+Cl
+14
+14
+9
+3
+16
+End
+Fig. S7
+An example reaction reported in 2024 [13, 14]. FlowER successfully reproduces the
+experimentally-recorded product in green. Importantly, FlowER captures the commonly accepted
+unimolecular mechanism for demethylation [25], formalized by McOmie et al. [26] in 1968. Closer
+inspection of the patent conditions reveals the ground truth conditions use of 3 equivalents of BBr3.
+This offers a potential alternative mechanism, wherein the tert-butyldimethylsilyl (TBS) ether acti-
+vation is accomplished with a second equivalent of BBr3. We note this nuanced mechanism is still
+actively being researched [27], and several alternative mechanisms have been proposed [28]. The
+numbers above each arrow represent the number of times that reaction was proposed during 16 inde-
+pendent sampling steps.
+N
+O
+Si
+OH
+Cl
+P
+O
+O
+O
+NH+
+Si
+O
+-
+Cl
+P
+O
+O
+O
+NH+
+Si
+O
+P
+O
+O
+Cl
+-
+End
+1
+16
+2
+Fig.
+S8
+An example reaction reported in 2024 [15]. FlowER successfully reproduces the
+experimentally-recorded product in green. We select this particular example to highlight FlowER’s
+handling of a substitution reaction at a non-carbon atom (i.e., the phosphorus of a phosphochlo-
+ridite). Interestingly, FlowER opts for an anionic mechanism with the trimethylhydroxysilane (pKa=
+∼11) in the presence of TEA (10.8). This suggests the neutral hydroxysilane would operate as the
+primary nucleophile under these conditions, though the similar relative acidities of both substrates
+provide an avenue for both mechanistic pathways. The numbers above each arrow represent the num-
+ber of times that reaction was proposed during 16 independent sampling steps.
+16
+
+
+--- PAGE 45 ---
+O
+O
+F
+F
+F
+NH2
+N
+H
+Br
+O
+-
+O
+F
+F
+F
++
+H2
+N
+N
+H
+Br
+OH O
+F
+F
+F
+H
+N
+N
+H
+Br
+O
+F
+F
+F
++
+H
+N
+N
+H
+Br
+OH
+-
+O
+F
+F
+F
+N
+N
+H
+Br
+H2O
+N
++
+H
+N
+Br
+-
+O
+F
+F
+F
+H2O
+N
+N+
+Br
+F
+F
+F
+H2O
+OH
+-
+F
+F
+F
+N
+Br
+N
+H2O
+H2O
+H
+H
+H
+N
+N
+Br
+HO
+F
+F
+F
+H2O
+6
+9
+3
+7
+2
+13
+3
+2
+16
+End
+Fig. S9
+An example reaction reported in 2024 [16, 17]. FlowER successfully reproduces the
+experimentally-recorded product in green. We highlight this example to showcase a named reaction
+that was not identified in Pistachio due to two recorded main products (See the Extended Fig. S2a);
+Specifically, the acid-mediated Knorr pyrazole synthesis [29]. While the commonly accepted mech-
+anism in strongly acidic solution begins with formation of an oxonoium intermediate [30], we find
+FlowER exhibits a preference for formation of a Zwitterionic intermediate. Nonetheless, FlowER
+accurately generates the required oxonium en route to both dehydration steps. This is noteworthy, as
+the formation of hydroxide in strongly acidic conditions can be problematic for other models. Addi-
+tionally, FlowER accurately predicts the formation of both possible pyrazoles, showcasing the utility
+of FlowER for exploring mechanistic pathways leading to multiple possible products. The numbers
+above each arrow represent the number of times that reaction was proposed during 16 independent
+sampling steps.
+O
+O
+O
+S
+S
+O
+O
+O
+O
+OH
+H2O
+NaH
+O
+O
+O
+S
+S
+O
+O
+O
+O
+O
+-
+H2O
+H
+H
+Na+
+O
+O
+O
+O
+C
+-
+O
+O
+S
+O
+O
+S
+H2O
+H
+H
+Na+
+O
+O
+O
+S
+O
+O
+O
+S
+-
+O
+O
+H2O
+H
+H
+Na+
+5
+End
+7
+8
+16
+Fig. S10
+An example reaction reported in 2024 [18]. FlowER successfully reproduces the
+experimentally-recorded product in green. In this example, we showcase the ability for FlowER to
+identify and apply named reaction mechanisms (i.e., sulfone-mediated SNAr reaction [31]). We high-
+light the correct handling of terminal alcohols in the presence of NaH, and the subsequent release of
+methanesulfinate to prepare the final fused (2-methoxyethoxy)thiophene. The numbers above each
+arrow represent the number of times that reaction was proposed during 16 independent sampling
+steps.
+O
+OH
+O
+O
+HN
+N
+OH
+O
+O
++
+H
+N
+-
+O
+N
+OH
+O
+O
+N
+N
+HO
+End
+13
+10
+15
+Fig. S11
+An example reaction reported in 2024 [19]. FlowER successfully reproduces the
+experimentally-recorded product in green. Importantly, without the presence of an exogenous base,
+imidazole is correctly proposed to form a Zwitterionic intermediate upon nucleophilic attack of
+formaldehyde (rather than first undergoing deprotonation). The numbers above each arrow represent
+the number of times that reaction was proposed during 16 independent sampling steps.
+17
+
+
+--- PAGE 46 ---
+O
+O
+OH
+Mg
+Cl
+N
+N
+O
+OH
+O
+Na
+O
+O
+O
+OH
+O
+-
+N
+N
+O
+OH
+O
+Na
+Mg+
+Cl
+O
+O
+OH
+OH
+N
+N
+O
+O
+-
+O
+Na
++Mg
+Cl
+O
+-
+O
+OH
++
+H
+O
+N
+N
+O
+O
+-
+O
+Na
++Mg
+Cl
+O
+-
+O
+OH
+O
+N
+N
+O
+OH
+O
+Na
++Mg
+Cl
+O
+O
+O
+N
+N
+O
+OH
+O
+Na
+Mg+
+Cl
+OH
+-
+End
+16
+8
+10
+1
+15
+3
+Fig. S12
+An example reaction reported in 2024 [21]. FlowER successfully reproduces the
+experimentally-recorded product in green. We highlight this example to showcase how FlowER nav-
+igates the entire complex reagent pool to identify the correct mechanism. While order of addition is
+undoubtedly of utmost importance in this reaction (i.e., Grignard reagents will rapidly act as a strong
+base in the presence of a carboxylic acid), FlowER is able to identify a reasonable mechanistic path-
+way to the observed product. In this particular case, FlowER implicitly identifies the requirement for
+two subsequent reactions: a Grignard addition and base-mediated esterification. The numbers above
+each arrow represent the number of times that reaction was proposed during 16 independent sam-
+pling steps.
+18
+
+
+--- PAGE 47 ---
+S8 Fine-tuning on previously-unseen reaction types
+S8.1 Performance on out-of-distribution reaction types
+To evaluate FlowER’s ability to generalize to new reaction types, we selected 12
+reaction types that were not included in the original training set: Transamidation,
+Prilezhaev epoxidation, Diels-Alder cycloaddition, Staudinger reduction, Hydroxy to
+bromo, N-Bn deprotection, Negishi coupling, Carboxylic acid sulfonamide condensa-
+tion, Menshutkin reaction, Urea Schotten-Baumann, Appel bromination, and SEM
+protection. These reaction types were curated using the same method for curating our
+mechanistic dataset as described in Section S2.
+For fine-tuning, only 32 overall reactions were used as the training set. The valida-
+tion set contained at least two overall reactions per reaction type, while the remaining
+reactions were assigned to the test set.
+The best-performing model, selected based on validation set accuracy, was eval-
+uated on the test set. The top-k step and pathway accuracies on the test set are
+presented in Fig. S13.
+The elementary steps of the 12 reaction types and their top-1 step accuracy before
+and after fine-tuning can be found in Fig. S16 through Fig. S23.
+S8.2 Assessing catastrophic forgetting after fine-tuning
+To investigate whether fine-tuning caused the model to catastrophically forget reac-
+tions learned during the original training phase, we evaluated FlowER and its
+fine-tuned variants on a subset of the original test set. Specifically, we randomly sam-
+pled 10% of the original test set and compared the performance of the original FlowER
+model with the fine-tuned models.
+The top-k step accuracy for FlowER and the fine-tuned models is presented in
+Fig. S14, while the top-k pathway accuracy is shown in Fig. S15.
+Among the 12 fine-tuned models, 11 showed no substantial drop in accuracy com-
+pared to the original model, indicating minimal catastrophic forgetting. The exception
+was the Transamidation fine-tuned model, which exhibited a noticeable performance
+drop. This suggests that, in most cases, FlowER retains its ability to predict previously
+learned reactions even after fine-tuning on unseen reaction types.
+19
+
+
+--- PAGE 48 ---
+Fig. S13
+Top-k accuracy of FlowER on previously unseen reaction types after fine-tuning on
+32 examples. Each subplot represents the performance on one of the 12 reaction classes that were
+excluded from the initial training set. Red and blue curves indicate top-k step accuracy and top-k
+pathway accuracy, respectively.
+20
+
+
+--- PAGE 49 ---
+Fig. S14
+Performance of fine-tuned models on a random 10% subset of the original test set compared
+to the original FlowER without fine-tuning, in terms of top-k step accuracy. This evaluation was
+conducted to assess catastrophic forgetting, where a model forgets previously learned knowledge after
+fine-tuning on new reaction types. For each fine-tuned model, we recomputed the top-k step accuracy
+on the sampled test subset and compared it against the original FlowER model.
+21
+
+
+--- PAGE 50 ---
+Fig. S15
+Performance of fine-tuned models on a random 10% subset of the original test set compared
+to the original FlowER without fine-tuning, in terms of top-k pathway accuracy. This evaluation
+was conducted to assess catastrophic forgetting, where a model forgets previously learned knowledge
+after fine-tuning on new reaction types. For each fine-tuned model, we recomputed the top-k pathway
+accuracy on the sampled test subset and compared it against the original FlowER model.
+22
+
+
+--- PAGE 51 ---
+1 Transamidation
+1-1 Amine addition
+Top-1 accuracy: 4.4% → 6.2% 
+1-2 Proton transfer
+Top-1 accuracy: 0.0% → 23.1% 
+1-3 Amine leaves
+Top-1 accuracy: 0.0% → 45.0% 
+1-E End of reaction
+Top-1 accuracy: 43.8% → 99.6% 
+NH2
+H2N
+O
+NH2
+O
+OH
+N
+H2
++
+NH2
+-
+O
+NH2
+O
+OH
++
+N
+H2
++
+NH2
+-
+O
+NH2
+O
+OH
+N
+H
+NH3
++
+-O
+NH2
+O
+OH
+N
+H
+NH3
++
+-O
+NH2
+O
+OH
+N
+H
+O
+NH2
+O
+OH
+NH3
++
+N
+H
+O
+NH2
+O
+OH
+NH3
+N
+H
+O
+NH2
+O
+OH
+NH3
++
++
+2 Prilezhaev epoxidation
+2-1 Cycloaddition
+Top-1 accuracy: 0.0% → 67.3% 
+2-E End of reaction
+Top-1 accuracy: 91.1% → 99.0% 
+O
+O
+O
+O
+O
+O
+OH
+O
+O
+O
+O
+O
+O
+OH
++
++
+O
+O
+O
+O
+O
+O
+OH
+O
+O
+O
+O
+O
+O
+OH
++
++
+3 Diels-Alder cycloaddition 
+3-1 Cycloaddition
+Top-1 accuracy: 0.0% → 49.5% 
+3-E End of reaction
+Top-1 accuracy: 92.4% → 96.2% 
+O
+O
++
+O
+O
+Fig. S16
+Changes in top-1 step accuracy for elementary steps of 1 transamidation, 2 Prilezhaev
+epoxidation, and 3 Diels-Alder cycloaddition before and after fine-tuning on 32 reaction examples.
+23
+
+
+--- PAGE 52 ---
+4 Staudinger reduction
+4-1 Nucleophilic addition
+Top-1 accuracy: 0.0% → 99.1% 
+4-2 Formation of an iminophosphorane
+Top-1 accuracy: 0.4% → 96.8% 
+4-3 N2 leaves
+Top-1 accuracy: 0.0% → 96.8% 
+4-E End of reaction
+Top-1 accuracy: 99.9% → 100% 
+O
+O
+N
+N+
+-N
+Cl
+Cl
+I
+P
+H2O
+O
+O
+N
+N
+-N
+P+
+Cl
+Cl
+I
+H2O
++
++
++
++
++
+O
+O
+N
+N
+-N
+P+
+Cl
+Cl
+I
+H2O
+O
+O
+N
+N
+N
+P
+Cl
+Cl
+I
+H2O
++
++
++
++
+O
+O
+N
+N
+N
+P
+Cl
+Cl
+I
+H2O
+O
+O
+N
+P
+Cl
+Cl
+I
+N
+N
+H2O
++
++
++
++
++
+4-4 Hydroxide-Phosphine reaction
+Top-1 accuracy: 0.0% → 86.3% 
+O
+O
+N
+P
+Cl
+Cl
+I
+N
+N
+H2O
+O
+O
+N
+-
+P
+OH2
++
+Cl
+Cl
+I
+N
+N
++
++
++
++
++
+4-5 Proton transfer
+Top-1 accuracy: 97.9% → 97.8% 
+O
+O
+N
+-
+P
+OH2
++
+Cl
+Cl
+I
+N
+N
+O
+O
+H
+N
+P
+OH
+Cl
+Cl
+I
+N
+N
++
++
++
++
+4-6 Phosphine oxide leaves
+Top-1 accuracy: 89.4% → 99.3% 
+O
+O
+H
+N
+P
+OH
+Cl
+Cl
+I
+N
+N
+O
+O
+NH
+-
+Cl
+Cl
+I
+P
++HO
+N
+N
++
++
++
++
++
+4-7 Proton transfer
+Top-1 accuracy: 100% → 100% 
+O
+O
+NH
+-
+Cl
+Cl
+I
+P
++HO
+N
+N
+O
+O
+NH2
+Cl
+Cl
+I
+P
+O
+N
+N
++
++
++
++
++
++
+O
+O
+NH2
+Cl
+Cl
+I
+P
+O
+N
+N
+O
+O
+NH2
+Cl
+Cl
+I
+P
+O
+N
+N
++
++
++
++
++
++
+Fig. S17
+Changes in top-1 step accuracy for elementary steps of 4 Staudinger reduction before and
+after fine-tuning on 32 examples.
+24
+
+
+--- PAGE 53 ---
+5 Hydroxy to bromo
+5-1 Nucleophilic attack at phosphorous
+Top-1 accuracy: 12.9% → 79.0% 
+5-2 SN2 type reaction
+Top-1 accuracy: 0.1% → 45.5% 
+6-E End of reaction
+Top-1 accuracy: 100% → 100% 
+Br
+P
+Br
+Br
+Cl
+Cl
+OH
+Cl
+S
+Cl
+Cl
+Cl
+Cl
++
+H
+O
+P
+Br
+Br
+Cl
+S
+Br
+-
++
++
++
++
+Cl
+Cl
+Cl
++
+H
+O
+P
+Br
+Br
+Cl
+S
+Br
+-
+Cl
+Cl
+Cl
+Br
+Cl
+S
+HO
+P
+Br
+Br
++
++
++
++
+Cl
+Cl
+Cl
+Br
+Cl
+S
+HO
+P
+Br
+Br
+Cl
+Cl
+Cl
+Br
+Cl
+S
+HO
+P
+Br
+Br
++
++
++
++
+6 N-Bn deprotection
+6-1 Adsorption on Pd
+Top-1 accuracy: 33.9% → 98.3% 
+OH
+O
+NH
+O
+N
+H
+H
+Pd
+OH
+O
+NH
+O
+N
+Pd
+H
+H
++
++
++
++
++
+6-2 H2 Coordination
+Top-1 accuracy: 100% → 100% 
+OH
+O
+NH
+O
+N
+Pd
+H
+H
+OH
+O
+NH
+O
+N
+H2Pd
++
++
++
+6-3 Hydrogenation of amine
+Top-1 accuracy: 100% → 100% 
+OH
+O
+NH
+O
+N
+H2Pd
+OH
+O
+NH
+O
+HN
+PdH
++
++
++
+6-4 Hydrogenation of Bn
+Top-1 accuracy: 96% → 100% 
+OH
+O
+NH
+O
+HN
+PdH
+OH
+O
+NH
+O
+HN
+Pd
++
++
++
++
++
+5-E End of reaction
+Top-1 accuracy: 88.6% → 91.8% 
+OH
+O
+NH
+O
+HN
+Pd
+OH
+O
+NH
+O
+HN
+Pd
++
++
++
++
++
++
+Fig. S18
+Changes in top-1 step accuracy for elementary steps of 5 Hydroxy to bromo and 6 N-Bn
+deprotection before and after fine-tuning on 32 examples.
+25
+
+
+--- PAGE 54 ---
+Br
+Br
+N
+F
+Zn+
+Br
+-
+P
+Pd
+P
+P
+P
+Br
+Br
+N
+F
+Zn+
+Br
+-
+P
+P
+Pd
+P
+P
++
++
++
++
++
++
++
+7 Negishi coupling
+7-1 First ligand leaving
+Top-1 accuracy: 92.5% → 92.5% 
+7-2 Second ligand leaving
+Top-1 accuracy: 95.8% → 95.2% 
+Br
+Br
+N
+F
+Zn+
+Br
+-
+P
+P
+Pd
+P
+P
+Br
+Br
+N
+F
+Zn+
+Br
+-
+P
+P
+P
+Pd
+P
++
++
++
++
++
++
++
++
++
+7-3 Oxidative addition
+Top-1 accuracy: 62.1% → 79.1% 
+Br
+Br
+N
+F
+Zn+
+Br
+-
+P
+P
+P
+Pd
+P
+Br
+Pd
+Br
+P
+P
+N
+F
+Zn+
+Br
+-
+P
+P
++
++
++
++
++
++
++
++
++
+7-4 Transmetalation
+Top-1 accuracy: 26.7% → 81.6% 
+Br
+Pd
+Br
+P
+P
+N
+F
+Zn+
+Br
+-
+P
+P
+F
+Pd
+Br
+N
+P
+P
+Br
+-
++Zn
+Br
+P
+P
++
++
++
++
++
++
++
++
+7-5 Reductive elimination
+Top-1 accuracy: 97.4% → 97.0% 
+F
+Pd
+Br
+N
+P
+P
+Br
+-
++Zn
+Br
+P
+P
+F
+Br
+N
+Br
+-
++Zn
+Br
+P
+P
+P
+Pd
+P
++
++
++
++
++
++
++
++
++
+7-E End of reaction
+Top-1 accuracy: 100% → 100% 
+F
+Br
+N
+Br
+-
++Zn
+Br
+P
+P
+P
+Pd
+P
++
++
++
++
++
+F
+Br
+N
+Br
+-
++Zn
+Br
+P
+P
+P
+Pd
+P
++
++
++
++
++
+Fig. S19
+Changes in top-1 step accuracy for elementary steps of 7 Negishi coupling before and
+after fine-tuning on 32 examples.
+26
+
+
+--- PAGE 55 ---
+8 Carboxylic acid + sulfonamide condensation
+8-1 Addition of amine into carboxylic acid
+Top-1 accuracy: 76.9% → 83.8% 
+8-2 Deprotonation of amine
+Top-1 accuracy: 94.2% → 82.1% 
+8-E End of reaction
+Top-1 accuracy: 98.6% → 99.9% 
+N
+N
+O
+S
+NH2
+O
+O
+O
+OH
+N
+Br
+S
+N
+N
+O
+S
+O
+O
+N
+H2
++
+O
+-
+HO
+N
+Br
+S
++
++
++
++
++
+N
+N
+O
+S
+O
+O
+N
+H2
++
+O
+-
+HO
+N
+Br
+S
++
+H
+N
+N
+O
+S
+O
+O
+N
+H
+O
+-
+HO
+N
+Br
+S
++
++
++
++
+8-3 Hydroxide ion leaves
+Top-1 accuracy: 98.6% → 99.0% 
++
+H
+N
+N
+O
+S
+O
+O
+N
+H
+O
+-
+HO
+N
+Br
+S
++
+H
+N
+N
+O
+S
+O
+O
+N
+H
+O
+N
+Br
+S
+OH
+-
++
++
++
++
++
++
+H
+N
+N
+O
+S
+O
+O
+N
+H
+O
+N
+Br
+S
+OH
+-
++
+H
+N
+N
+O
+S
+O
+O
+N
+H
+O
+N
+Br
+S
+OH
+-
++
++
++
++
++
++
+9 Menshutkin reaction
+N
+Cl
+O
+N+
+O
+Cl
+-
++
++
+9-1 Nucleophilic addition
+Top-1 accuracy: 75.7% → 95.8% 
+N+
+O
+Cl
+-
+N+
+O
+Cl
+-
++
++
+9-E End of reaction
+Top-1 accuracy: 99.4% → 99.5% 
+Fig. S20
+Changes in top-1 step accuracy for elementary steps of 8 Carboxylic acid + sulfonamide
+condensation and 9 Menshutkin reaction before and after fine-tuning on 32 examples.
+27
+
+
+--- PAGE 56 ---
+10 Urea Schotten-Baumann
+10-1 Addition of amine
+Top-1 accuracy: 94.3% → 94.4% 
+10-E End of reaction
+Top-1 accuracy: 99.4% → 99.6% 
+NH2
+O
+Cl
+N
+Na+
+OH
+-
++
+H2
+N
+-
+O
+Cl
+N
+Na+
+OH
+-
++
++
++
++
++
+10-2 Halide leaves
+Top-1 accuracy: 100% → 100% 
++
+H2
+N
+-
+O
+Cl
+N
+Na+
+OH
+-
++
+H2
+N
+O
+N
+Cl
+-
+Na+
+OH
+-
++
++
++
++
++
+10-2 Deprotonation
+Top-1 accuracy: 88.7% → 89.6% 
++
+H2
+N
+O
+N
+Cl
+-
+Na+
+OH
+-
+H
+N
+O
+N
+H2O
+Cl
+-
+Na+
++
++
++
++
++
++
+H
+N
+O
+N
+H2O
+Cl
+-
+Na+
+H
+N
+O
+N
+H2O
+Cl
+-
+Na+
++
++
++
++
++
++
+Fig. S21
+Changes in top-1 step accuracy for elementary steps of 10 Urea Schotten-Baumann before
+and after fine-tuning on 32 examples.
+28
+
+
+--- PAGE 57 ---
+Br
+Br
+Br
+Br
+Cl
+Cl
+OH
+O
+P
+Br
+C
+-
+Br
+Br
+Br
+P+
+Cl
+Cl
+OH
+O
++
++
++
++
++
++
+Br
+C
+-
+Br
+Br
+Br
+P+
+Cl
+Cl
+OH
+O
+Br
+Br
+Br
+Br
+P+
+Cl
+Cl
+O
+-
+O
++
++
++
++
++
++
+Br
+Br
+Br
+Br
+P+
+Cl
+Cl
+O
+-
+O
+Br
+Br
+Br
+O
+O
+P+
+Cl
+Cl
+Br
+-
++
++
++
++
++
++
+Br
+Br
+Br
+O
+O
+P+
+Cl
+Cl
+Br
+-
+Br
+Br
+Br
+Br
+O
+Cl
+Cl
+O
+P
++
++
++
++
++
++
+Br
+Br
+Br
+Br
+O
+Cl
+Cl
+O
+P
+Br
+Br
+Br
+Br
+O
+Cl
+Cl
+O
+P
++
++
++
++
++
++
+11 Appel bromination
+11-1 Activation of triphenylphosphine
+Top-1 accuracy: 99.4% → 99.2% 
+11-2 Deprotonation of the alcohol yields broform and an alkoxide derivative
+Top-1 accuracy: 94.9% → 95.1% 
+11-3 The alkoxide attacks the phosphonium salt at the phosphorus centre to generate an oxyphosphonium intermediate
+Top-1 accuracy: 98.9% → 99.2% 
+11-4 Displacement by the halide generates the alkyl halide and triphenylphosphine oxide
+Top-1 accuracy: 99.6% → 99.6% 
+11-E End of reaction
+Top-1 accuracy: 98.3% → 100% 
+Fig. S22
+Changes in top-1 step accuracy for elementary steps of 11 Appel bromination before and
+after fine-tuning on 32 examples.
+12 SEM protection
+12-1 SN2 type reaction
+Top-1 accuracy: 87.0% → 97.4% 
+12-2 Deprotonation
+Top-1 accuracy: 85.2% → 97.4% 
+12-E End of reaction
+Top-1 accuracy: 100% → 100% 
+N
+O
+Si
+O
+Cl
+O
+HN
+N
+H
+-
+Na+
+N
+O
+Si
+O
++HN
+O
+N
+Cl
+-
+H
+-
+Na+
++
++
++
++
++
++
++
++
+N
+O
+Si
+O
++HN
+O
+N
+Cl
+-
+H
+-
+Na+
+N
+O
+Si
+O
+N
+O
+N
+Cl
+-
+H
+H
+Na+
++
++
++
++
++
++
++
++
+N
+O
+Si
+O
+N
+O
+N
+Cl
+-
+H
+H
+Na+
+N
+O
+Si
+O
+N
+O
+N
+Cl
+-
+H
+H
+Na+
++
++
++
++
++
++
++
++
+Fig. S23
+Changes in top-1 step accuracy for elementary steps of 12 SEM protection before and
+after fine-tuning on 32 examples.
+29
+
+
+--- PAGE 58 ---
+References
+[1] Dai, H., Li, C., Coley, C., Dai, B., Song, L.: Retrosynthesis prediction with condi-
+tional graph logic network. Advances in Neural Information Processing Systems
+32 (2019)
+[2] Joung, J.F., Fong, M.H., Roh, J., Tu, Z., Bradshaw, J., Coley, C.W.: Reproducing
+reaction mechanisms with machine-learning models trained on a large-scale mech-
+anistic dataset. Angewandte Chemie International Edition 63(43), 202411296
+(2024)
+[3] NameRxn. Nextmove Software. https://www.nextmovesoftware.com/namerxn.
+html Accessed 2024-02-01
+[4] Dugundji, J., Ugi, I.: An algebraic model of constitutional chemistry as a basis for
+chemical computer programs. In: Computers in Chemistry, pp. 19–64. Springer,
+Berlin, Heidelberg (1973)
+[5] Ugi, I., Bauer, J., Bley, K., Dengler, A., Dietz, A., Fontain, E., Gruber, B.,
+Herges, R., Knauer, M., Reitsam, K., et al.: Computer-assisted solution of chem-
+ical problems—the historical development and the present state of the art of a
+new discipline of chemistry. Angewandte Chemie International Edition in English
+32(2), 201–227 (1993)
+[6] Tavakoli, M., Chiu, Y.T.T., Baldi, P., Carlton, A.M., Van Vranken, D.: Rmechdb:
+A public database of elementary radical reaction steps. Journal of chemical
+information and modeling 63(4), 1114–1123 (2023)
+[7] Tavakoli, M., Miller, R.J., Angel, M.C., Pfeiffer, M.A., Gutman, E.S., Mood, A.D.,
+Van Vranken, D., Baldi, P.: Pmechdb: A public database of elementary polar
+reaction steps. Journal of Chemical Information and Modeling 64(6), 1975–1983
+(2024)
+[8] Schwaller, P., Hoover, B., Reymond, J.-L., Strobelt, H., Laino, T.: Extraction
+of organic chemistry grammar from unsupervised learning of chemical reactions.
+Science Advances 7(15), 4166 (2021)
+[9] DeBoer, C.: iteround. GitHub. https://github.com/cgdeboer/iteround/ (2018)
+[10] NextMove Software: Pistachio. https://www.nextmovesoftware.com/pistachio.
+html. Accessed: 2020-11-19
+[11] Andreux, P., Dugi, K.A., Rinsch, C.L., Greten, F., Denk, D.: Therapeutic Uses
+of Urolithin Derivatives. US20240139149A1, 2024. https://patents.google.com/
+patent/US20240139149A1/en
+[12] Yang, D., Wong, M.K.: Targeted Delivery of 1,2,4,5-Tetraoxane Compounds
+30
+
+
+--- PAGE 59 ---
+and Their Uses. US20240101584A1, 2024. https://patents.google.com/patent/
+US20240101584A1/en
+[13] Ammann, S.E., Cai, X., Canales, E.Y., Chang, W.K., Chin, G.F., Kinfe, H.H.,
+Lazerwith, S.E., McKinley, J.L., Mish, M.R., Naduthambi, D., Perry, J.K.,
+Rodriguez, K.X., Schroeder, S.D., Swank, C.J., Veldhuizen, J.J.V.: SARS-CoV-2
+Main Protease Inhibitors. US20240116946A1, 2024. https://patents.google.com/
+patent/US20240116946A1/en
+[14] Ammann, S.E., Cai, X., Canales, E.Y., Chang, W.K., Chin, G.F., Kinfe, H.H.,
+Lazerwith, S.E., McKinley, J.L., Mish, M.R., Naduthambi, D., Perry, J.K.,
+Rodriguez, K.X., Schroeder, S.D., Swank, C.J., Veldhuizen, J.J.V.: SARS-CoV-2
+Main Protease Inhibitors. US20240239807A1, 2024. https://patents.google.com/
+patent/US20240239807A1/en
+[15] Choi, J.Y., Kim, M.G., Lee, S.H., Kang, W.C., Yun, J.C., Han, J.S., Jang, M.J.:
+Electrolyte and Secondary Battery Including the Same. US20240128510A1, 2024.
+https://patents.google.com/patent/US20240128510A1/en
+[16] Kotian, P.L., Babu, Y.S., Wu, M., Chintareddy, V.R., Kumar, V.S., Zhang, W.:
+Human Plasma Kallikrein Inhibitors. US20240150295A1, 2024. Accessed: 2024-
+06-01. https://patents.google.com/patent/US20240150295A1/en
+[17] Kotian, P.L., Babu, Y.S., Wu, M., Chintareddy, V.R., Kumar, V.S., Zhang, W.:
+Human Plasma Kallikrein Inhibitors. US20240150296A1, 2024. Accessed: 2024-
+06-01. https://patents.google.com/patent/US20240150296A1/en
+[18] Xu, Y., Wu, W., Tan, H., Zhang, D., Sun, J., Zhang, Y., Chen, S.: 5,6-
+Dihydrothieno[3,4-h]quinazoline Compound. US20240140962A1, 2024. https://
+patents.google.com/patent/US20240140962A1/en
+[19] Pasteris, R.J., McMahon, T.C., Wang, H., Alvin Donald Crews, J., Hie,
+L.,
+Reed,
+E.W.,
+Chittaboina,
+S.,
+Reddy,
+R.P.,
+Uppalapati,
+S.R.,
+Chen,
+Y., Vega-Jimenez, B.: Fungicidal Halomethyl Ketones and Hydrates and
+Their Mixtures. US20240122180A1, 2024. https://patents.google.com/patent/
+US20240122180A1/en
+[20] Shi, Y., Ma, W.: Benzene Ring Compound and Use Thereof. US20240124445A1,
+2024. https://patents.google.com/patent/US20240124445A1/en
+[21] Fukushima, M., Suzuki, T., Sagehashi, M., Hasegawa, K.: Polymer, Resist Compo-
+sition, And Patterning Process. US20240118617A1, 2024. https://patents.google.
+com/patent/US20240118617A1/en
+[22] Afanasyev, O.I., Kuchuk, E., Usanov, D.L., Chusov, D.: Reductive amination in
+the synthesis of pharmaceuticals. Chemical reviews 119(23), 11857–11911 (2019)
+31
+
+
+--- PAGE 60 ---
+[23] Alam, R., Das, A., Huang, G., Eriksson, L., Himo, F., Szab´o, K.J.: Stereos-
+elective allylboration of imines and indoles under mild conditions. an in situ
+e/z isomerization of imines by allylboroxines. Chemical Science 5(7), 2732–2738
+(2014)
+[24] Mejuch, T., Gilboa, N., Gayon, E., Wang, H., Houk, K., Marek, I.: Axial prefer-
+ences in allylation reactions via the zimmerman–traxler transition state. Accounts
+of chemical research 46(7), 1659–1669 (2013)
+[25] Benton, F., Dillon, T.E.: The cleavage of ethers with boron bromide. i. some
+common ethers. Journal of the American Chemical Society 64(5), 1128–1129
+(1942)
+[26] McOmie, J., Watts, M., West, D.: Demethylation of aryl methyl ethers by boron
+tribromide. Tetrahedron 24(5), 2289–2292 (1968)
+[27] Kosak, T.M., Conrad, H.A., Korich, A.L., Lord, R.L.: Ether cleavage re-
+investigated: Elucidating the mechanism of bbr3-facilitated demethylation of aryl
+methyl ethers. European Journal of Organic Chemistry 2015(34), 7460–7467
+(2015)
+[28] Sousa, C., Silva, P.J.: Bbr3-assisted cleavage of most ethers does not follow
+the commonly assumed mechanism. European Journal of Organic Chemistry
+2013(23), 5195–5199 (2013)
+[29] Knorr, L.: Einwirkung von acetessigester auf phenylhydrazin. Berichte der
+deutschen chemischen Gesellschaft 16(2), 2597–2599 (1883)
+[30] Flood, D.T., Hintzen, J.C., Bird, M.J., Cistrone, P.A., Chen, J.S., Dawson, P.E.:
+Leveraging the knorr pyrazole synthesis for the facile generation of thioester
+surrogates for use in native chemical ligation. Angewandte Chemie 130(36),
+11808–11813 (2018)
+[31] Patel, N.D., Wei, X., Byrne, D., Narayanan, B.A., Pennino, S., Sarvestani,
+M., Saha, A., Haddad, N., Kapadia, S., Lorenz, J.C., et al.: Sulfone-mediated
+snar reaction as a powerful tool for the synthesis of 4-quinolinyl ethers and
+more—application to the synthesis of hcv ns3/4a protease inhibitor bi 201420.
+The Journal of Organic Chemistry 85(13), 8339–8351 (2020)
+32
