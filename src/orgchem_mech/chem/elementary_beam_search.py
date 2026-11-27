@@ -1,0 +1,864 @@
+"""L2: Bottom-Up Polar Elementary Multi-Step Beam Search Engine.
+
+Uses `polar_elementary_engine.generate_polar_elementary_candidates` as a
+first-principles elementary electron-flow transition kernel to search 1–8 step
+reaction pathways without macro SMARTS templates.
+
+Pruning & ranking follow physical-organic thermodynamics and kinetics:
+  - Step kinetic/thermodynamic score (ΔpKa, nucleofugality, Klopman-Salem)
+  - Electrostatic charge neutralization (charged intermediates -> neutral closed-shell)
+  - Aromaticity & strong-bond stabilization (rearomatization, C=O / C=N formation)
+  - Entropic driving force from stable small-molecule expulsion (H2O, CO2, N2, HX, ROH, Ph3P=O)
+  - Strict visited-state cycle prevention & latency budgeting (50–300 ms CPU)
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+import time
+from typing import Any
+
+from rdkit import Chem
+
+from .l4_bond_flow_gnn import (
+    compute_gnn_transition_prior,
+    predict_bond_flow_matrices,
+    propose_gnn_elementary_steps,
+)
+from .l4_explicit_h_gnn import (
+    build_reactive_explicit_h_mol,
+    get_l4b_v4_session,
+    predict_v4_policy_and_value,
+    propose_gnn_v4_alternating_steps,
+)
+from .l4_graph_transformer_v6 import (
+    get_l4b_v6_session,
+    predict_v6_all,
+    propose_v6_directed_steps,
+)
+from .polar_elementary_engine import (
+    ElementaryPolarCandidate,
+    _largest_organic_frag,
+    is_elementary_polar_input,
+    run_polar_elementary_engine,
+)
+
+
+@dataclass(frozen=True)
+class _EmptyCond:
+    raw_conditions: str = ""
+from .rdkit_utils import suppress_rdkit_warnings
+
+
+_STABLE_EXPELLED_NEUTRALS = {
+    "O",
+    "O=C=O",
+    "N#N",
+    "CO",
+    "CCO",
+    "Cl",
+    "Br",
+    "I",
+    "N",
+    "O=P(c1ccccc1)(c1ccccc1)c1ccccc1",
+    "O=C(NC1CCCCC1)NC1CCCCC1",
+}
+
+_TEXT_REAGENT_TO_SMILES: list[tuple[str, str]] = [
+    ("nabh4", "[BH4-]"),
+    ("lialh4", "[AlH4-]"),
+    ("lah", "[AlH4-]"),
+    ("nah", "[H-]"),
+    ("naoh", "[OH-]"),
+    ("koh", "[OH-]"),
+    ("lioh", "[OH-]"),
+    ("oh-", "[OH-]"),
+    ("ch3ona", "C[O-]"),
+    ("naome", "C[O-]"),
+    ("meona", "C[O-]"),
+    ("naoet", "CC[O-]"),
+    ("etona", "CC[O-]"),
+    ("t-buok", "CC(C)(C)[O-]"),
+    ("tbuok", "CC(C)(C)[O-]"),
+    ("kotbu", "CC(C)(C)[O-]"),
+    ("k2co3", "[O-]C(=O)[O-]"),
+    ("nahco3", "OC(=O)[O-]"),
+    ("lda", "CC(C)[N-]C(C)C"),
+    ("hcl", "[H+].[Cl-]"),
+    ("hbr", "[H+].[Br-]"),
+    ("hi", "[H+].[I-]"),
+    ("h2so4", "[H+]"),
+    ("tsoh", "[H+]"),
+    ("ptsa", "[H+]"),
+    ("tfa", "O=C(O)C(F)(F)F"),
+    ("acoh", "CC(=O)O"),
+    ("h+", "[H+]"),
+    ("h3o+", "[OH3+]"),
+    ("h2o", "O"),
+    ("meoh", "CO"),
+    ("ch3oh", "CO"),
+    ("etoh", "CCO"),
+    ("br2", "BrBr"),
+    ("cl2", "ClCl"),
+    ("i2", "II"),
+    ("kcn", "[C-]#N"),
+    ("nacn", "[C-]#N"),
+    ("et3n", "CCN(CC)CC"),
+    ("tea", "CCN(CC)CC"),
+    ("dipea", "CCN(C(C)C)C(C)C"),
+    ("pyridine", "c1ccncc1"),
+    ("dmap", "CN(C)c1ccncc1"),
+    ("nh3", "N"),
+    ("mei", "CI"),
+    ("ch3i", "CI"),
+    ("ac2o", "CC(=O)OC(C)=O"),
+    ("accl", "CC(=O)Cl"),
+    ("socl2", "O=S(Cl)Cl"),
+    ("pbr3", "BrP(Br)Br"),
+    ("mcpba", "O=C(OO)c1cccc(Cl)c1"),
+    ("m-cpba", "O=C(OO)c1cccc(Cl)c1"),
+    ("nbs", "O=C1CCC(=O)N1Br"),
+    ("ncs", "O=C1CCC(=O)N1Cl"),
+    ("nis", "O=C1CCC(=O)N1I"),
+    ("dbu", "C1CCC2=NCCCN2CC1"),
+    ("mscl", "CS(=O)(=O)Cl"),
+    ("tscl", "Cc1ccc(S(=O)(=O)Cl)cc1"),
+    ("tf2o", "O=S(=O)(OS(=O)(=O)C(F)(F)F)C(F)(F)F"),
+    ("pph3", "c1ccc(P(c2ccccc2)c2ccccc2)cc1"),
+    ("dead", "CCOC(=O)N=NC(=O)OCC"),
+    ("diad", "CC(C)OC(=O)N=NC(=O)OC(C)C"),
+    ("dcc", "C1CCC(N=C=NC2CCCCC2)CC1"),
+    ("tbaf", "[F-]"),
+]
+
+
+@dataclass
+class BeamSearchPathway:
+    """One bottom-up multi-step mechanistic pathway discovered by L2 Beam Search."""
+
+    pathway_id: str
+    reactant_smiles: str
+    major_product_smiles: str
+    all_product_smiles: str
+    total_score: float
+    depth: int
+    steps: list[ElementaryPolarCandidate] = field(default_factory=list)
+    is_closed_shell_neutral: bool = True
+    aromaticity_gain: int = 0
+    charge_neutralized: int = 0
+    rationale_zh: str = ""
+
+
+def _canon(smi: str) -> str:
+    try:
+        m = Chem.MolFromSmiles(smi)
+        if m is not None:
+            return Chem.MolToSmiles(m, isomericSmiles=False, canonical=True)
+    except Exception:
+        pass
+    return smi
+
+
+def _mol_stats(frags: list[str]) -> tuple[int, int, int]:
+    """Return `(total_abs_charge, total_aromatic_atoms, max_heavy_atoms)`."""
+    abs_q = 0
+    arom = 0
+    max_h = 0
+    for s in frags:
+        m = Chem.MolFromSmiles(s)
+        if m is None:
+            continue
+        for a in m.GetAtoms():
+            abs_q += abs(a.GetFormalCharge())
+            if a.GetIsAromatic():
+                arom += 1
+        h = m.GetNumHeavyAtoms()
+        if h > max_h:
+            max_h = h
+    return abs_q, arom, max_h
+
+
+def _heavy_skeleton_signature(mol: Chem.Mol) -> tuple[tuple[int, int], ...]:
+    """Heavy-atom connectivity signature to distinguish real bond-making/breaking from pure H+ salts."""
+    edges: list[tuple[int, int]] = []
+    for b in mol.GetBonds():
+        a1 = b.GetBeginAtom()
+        a2 = b.GetEndAtom()
+        if a1.GetAtomicNum() == 1 or a2.GetAtomicNum() == 1:
+            continue
+        z1, z2 = a1.GetAtomicNum(), a2.GetAtomicNum()
+        bt = int(b.GetBondTypeAsDouble() * 2)
+        edges.append((min(z1, z2) * 100 + max(z1, z2), bt))
+    edges.sort()
+    return tuple(edges)
+
+
+def _is_closed_shell_neutral(smi: str) -> bool:
+    """Return True if `smi` is a net-neutral closed-shell molecule (allowing standard nitro/azide/N-oxide dipoles)."""
+    m = Chem.MolFromSmiles(smi)
+    if m is None:
+        return False
+    net_q = 0
+    for a in m.GetAtoms():
+        if a.GetNumRadicalElectrons() != 0:
+            return False
+        q = a.GetFormalCharge()
+        net_q += q
+        if q != 0:
+            z = a.GetAtomicNum()
+            # Allow standard persistent resonance dipoles: nitro [N+](=O)[O-], azide [N-]=[N+]=N, N-oxide [n+][O-]
+            if z == 7 and q == 1 and any(nb.GetAtomicNum() in (7, 8) for nb in a.GetNeighbors()):
+                continue
+            if z in (7, 8) and q == -1 and any(nb.GetAtomicNum() == 7 and nb.GetFormalCharge() == 1 for nb in a.GetNeighbors()):
+                continue
+            return False
+    return net_q == 0
+
+
+def _unstable_gem_intermediate_penalty(mol: Chem.Mol) -> float:
+    """Penalize unstable tetrahedral intermediates (gem-halohydrin, gem-diol, chloro-hemiaminal) as final products."""
+    pen = 0.0
+    for a in mol.GetAtoms():
+        if a.GetAtomicNum() == 6 and a.GetHybridization() == Chem.HybridizationType.SP3:
+            nbs = a.GetNeighbors()
+            n_oh = sum(1 for nb in nbs if nb.GetAtomicNum() == 8 and int(nb.GetTotalNumHs(includeNeighbors=True)) >= 1)
+            n_on = sum(1 for nb in nbs if nb.GetAtomicNum() in (7, 8))
+            n_hal = sum(1 for nb in nbs if nb.GetAtomicNum() in (17, 35, 53))
+            if n_on >= 1 and n_hal >= 1:
+                pen -= 2.8  # e.g. R-C(OH)(Cl)NHR -> collapses to amide + HCl
+            elif n_oh >= 2:
+                pen -= 2.2  # gem-diol hydrate -> collapses to carbonyl + H2O
+    return pen
+
+
+def _workup_neutralize_single_ion(smi: str) -> str | None:
+    """Simulate mild aqueous workup neutralization of a singly-charged heteroatom conjugate acid/base.
+
+    E.g. R-[NH2+]-R' -> R-NH-R', R-[OH+]-R' -> R-O-R', R-[O-] -> R-OH.
+    Returns None if already neutral or multi-charged / carbon-centered ion.
+    """
+    m = Chem.MolFromSmiles(smi)
+    if m is None:
+        return None
+    charged = [a for a in m.GetAtoms() if a.GetFormalCharge() != 0]
+    if len(charged) != 1:
+        return None
+    a = charged[0]
+    z = a.GetAtomicNum()
+    q = a.GetFormalCharge()
+    rw = Chem.RWMol(m)
+    ra = rw.GetAtomWithIdx(a.GetIdx())
+    if q == 1 and z in (7, 8, 16):
+        cur_h = int(a.GetTotalNumHs(includeNeighbors=True))
+        if cur_h < 1:
+            return None
+        ra.SetFormalCharge(0)
+        ra.SetNumExplicitHs(cur_h - 1)
+        ra.SetNoImplicit(True)
+    elif q == -1 and z in (7, 8, 16):
+        cur_h = int(a.GetTotalNumHs(includeNeighbors=True))
+        ra.SetFormalCharge(0)
+        ra.SetNumExplicitHs(cur_h + 1)
+        ra.SetNoImplicit(True)
+    else:
+        return None
+    try:
+        pm = rw.GetMol()
+        Chem.SanitizeMol(pm)
+        return Chem.MolToSmiles(pm, isomericSmiles=False, canonical=True)
+    except Exception:
+        return None
+
+
+def _extract_initial_reagent_frags(reagent_smiles_str: str) -> list[str]:
+    """Parse explicit SMILES tokens or common reagent keywords into elementary fragment SMILES."""
+    frags: list[str] = []
+    seen: set[str] = set()
+    if not reagent_smiles_str:
+        return frags
+
+    raw = reagent_smiles_str.strip()
+    for tok in raw.replace(",", " ").replace(";", " ").replace(".", " ").split():
+        t = tok.strip()
+        if not t:
+            continue
+        m = Chem.MolFromSmiles(t)
+        if m is not None:
+            cs = Chem.MolToSmiles(m, isomericSmiles=False, canonical=True)
+            if cs not in seen:
+                seen.add(cs)
+                frags.append(cs)
+
+    if not frags:
+        low = raw.lower()
+        for kw, smi in _TEXT_REAGENT_TO_SMILES:
+            if kw in low:
+                for sub in smi.split("."):
+                    cs = _canon(sub)
+                    if cs not in seen:
+                        seen.add(cs)
+                        frags.append(cs)
+
+    # Strip spectator alkali counterions ([Na+], [K+], [Li+]) so alkoxides don't dead-end as covalent R-O-Na
+    frags = [f for f in frags if f not in ("[Na+]", "[K+]", "[Li+]")]
+
+    # Convert bare [H+] into chemically active proton donor: HBr/HCl/HI if halide present, else [OH3+]
+    if "[H+]" in frags:
+        frags = [f for f in frags if f != "[H+]"]
+        paired = False
+        for ion, hx in (("[Br-]", "Br"), ("[Cl-]", "Cl"), ("[I-]", "I")):
+            if ion in frags:
+                frags = [hx if f == ion else f for f in frags]
+                paired = True
+                break
+        if not paired and "[OH3+]" not in frags:
+            frags.append("[OH3+]")
+
+    # Direction 4: Active Reaction Media Auto-Completion (ensure minimal proton-shuttle pair)
+    fset = set(frags)
+    low_raw = raw.lower()
+    if ("[OH3+]" in fset or any(k in low_raw for k in ("h2so4", "tsoh", "ptsa", "h3o+", "酸性"))) and "O" not in fset:
+        frags.append("O")
+        fset.add("O")
+    if "[OH-]" in fset and "O" not in fset:
+        frags.append("O")
+        fset.add("O")
+    if "C[O-]" in fset and "CO" not in fset:
+        frags.append("CO")
+        fset.add("CO")
+    if "CC[O-]" in fset and "CCO" not in fset:
+        frags.append("CCO")
+        fset.add("CCO")
+    return frags
+
+
+def run_elementary_beam_search(
+    frag_smiles_list: list[str],
+    reagent_smiles_str: str = "",
+    *,
+    beam_width: int = 8,
+    max_depth: int = 6,
+    max_expand_per_state: int = 6,
+    max_elapsed_ms: float = 550.0,
+    max_results: int = 6,
+    use_l4a_reranker: bool = True,
+    use_l4b_gnn: bool = True,
+    use_l4c_pathway_reranker: bool = True,
+    use_l5_macro: bool = True,
+) -> list[BeamSearchPathway]:
+    """Run bottom-up multi-step polar elementary Beam Search (L2).
+
+    Parameters
+    ----------
+    frag_smiles_list:
+        Canonical SMILES of input substrate fragment(s).
+    reagent_smiles_str:
+        Reagent SMILES or condition string (converted into explicit elementary fragments).
+    beam_width:
+        Number of top frontier states retained per depth level.
+    max_depth:
+        Maximum number of elementary electron-flow steps (typically 4–8).
+    max_expand_per_state:
+        Top elementary transitions expanded per frontier state.
+    max_elapsed_ms:
+        Hard wall-clock budget in milliseconds (pure CPU).
+    """
+    t0 = time.perf_counter()
+    with suppress_rdkit_warnings():
+        init_sub_frags = [_canon(s) for s in frag_smiles_list if Chem.MolFromSmiles(s) is not None]
+        if not init_sub_frags:
+            return []
+        reag_frags = _extract_initial_reagent_frags(reagent_smiles_str)
+
+        init_frags = list(init_sub_frags)
+        for rf in reag_frags:
+            if rf not in init_frags:
+                init_frags.append(rf)
+
+        init_frag_set = set(init_frags)
+        init_abs_q, init_arom, init_max_heavy = _mol_stats(init_frags)
+        init_skeletons: set[tuple[tuple[int, int], ...]] = set()
+        for s in init_sub_frags:
+            m = Chem.MolFromSmiles(s)
+            if m is not None:
+                init_skeletons.add(_heavy_skeleton_signature(m))
+
+        init_key = ".".join(sorted(init_frags))
+        rct_all_smi = ".".join(init_sub_frags)
+        is_elem_input = (init_abs_q > 0) or is_elementary_polar_input(init_frags, reagent_smiles_str)
+
+        # Beam element: (path_score, state_key, frags, history, abs_q, arom)
+        beam: list[tuple[float, str, list[str], list[ElementaryPolarCandidate], int, int]] = [
+            (0.0, init_key, init_frags, [], init_abs_q, init_arom)
+        ]
+        visited_best: dict[str, float] = {init_key: 0.0}
+        terminal_by_prod: dict[str, BeamSearchPathway] = {}
+
+        for depth in range(1, max_depth + 1):
+            if (time.perf_counter() - t0) * 1000.0 > max_elapsed_ms:
+                break
+            next_beam: list[tuple[float, str, list[str], list[ElementaryPolarCandidate], int, int]] = []
+
+            for cur_score, cur_key, cur_frags, history, cur_abs_q, cur_arom in beam:
+                if (time.perf_counter() - t0) * 1000.0 > max_elapsed_ms:
+                    break
+
+                # Expand current multiset using polar_elementary_engine (+ L4a neural reranker)
+                cands = list(
+                    run_polar_elementary_engine(
+                        cur_frags, [], _EmptyCond(), use_l4a_reranker=use_l4a_reranker
+                    )[: max_expand_per_state + 4]
+                )
+
+                # L4b Primary ΔBE Policy Backbone:
+                #   - v5 (52.41M Explicit-H + FiLM Multi-Bond GNN, trained on full 90.7K multi-source corpus)
+                #   - v6 (33.73M Edge-Biased Graph Transformer) is reserved for terminal-state Stop/Value scoring
+                #     so inner beam expansion stays fast and reaches depth 4–6 without hitting time budget.
+                state_mol = None
+                state_v_prog = 0.5
+                state_p_stop = 0.0
+                if use_l4b_gnn and depth <= 5:
+                    state_mol = Chem.MolFromSmiles(".".join(cur_frags))
+                    if state_mol is not None and 2 <= state_mol.GetNumAtoms() <= 85:
+                        v4_sess = get_l4b_v4_session()
+                        if v4_sess is not None:
+                            mol_h = build_reactive_explicit_h_mol(state_mol, max_total_atoms=92)
+                            v4_preds = predict_v4_policy_and_value(mol_h, reagent_smiles_str)
+                            if v4_preds is not None:
+                                brk_p_ens, frm_p_ens = v4_preds[0], v4_preds[1]
+                                state_v_prog = float(v4_preds[2])
+                                state_p_stop = float(v4_preds[3])
+
+                                for c in cands:
+                                    gnn_prior = compute_gnn_transition_prior(
+                                        mol_h, brk_p_ens, frm_p_ens, c.all_product_smiles
+                                    )
+                                    c.score = round(c.score + 0.95 * gnn_prior + 0.35 * (state_v_prog - 0.5), 4)
+
+                                existing_rhs = {
+                                    ".".join(sorted(_canon(t) for t in c.all_product_smiles.split(".") if t.strip()))
+                                    for c in cands
+                                }
+                                rct_joined = ".".join(cur_frags)
+
+                                gnn_props = propose_gnn_v4_alternating_steps(
+                                    cur_frags,
+                                    reagent_smiles_str,
+                                    max_proposals=6,
+                                    cached_preds=(mol_h, brk_p_ens, frm_p_ens, state_v_prog, state_p_stop),
+                                )
+                                for gp in gnn_props:
+                                    rhs_key = ".".join(
+                                        sorted(_canon(t) for t in gp["all_product_smiles"].split(".") if t.strip())
+                                    )
+                                    if rhs_key in existing_rhs:
+                                        continue
+                                    existing_rhs.add(rhs_key)
+                                    gp_score = round(6.15 + 3.30 * float(gp["prob"]), 4)
+                                    cands.append(
+                                        ElementaryPolarCandidate(
+                                            step_type="l4b_v5_explicit_h",
+                                            name_zh="L4b 显式氢图神经基元推演",
+                                            name_en="L4b Explicit-H Bond-Flow GNN",
+                                            reactant_smiles=rct_joined,
+                                            major_product_smiles=gp["major_product_smiles"],
+                                            all_product_smiles=gp["all_product_smiles"],
+                                            score=gp_score,
+                                            rationale_zh=f"L4b 显式氢图神经网络（5241万参数）预测断键/成键概率 {gp['prob']:.2f}（{gp['label']}），经严格电子守恒校验。",
+                                        )
+                                    )
+                                cands.sort(key=lambda c: c.score, reverse=True)
+                        else:
+                            preds = predict_bond_flow_matrices(state_mol)
+                            if preds is not None:
+                                brk_p, frm_p = preds
+                                for c in cands:
+                                    gnn_prior = compute_gnn_transition_prior(
+                                        state_mol, brk_p, frm_p, c.all_product_smiles
+                                    )
+                                    c.score = round(c.score + 0.85 * gnn_prior, 4)
+
+                                existing_rhs = {
+                                    ".".join(sorted(_canon(t) for t in c.all_product_smiles.split(".") if t.strip()))
+                                    for c in cands
+                                }
+                                gnn_props = propose_gnn_elementary_steps(
+                                    cur_frags,
+                                    max_proposals=4,
+                                    cached_preds=(state_mol, brk_p, frm_p),
+                                )
+                                rct_joined = ".".join(cur_frags)
+                                for gp in gnn_props:
+                                    rhs_key = ".".join(
+                                        sorted(_canon(t) for t in gp["all_product_smiles"].split(".") if t.strip())
+                                    )
+                                    if rhs_key in existing_rhs:
+                                        continue
+                                    existing_rhs.add(rhs_key)
+                                    gp_score = round(6.0 + 3.2 * float(gp["prob"]), 4)
+                                    cands.append(
+                                        ElementaryPolarCandidate(
+                                            step_type="l4b_gnn_bond_flow",
+                                            name_zh="L4b 键电子流 GNN 基元推演",
+                                            name_en="L4b GNN Bond-Electron Flow",
+                                            reactant_smiles=rct_joined,
+                                            major_product_smiles=gp["major_product_smiles"],
+                                            all_product_smiles=gp["all_product_smiles"],
+                                            score=gp_score,
+                                            rationale_zh=f"L4b 键电子流图神经网络预测断键/成键概率 {gp['prob']:.2f}（{gp['label']}），经异裂电荷守恒与八隅体校验。",
+                                        )
+                                    )
+                                cands.sort(key=lambda c: c.score, reverse=True)
+
+                if not cands:
+                    continue
+
+                prev_step_type = history[-1].step_type if history else ""
+                for cand in cands[:max_expand_per_state]:
+                    next_frags = [
+                        _canon(tok)
+                        for tok in cand.all_product_smiles.split(".")
+                        if tok.strip() and Chem.MolFromSmiles(tok.strip()) is not None
+                    ]
+                    if not next_frags:
+                        continue
+                    next_key = ".".join(sorted(next_frags))
+                    if next_key == cur_key or next_key == init_key:
+                        continue
+
+                    next_abs_q, next_arom, _ = _mol_stats(next_frags)
+                    charge_gain = 1.15 * (cur_abs_q - next_abs_q)
+                    arom_gain = 0.45 * (next_arom - cur_arom)
+
+                    # Entropic / thermodynamic bonus for newly expelled stable small neutral molecules
+                    cur_fset = set(cur_frags)
+                    expelled_bonus = 0.0
+                    for nf in next_frags:
+                        if nf in _STABLE_EXPELLED_NEUTRALS and nf not in cur_fset:
+                            expelled_bonus += 0.65
+
+                    # Avoid unproductive consecutive proton-transfer loops
+                    pt_loop_pen = -1.2 if (prev_step_type == "proton_transfer" and cand.step_type == "proton_transfer") else 0.0
+
+                    # Normalize step score around ~8.5 baseline so cumulative path score reflects genuine thermodynamic progress
+                    step_delta = (cand.score - 7.8) * 0.55 + charge_gain + arom_gain + expelled_bonus + pt_loop_pen - 0.30
+                    new_score = cur_score + step_delta
+
+                    if next_key in visited_best and visited_best[next_key] >= new_score - 1e-4:
+                        continue
+                    visited_best[next_key] = new_score
+
+                    new_history = history + [cand]
+                    next_beam.append((new_score, next_key, next_frags, new_history, next_abs_q, next_arom))
+
+                    # Check if this state yields a valid transformed major product
+                    major = _largest_organic_frag(cand.all_product_smiles, init_frag_set)
+                    if not major or major in init_frag_set:
+                        continue
+                    major_mol = Chem.MolFromSmiles(major)
+                    if major_mol is None:
+                        continue
+
+                    # Depth-1 elementary polar terminal: preserve direct elementary step outcomes
+                    # (including ionic intermediates & proton transfers) when input is an elementary pair.
+                    # Give neutral closed-shell products a clear thermodynamic preference over unfinished charged intermediates.
+                    if depth == 1 and is_elem_input:
+                        is_neut_d1 = _is_closed_shell_neutral(major)
+                        elem_score = cand.score * 0.85 + (0.75 if is_neut_d1 else -0.35)
+                        prev_term = terminal_by_prod.get(major)
+                        if prev_term is None or elem_score > prev_term.total_score:
+                            terminal_by_prod[major] = BeamSearchPathway(
+                                pathway_id=f"l2_beam_1step_elem_{len(terminal_by_prod) + 1}",
+                                reactant_smiles=rct_all_smi,
+                                major_product_smiles=major,
+                                all_product_smiles=cand.all_product_smiles,
+                                total_score=round(elem_score, 4),
+                                depth=1,
+                                steps=new_history,
+                                is_closed_shell_neutral=is_neut_d1,
+                                aromaticity_gain=next_arom - init_arom,
+                                charge_neutralized=max(0, init_abs_q - next_abs_q),
+                                rationale_zh=f"L2+L4 极性基元单步推演：{cand.name_zh}。",
+                            )
+
+                    if major_mol.GetNumHeavyAtoms() < max(2, init_max_heavy // 3):
+                        continue
+
+                    is_neutral = _is_closed_shell_neutral(major)
+                    term_smi = major
+                    term_mol = major_mol
+                    workup_pen = 0.0
+                    if not is_neutral:
+                        neut = _workup_neutralize_single_ion(major)
+                        if neut is not None and neut not in init_frag_set:
+                            nm = Chem.MolFromSmiles(neut)
+                            if nm is not None and _is_closed_shell_neutral(neut):
+                                term_smi = neut
+                                term_mol = nm
+                                is_neutral = True
+                                workup_pen = -0.20
+
+                    skel_changed = _heavy_skeleton_signature(term_mol) not in init_skeletons
+
+                    # Accept neutral closed-shell transformed products (with bond-skeleton change)
+                    if is_neutral and skel_changed:
+                        # Average step quality + net thermodynamic progress + neutral termination bonus
+                        avg_step = sum(s.score for s in new_history) / len(new_history)
+                        net_charge_neutralized = max(0, init_abs_q - next_abs_q)
+                        net_arom_gain = next_arom - init_arom
+                        gem_pen = _unstable_gem_intermediate_penalty(term_mol)
+                        term_score = (
+                            0.65 * avg_step
+                            + 0.35 * max(-2.0, min(6.0, new_score))
+                            + 1.10  # closed-shell neutral product bonus
+                            + 0.35 * max(0, net_arom_gain)
+                            + gem_pen
+                            + workup_pen
+                            - 0.12 * (depth - 1)
+                        )
+                        prev_term = terminal_by_prod.get(term_smi)
+                        if prev_term is None or term_score > prev_term.total_score:
+                            step_names = " → ".join(s.name_zh for s in new_history)
+                            if workup_pen < 0:
+                                step_names += " → 后处理质子中和"
+                            terminal_by_prod[term_smi] = BeamSearchPathway(
+                                pathway_id=f"l2_beam_{depth}step_{len(terminal_by_prod) + 1}",
+                                reactant_smiles=rct_all_smi,
+                                major_product_smiles=term_smi,
+                                all_product_smiles=cand.all_product_smiles,
+                                total_score=round(term_score, 4),
+                                depth=depth,
+                                steps=new_history,
+                                is_closed_shell_neutral=True,
+                                aromaticity_gain=net_arom_gain,
+                                charge_neutralized=net_charge_neutralized,
+                                rationale_zh=f"L2 极性基元 {depth} 步束搜索自底向上推导：{step_names}。",
+                            )
+
+            if not next_beam:
+                break
+            next_beam.sort(key=lambda item: item[0], reverse=True)
+            beam = next_beam[:beam_width]
+
+    out = list(terminal_by_prod.values())
+    out.sort(key=lambda p: p.total_score, reverse=True)
+
+    # L4c Pathway-Level Listwise Reranker on Top-10 bottom-up candidates (pure-NumPy, < 2ms)
+    if use_l4c_pathway_reranker and len(out) >= 2:
+        from .l4_pathway_reranker import extract_pathway_group_features, get_l4c_pathway_reranker
+
+        l4c = get_l4c_pathway_reranker()
+        if l4c is not None and l4c.blend_alpha > 0.0:
+            pool = out[:10]
+            try:
+                feats = extract_pathway_group_features(pool, init_frags, v6_scores=None)
+                nn_sc = l4c.score_batch(feats)
+                for bp, ns in zip(pool, nn_sc):
+                    bp.total_score = round(float(bp.total_score) + l4c.blend_alpha * float(ns), 4)
+                pool.sort(key=lambda p: p.total_score, reverse=True)
+                out = pool + out[10:]
+            except Exception:
+                pass
+
+    # L5 Dual-Track Fusion: 149M Macro Reaction Transformer + A* Elementary Unfolding + MechGate
+    if use_l5_macro:
+        try:
+            from .l5_macro_transformer import get_l5_macro_predictor, predict_macro_products_beam
+
+            if get_l5_macro_predictor() is not None:
+                l5_preds = predict_macro_products_beam(
+                    rct_all_smi,
+                    reagent_smiles_str,
+                    beam_size=5,
+                    max_new_tokens=96,
+                )
+                by_prod = {bp.major_product_smiles: bp for bp in out}
+                top_bu_score = float(out[0].total_score) if out else 9.0
+                init_net_q = 0
+                for s in init_sub_frags:
+                    ms = Chem.MolFromSmiles(s)
+                    if ms is not None:
+                        init_net_q += sum(a.GetFormalCharge() for a in ms.GetAtoms())
+
+                for rank_i, (p_smi, p_prob) in enumerate(l5_preds[:4]):
+                    if not p_smi or p_smi in init_frag_set:
+                        continue
+                    pm = Chem.MolFromSmiles(p_smi)
+                    if pm is None or pm.GetNumHeavyAtoms() < 2:
+                        continue
+
+                    if p_smi in by_prod:
+                        # Case 1 (Consensus Hit): both bottom-up L2+L4b GNN AND L5 149M Transformer agree!
+                        bp_hit = by_prod[p_smi]
+                        bp_hit.total_score = round(
+                            bp_hit.total_score + 2.2 + 2.2 * p_prob - 0.30 * rank_i, 4
+                        )
+                        if "L5" not in bp_hit.rationale_zh:
+                            bp_hit.rationale_zh += f"（获 L5 1.49亿参数 Macro Transformer 共识验证，置信度 {p_prob:.2f}）"
+                        continue
+
+                    # Case 2 (A* Elementary Unfolding): verify Top-2 L5 proposals via real electron-pushing steps
+                    chain = None
+                    if rank_i < 2:
+                        chain = unfold_macro_pathway_to_elementary_chain(
+                            init_sub_frags,
+                            reagent_smiles_str,
+                            p_smi,
+                            beam_width=6,
+                            max_depth=6,
+                            max_elapsed_ms=90.0,
+                        )
+                    if chain:
+                        step_names = " → ".join(s.name_zh for s in chain)
+                        # Calibrated relative to bottom-up top score so verified A* paths compete cleanly for Top-1
+                        unf_sc = round(top_bu_score - 0.25 + 1.35 * p_prob - 0.40 * rank_i, 4)
+                        bp_new = BeamSearchPathway(
+                            pathway_id=f"l5_unfolded_{rank_i + 1}",
+                            reactant_smiles=rct_all_smi,
+                            major_product_smiles=p_smi,
+                            all_product_smiles=chain[-1].all_product_smiles,
+                            total_score=unf_sc,
+                            depth=len(chain),
+                            steps=chain,
+                            is_closed_shell_neutral=_is_closed_shell_neutral(p_smi),
+                            aromaticity_gain=0,
+                            charge_neutralized=0,
+                            rationale_zh=f"L5 1.49亿参数 Macro Transformer 提议（置信度 {p_prob:.2f}）并经 A* 基元展开验证：{step_names}。",
+                        )
+                        out.append(bp_new)
+                        by_prod[p_smi] = bp_new
+                    elif p_prob >= 0.45 and _is_closed_shell_neutral(p_smi) and init_net_q == 0:
+                        # Case 3 (Macro-only): only outrank bottom-up Top-1 if ultra-confident (p >= 0.88),
+                        # otherwise enrich Top-2..Top-4 recall without hijacking verified elementary Top-1.
+                        if p_prob >= 0.88 and rank_i == 0:
+                            mac_sc = round(top_bu_score + 0.35, 4)
+                        else:
+                            mac_sc = round(top_bu_score - 0.55 - 0.35 * rank_i + 0.40 * p_prob, 4)
+                        macro_step = ElementaryPolarCandidate(
+                            step_type="l5_macro_transformer",
+                            name_zh="L5 宏观反应 Transformer 推演",
+                            name_en="L5 149M Macro Reaction Transformer",
+                            reactant_smiles=rct_all_smi,
+                            major_product_smiles=p_smi,
+                            all_product_smiles=p_smi,
+                            score=round(8.8 + 1.8 * p_prob, 4),
+                            rationale_zh=f"L5 1.49亿参数 Macro Reaction Transformer 预测终产物（置信度 {p_prob:.2f}）。",
+                        )
+                        bp_mac = BeamSearchPathway(
+                            pathway_id=f"l5_macro_{rank_i + 1}",
+                            reactant_smiles=rct_all_smi,
+                            major_product_smiles=p_smi,
+                            all_product_smiles=p_smi,
+                            total_score=mac_sc,
+                            depth=1,
+                            steps=[macro_step],
+                            is_closed_shell_neutral=True,
+                            aromaticity_gain=0,
+                            charge_neutralized=0,
+                            rationale_zh=f"L5 1.49亿参数 Macro Reaction Transformer 直接预测主产物（置信度 {p_prob:.2f}）。",
+                        )
+                        out.append(bp_mac)
+                        by_prod[p_smi] = bp_mac
+
+                out.sort(key=lambda p: p.total_score, reverse=True)
+        except Exception:
+            pass
+
+    return out[:max_results]
+
+
+def _tanimoto_to_target(smi: str, target_fp: Any) -> float:
+    """Fast Morgan fingerprint Tanimoto similarity heuristic to guide A* unfolding toward `target_fp`."""
+    try:
+        from rdkit import DataStructs
+        from rdkit.Chem import AllChem
+
+        m = Chem.MolFromSmiles(smi)
+        if m is None:
+            return 0.0
+        fp = AllChem.GetMorganFingerprintAsBitVect(m, 2, nBits=1024)
+        return float(DataStructs.TanimotoSimilarity(fp, target_fp))
+    except Exception:
+        return 0.0
+
+
+def unfold_macro_pathway_to_elementary_chain(
+    frag_smiles_list: list[str],
+    reagent_smiles_str: str,
+    target_product_smiles: str,
+    *,
+    beam_width: int = 8,
+    max_depth: int = 6,
+    max_elapsed_ms: float = 280.0,
+) -> list[ElementaryPolarCandidate] | None:
+    """Goal-directed heuristic beam search that unfolds a 1-step macro `R >> P` into real elementary intermediates.
+
+    Uses Tanimoto similarity to `target_product_smiles` as an A* heuristic so macro
+    predictions (e.g. acyl chloride -> amide, Williamson ether, SN2, NaBH4 reduction)
+    expand into true multi-step elementary mechanisms whose intermediates satisfy
+    strict charge/valence/continuity conservation.
+    """
+    from rdkit.Chem import AllChem
+
+    t0 = time.perf_counter()
+    with suppress_rdkit_warnings():
+        tgt_canon = _canon(target_product_smiles)
+        tgt_mol = Chem.MolFromSmiles(tgt_canon)
+        if tgt_mol is None:
+            return None
+        tgt_fp = AllChem.GetMorganFingerprintAsBitVect(tgt_mol, 2, nBits=1024)
+
+        init_sub_frags = [_canon(s) for s in frag_smiles_list if Chem.MolFromSmiles(s) is not None]
+        if not init_sub_frags:
+            return None
+        reag_frags = _extract_initial_reagent_frags(reagent_smiles_str)
+        init_frags = list(init_sub_frags)
+        for rf in reag_frags:
+            if rf not in init_frags:
+                init_frags.append(rf)
+
+        init_frag_set = set(init_frags)
+        init_key = ".".join(sorted(init_frags))
+        beam: list[tuple[float, str, list[str], list[ElementaryPolarCandidate]]] = [(0.0, init_key, init_frags, [])]
+        visited: set[str] = {init_key}
+
+        for _ in range(1, max_depth + 1):
+            if (time.perf_counter() - t0) * 1000.0 > max_elapsed_ms:
+                break
+            next_beam: list[tuple[float, str, list[str], list[ElementaryPolarCandidate]]] = []
+            for cur_h, cur_key, cur_frags, history in beam:
+                if (time.perf_counter() - t0) * 1000.0 > max_elapsed_ms:
+                    break
+                cands = run_polar_elementary_engine(cur_frags, [], _EmptyCond())[:6]
+                for cand in cands:
+                    next_frags = [
+                        _canon(tok)
+                        for tok in cand.all_product_smiles.split(".")
+                        if tok.strip() and Chem.MolFromSmiles(tok.strip()) is not None
+                    ]
+                    if not next_frags:
+                        continue
+                    next_key = ".".join(sorted(next_frags))
+                    if next_key in visited:
+                        continue
+                    visited.add(next_key)
+                    new_hist = history + [cand]
+
+                    # Direct exact hit on target product (or after single-ion workup neutralization)
+                    for nf in next_frags:
+                        if nf == tgt_canon:
+                            return new_hist
+                        neut = _workup_neutralize_single_ion(nf)
+                        if neut == tgt_canon:
+                            return new_hist
+
+                    major = _largest_organic_frag(cand.all_product_smiles, init_frag_set)
+                    sim = _tanimoto_to_target(major, tgt_fp)
+                    h_score = 4.0 * sim + 0.15 * cand.score
+                    next_beam.append((h_score, next_key, next_frags, new_hist))
+
+            if not next_beam:
+                break
+            next_beam.sort(key=lambda x: x[0], reverse=True)
+            beam = next_beam[:beam_width]
+    return None

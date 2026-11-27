@@ -1,0 +1,120 @@
+{"id": "BLIND_C_C031", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["O=C(SC(C(=O)O)c1ccccc1)c1ccccc1"], "reagent_smiles": ["CC(C)N=C=NC(C)C", "C1=CCCC=CCC1"], "answer_product_smiles": ["c1ccc(C23SC4(c5ccccc5)C5CCC4C2CCC53)cc1"]}
+{"id": "BLIND_C_C095", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["CC1(C)CCC2(C)CC3OC3C3(C)CC3C12"], "reagent_smiles": [], "answer_product_smiles": ["CC1=C2C(C1)C(O[Si](C)(C)C)CC1(C)CCC(C)(C)C21"]}
+{"id": "BLIND_C_C023", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["COC(=O)C1CCCN1C(=O)CC(C)CC(=O)C#C[Si](C)(C)C"], "reagent_smiles": [], "answer_product_smiles": ["CC1CC(=O)c2cc3n(c2C1)CCC3"]}
+{"id": "BLIND_C_B109", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["C=CCCCC1C(=O)CCC1C#CC(=O)OC"], "reagent_smiles": ["[Cl][Ru]([Cl])(=[CH]c1ccccc1)([PH](C1CCCCC1)(C1CCCCC1)C1CCCCC1)[PH](C1CCCCC1)(C1CCCCC1)C1CCCCC1"], "answer_product_smiles": ["C=C(C(=O)OC)C1=CCCCC2C(=O)CCC12"]}
+{"id": "BLIND_C_A073", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["CC(=O)C1CCCCC1=O"], "reagent_smiles": [], "answer_product_smiles": ["CC(=O)C1=CCCCC1=O"]}
+{"id": "BLIND_C_B058", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["COC(=O)C1CC2C=CC1O2"], "reagent_smiles": [], "answer_product_smiles": ["COC(=O)C1CC2OC1C1OC21"]}
+{"id": "BLIND_C_A037", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["Nc1ccccc1C(=O)O"], "reagent_smiles": [], "answer_product_smiles": ["CN(C)c1ccc(N=Nc2ccccc2C(=O)O)cc1"]}
+{"id": "BLIND_C_B086", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["CC12CCCC=C1CCCC2OS(C)(=O)=O"], "reagent_smiles": [], "answer_product_smiles": ["CC1=CCCCC=CCCC1"]}
+{"id": "BLIND_C_C084", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["O=[N+]([O-])c1ccccc1S(=O)(=O)n1cccc1C=NCc1ccccc1"], "reagent_smiles": ["[C-]#[N+]Cc1ccccc1", "C#CC(=O)O"], "answer_product_smiles": ["O=C(NCc1ccccc1)C1c2ccc(NS(=O)(=O)c3ccccc3[N+](=O)[O-])cc2C(=O)N1Cc1ccccc1"]}
+{"id": "BLIND_C_B107", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["C=CCOCC(C)(CCCI)C(=O)OC"], "reagent_smiles": [], "answer_product_smiles": ["CC1COCC2(C)CCCC12O"]}
+{"id": "BLIND_C_B089", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["ON=Cc1ccccc1", "C=Cc1ccccc1"], "reagent_smiles": [], "answer_product_smiles": ["c1ccc(C2=NOC(c3ccccc3)C2)cc1"]}
+{"id": "BLIND_C_B125", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["SCc1ccccc1"], "reagent_smiles": [], "answer_product_smiles": ["C1=CC2CC1SC2c1ccccc1"]}
+{"id": "BLIND_C_B005", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["O=Cc1cccnc1", "C=CC#N"], "reagent_smiles": [], "answer_product_smiles": ["N#CCCC(=O)c1cccnc1"]}
+{"id": "BLIND_C_C050", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["COc1c(Br)cc(CC(=O)O)cc1Br"], "reagent_smiles": ["NC#C[PH](c1ccccc1)(c1ccccc1)c1ccccc1", "COc1ccc(CCN)cc1Br"], "answer_product_smiles": ["COc1ccc(CCNC(=O)C(=O)Cc2cc(Br)c(OC)c(Br)c2)cc1Br"]}
+{"id": "BLIND_C_A058", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["O=C(O)C1(c2ccccc2)CCCC1"], "reagent_smiles": [], "answer_product_smiles": ["O=C=NC1(c2ccccc2)CCCC1"]}
+{"id": "BLIND_C_C072", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["OCC1CCCN1"], "reagent_smiles": [], "answer_product_smiles": ["CC1COCC2CCCN12"]}
+{"id": "BLIND_C_C090", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["C=C(c1ccccc1N1CN(C)C(=O)N(C)C1)C1(O)CC2CC1NCC2=CC"], "reagent_smiles": [], "answer_product_smiles": ["CC=C1CN2CCC3(c4ccccc4N4CN(C)C(=O)N(C)C4)C(=O)CC1CC23"]}
+{"id": "BLIND_C_A053", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["NCC1CCCC1"], "reagent_smiles": [], "answer_product_smiles": ["C=C1CCCC1"]}
+{"id": "BLIND_C_C016", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["CC(=O)C1(C)OCCCO1"], "reagent_smiles": [], "answer_product_smiles": ["Cc1cc(CCO)oc1C"]}
+{"id": "BLIND_C_C044", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["COc1ccc2c(c1)CCC1C2CCC2(C)C1CC(COS(=O)(=O)c1ccc(C)cc1)C2OC(C)=O"], "reagent_smiles": [], "answer_product_smiles": ["COc1ccc2c(c1)CCC1C2CCC2(C)C3CC(=O)OC(C3)CC12"]}
+{"id": "BLIND_C_C063", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["COC1OC2COC(c3ccccc3)OC2C2(C)CCCC12O"], "reagent_smiles": [], "answer_product_smiles": ["C=CC(OC(=O)c1ccccc1)C1(C)CCCC(=O)C1O"]}
+{"id": "BLIND_C_C083", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["COc1ccc(C(CCOCc2ccccc2)CCC(C)=CCl)cc1OC"], "reagent_smiles": [], "answer_product_smiles": ["COc1ccc(C2(CCOCc3ccccc3)C=CC(=O)CC2)cc1OC"]}
+{"id": "BLIND_C_C086", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["c1ccc([P+]2(c3ccccc3)CCCC2)cc1", "CCOC(=O)C=Cc1ccccc1"], "reagent_smiles": [], "answer_product_smiles": ["CCOC1=CCCC(P(=O)(c2ccccc2)c2ccccc2)C(c2ccccc2)C1"]}
+{"id": "BLIND_C_B047", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["Cc1c(OCc2ccccc2)cccc1[N+](=O)[O-]"], "reagent_smiles": [], "answer_product_smiles": ["c1ccc(COc2cccc3[nH]ccc23)cc1"]}
+{"id": "BLIND_C_B020", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["CCCCCC1CCCC(CC(=O)OC)N1C(=O)OC"], "reagent_smiles": [], "answer_product_smiles": ["CCCCCC1CCCC(CC(=O)OC)N1"]}
+{"id": "BLIND_C_B010", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["CC(CC(=O)O)c1ccccc1"], "reagent_smiles": ["[CH2-][N+]#N"], "answer_product_smiles": ["COC(=O)CC(C)c1ccccc1"]}
+{"id": "BLIND_C_A001", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["COC(=O)c1cccc([N+](=O)[O-])c1"], "reagent_smiles": [], "answer_product_smiles": ["O=C(O)c1cccc([N+](=O)[O-])c1"]}
+{"id": "BLIND_C_B027_a", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["O=c1cccco1", "C=CCCC(=O)C=C"], "reagent_smiles": [], "answer_product_smiles": ["O=C1CCC2CC3C=CC2C1C3"]}
+{"id": "BLIND_C_B088", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["O=C1CC2CCC1C2", "c1cnncn1"], "reagent_smiles": ["C1CCNC1"], "answer_product_smiles": ["c1cc2c(cn1)C1CCC2C1"]}
+{"id": "BLIND_C_C094", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["C=C(CBr)C1CC(=O)C(C)=C(C)C1(C)C"], "reagent_smiles": [], "answer_product_smiles": ["C=C1C(C)(C)C=CC(=O)C1(C)CC(=O)OC"]}
+{"id": "BLIND_C_C087", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["Cc1ccc(S(=O)(=O)Nc2ccccc2I)cc1"], "reagent_smiles": [], "answer_product_smiles": ["Cc1ccc(S(=O)(=O)N2c3ccccc3C(=O)C23CCC(=O)C32CC2)cc1"]}
+{"id": "BLIND_C_C043", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["C#CCOC(CC(C)=O)C1CC1=C"], "reagent_smiles": [], "answer_product_smiles": ["C=C1COC2CC(C)(O)C(=C)CC12"]}
+{"id": "BLIND_C_B104", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["CCCCCCCCC1OC1CCCCCCCC"], "reagent_smiles": [], "answer_product_smiles": ["CCCCCCCCC=CCCCCCCCC"]}
+{"id": "BLIND_C_B070", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["COC(=O)C#Cc1ccccc1", "ON=Cc1ccccc1"], "reagent_smiles": [], "answer_product_smiles": ["COC(=O)CC(=O)c1ccccc1"]}
+{"id": "BLIND_C_A043", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["C[S+](C)[O-]"], "reagent_smiles": [], "answer_product_smiles": ["C[S+](C)Cl"]}
+{"id": "BLIND_C_C069", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["C=CC1CCCN1Cc1ccccc1"], "reagent_smiles": ["CO"], "answer_product_smiles": ["COC1(C)CC(I)C2CCCN2C1=O"]}
+{"id": "BLIND_C_A021", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["CCOC(=O)CCCCC(=O)OCC"], "reagent_smiles": [], "answer_product_smiles": ["CCOC(=O)C1CCCC1=O"]}
+{"id": "BLIND_C_A075", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["CC(C)c1ccc(C(C)C)c(Br)c1"], "reagent_smiles": ["C=CC(=O)OC"], "answer_product_smiles": ["COC(=O)C=Cc1cc(C(C)C)ccc1C(C)C"]}
+{"id": "BLIND_C_B029_a", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["C=CCCCNO"], "reagent_smiles": [], "answer_product_smiles": ["C1CC2CON(C1)C2"]}
+{"id": "BLIND_C_C051", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["CCCC(N)CC(=O)OCC"], "reagent_smiles": ["O=C1CCC(=O)O1"], "answer_product_smiles": ["C=C1CC(CCC)N2C(=O)CCC2C1"]}
+{"id": "BLIND_C_A012", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["CN(C)c1ccccc1"], "reagent_smiles": [], "answer_product_smiles": ["CN(C)c1ccc(C=O)cc1"]}
+{"id": "BLIND_C_B037", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["CCCCCC[S+]([O-])Oc1ccccc1"], "reagent_smiles": [], "answer_product_smiles": ["CCCCCC(OC(C)=O)Sc1ccccc1"]}
+{"id": "BLIND_C_B090", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["CC[N+](=O)[O-]", "C=COC(C)=O"], "reagent_smiles": [], "answer_product_smiles": ["CC(=O)OC1CC(C)=NO1"]}
+{"id": "BLIND_C_B085", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["CC12CCC(CC1=O)C2(C)C"], "reagent_smiles": [], "answer_product_smiles": ["CC1(C)C2CCC1(CS(=O)(=O)O)C(=O)C2"]}
+{"id": "BLIND_C_C104", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["CCOC(=O)C(=CC#Cc1ccc(OC)c(OC)c1)CC(=O)O"], "reagent_smiles": [], "answer_product_smiles": ["CCOC(=O)c1cc(OC(C)=O)c(-c2ccc(OC)c(OC)c2)c(OC(C)=O)c1"]}
+{"id": "BLIND_C_C049", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["CC(C)=CCCC(C)CC=O"], "reagent_smiles": [], "answer_product_smiles": ["CC1CCC(C(C)(C)O)C1O", "CC1CCC(C(C)(C)O)C1O"]}
+{"id": "BLIND_C_C097", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["COC(=O)C1C2C=CC(C1C(=O)OC)C2[Si](C)(C)C"], "reagent_smiles": [], "answer_product_smiles": ["COC(=O)C1C2C=CC(C2=O)C1C(=O)OC"]}
+{"id": "BLIND_C_A061", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["C1=CCCCCCC1"], "reagent_smiles": [], "answer_product_smiles": ["C1=CCCCCCCC=1"]}
+{"id": "BLIND_C_C013", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["COCCOCOCC=CC=CC(C)(C)C(O)c1ccco1"], "reagent_smiles": [], "answer_product_smiles": ["COCCOCOCC1C=CC2C(C(=O)C(O)C2(C)C)C1C=O"]}
+{"id": "BLIND_C_A057", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["COc1ccc(C(N)=O)cc1OC"], "reagent_smiles": [], "answer_product_smiles": ["COc1ccc(N)cc1OC"]}
+{"id": "BLIND_C_B126", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["CC(=O)Oc1ccc(CCC(=O)C(C)=[N+]=[N-])c(C)c1"], "reagent_smiles": [], "answer_product_smiles": ["CC(=O)OC1=CC(C)=C2CCC(=O)C2(C)C=C1"]}
+{"id": "BLIND_C_C048", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["C1=CCC=C1"], "reagent_smiles": ["COC(=O)N=S=O"], "answer_product_smiles": ["O=C1NC2CC=CC2O1"]}
+{"id": "BLIND_C_B094", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["CC1=C(CO)C2CCC1C2"], "reagent_smiles": ["C=C[SH2+]([O-])c1ccccc1"], "answer_product_smiles": ["C=C1C2CCC(C2)C1(C)CC=O"]}
+{"id": "BLIND_C_A051", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["O=C(c1ccccc1)N1CCCC2C(O)CCCC21"], "reagent_smiles": [], "answer_product_smiles": ["O=C(c1ccccc1)N1CCCC2CCCCC21"]}
+{"id": "BLIND_C_C001", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["CC(OS(C)(=O)=O)C(=O)c1ccc(C(C)(C)C)cc1"], "reagent_smiles": [], "answer_product_smiles": ["COC(OC)(c1ccc(C(C)(C)C)cc1)C(C)O"]}
+{"id": "BLIND_C_B067", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["OCc1ccccc1"], "reagent_smiles": ["COC(=O)C(C)CO"], "answer_product_smiles": ["COC(=O)C(C)COCc1ccccc1"]}
+{"id": "BLIND_C_B082", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["COc1ccc(N)cc1"], "reagent_smiles": [], "answer_product_smiles": ["COc1ccc([N+]#N)cc1"]}
+{"id": "BLIND_C_B099", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["C=C1CCC(=O)O1"], "reagent_smiles": [], "answer_product_smiles": ["CC1=CC(=O)CC1"]}
+{"id": "BLIND_C_C080", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["O=C(Cl)C1CCCCC1"], "reagent_smiles": [], "answer_product_smiles": ["O=C1C2(CCCCC2)C(=O)C12CCCCC2"]}
+{"id": "BLIND_C_B062", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["NC(=O)c1ccc[n+]([O-])c1"], "reagent_smiles": [], "answer_product_smiles": ["N#Cc1cccnc1Cl"]}
+{"id": "BLIND_C_C066", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["Cc1ccccc1[N+](=O)[O-]"], "reagent_smiles": ["C=[CH][Mg][Br]"], "answer_product_smiles": ["Cc1cccc2cc[nH]c12"]}
+{"id": "BLIND_C_C036", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["C=CCCCOC1OC(COCc2ccccc2)C(OCc2ccccc2)C(OCc2ccccc2)C1OCc1ccccc1"], "reagent_smiles": ["NBS"], "answer_product_smiles": ["COC1OC(COCc2ccccc2)C(OCc2ccccc2)C(OCc2ccccc2)C1OCc1ccccc1"]}
+{"id": "BLIND_C_B028", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["C#CCOC(CC)(CC)c1ccc(SCC)o1"], "reagent_smiles": [], "answer_product_smiles": ["CCSC1OC(CC)(CC)c2ccc(O)cc21"]}
+{"id": "BLIND_C_A040", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["O=[N+]([O-])c1ccccc1F"], "reagent_smiles": ["COC(=O)CC(OC)OC"], "answer_product_smiles": ["COC(=O)C(C(=O)OC)c1ccccc1[N+](=O)[O-]"]}
+{"id": "BLIND_C_C081", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["C=C(C)C1CC=C(C)C(=O)C1", "C=C=C(C)[Si](C)(C)C"], "reagent_smiles": [], "answer_product_smiles": ["C=C(C)C1CC(=O)C2(C)C(C)=C([Si](C)(C)C)CC2C1"]}
+{"id": "BLIND_C_B112", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["C1=C(N2CCCC2)CCCC1"], "reagent_smiles": ["Cc1ccc(S(=O)(=O)SCCCSS(=O)(=O)c2ccc(C)cc2)cc1"], "answer_product_smiles": ["O=C1CCCCC12SCCCS2"]}
+{"id": "BLIND_C_C085", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["C=C(C)CCC(C)(C)C=O"], "reagent_smiles": ["[Li][CH]=C"], "answer_product_smiles": ["C=CC(O)CC1(C)CCC(C)(C)C1C=C"]}
+{"id": "BLIND_C_A027", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["C=COC(C)=O"], "reagent_smiles": [], "answer_product_smiles": ["CCOC(CBr)OCC"]}
+{"id": "BLIND_C_C082", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["CCC(C)(O)c1ccccc1"], "reagent_smiles": [], "answer_product_smiles": ["CCC(C)(OC(=O)c1ccccc1)c1ccccc1"]}
+{"id": "BLIND_C_C074", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["C=CC(=O)C=[N+]=[N-]", "S=C1CCCN1"], "reagent_smiles": [], "answer_product_smiles": ["O=C1C=C2CCCN2CC1"]}
+{"id": "BLIND_C_B031", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["NNc1ccccc1", "O=C1CCCCC1"], "reagent_smiles": [], "answer_product_smiles": ["c1ccc2c3c([nH]c2c1)CCCC3"]}
+{"id": "BLIND_C_B056", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["Cc1ccc(S(=O)(=O)N=C2CCCc3sccc32)cc1"], "reagent_smiles": [], "answer_product_smiles": ["[Cl-].[NH3+]C1CCc2sccc2C1=O"]}
+{"id": "BLIND_C_A062", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["COc1ccccc1O"], "reagent_smiles": ["C=CCBr"], "answer_product_smiles": ["C=CCc1cccc(OC)c1O"]}
+{"id": "BLIND_C_C076", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["O=C1C=CCCCC1"], "reagent_smiles": ["CC1CO1"], "answer_product_smiles": ["CC1CCCCCCCC(=O)O1"]}
+{"id": "BLIND_C_B038", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["OC12CCCCC1CCCC2"], "reagent_smiles": [], "answer_product_smiles": ["O=C1CCCCC(Br)CCCC1"]}
+{"id": "BLIND_C_C109", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["C=Cc1c(C=C2CC2)cccc1O[Si](C)(C)C(C)(C)C"], "reagent_smiles": ["C=[C](C)[Mg][Br]"], "answer_product_smiles": ["CC1=CC2(C)C(=O)CCC2c2cccc(O[Si](C)(C)C(C)(C)C)c21"]}
+{"id": "BLIND_C_A032", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["C#CCc1ccccc1"], "reagent_smiles": [], "answer_product_smiles": ["CC(=O)Cc1ccccc1"]}
+{"id": "BLIND_C_B063", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["C=CC(C)C(O)CCOCc1ccc(OC)cc1"], "reagent_smiles": [], "answer_product_smiles": ["C=CC(C)C1CCOC(c2ccc(OC)cc2)O1"]}
+{"id": "BLIND_C_B081", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["CC(N)C(=O)O"], "reagent_smiles": [], "answer_product_smiles": ["CC(Cl)C(=O)O"]}
+{"id": "BLIND_C_C108", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["C=CC1=CC2(O)CCC1CC2NCC#N"], "reagent_smiles": [], "answer_product_smiles": ["C=CC12CC(=O)CCC1C=CN(C(=O)OC)C2"]}
+{"id": "BLIND_C_B092", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["C=CC(C)(CNCCC)OC"], "reagent_smiles": [], "answer_product_smiles": ["CCCN1CC(C(C)=O)CC1c1ccccc1"]}
+{"id": "BLIND_C_B045", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["c1ccc(C2CO2)cc1"], "reagent_smiles": [], "answer_product_smiles": ["c1ccc(C2CS2)cc1"]}
+{"id": "BLIND_C_B122", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["CC1(C)C2CCC1(CS(=O)(=O)Cl)C(=O)C2"], "reagent_smiles": [], "answer_product_smiles": ["C=CC12CCC(CC1=O)C2(C)C"]}
+{"id": "BLIND_C_B105", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["C=C(OCOC)C(CCCCCC)O[SiH](C)C"], "reagent_smiles": [], "answer_product_smiles": ["CCCCCCC(O)C(CO)OCOC"]}
+{"id": "BLIND_C_C002", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["COc1ccc(C(=O)Cl)cc1", "NS(=O)(=O)c1ccc([N+](=O)[O-])cc1[N+](=O)[O-]"], "reagent_smiles": [], "answer_product_smiles": ["COc1ccc(C#N)cc1"]}
+{"id": "BLIND_C_B041", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["CC=CCBr"], "reagent_smiles": [], "answer_product_smiles": ["C=CC(C)C(O)c1ccccc1"]}
+{"id": "BLIND_C_A017", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["CC1=CC2(C)CCCC23C(C)CC(=O)C13C"], "reagent_smiles": [], "answer_product_smiles": ["CC1=CC2(C)CCCC23C(C)CCC13C"]}
+{"id": "BLIND_C_B080", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["O=Cc1ccccc1[N+](=O)[O-]"], "reagent_smiles": [], "answer_product_smiles": ["CCOC(=O)c1cc2ccccc2[nH]1"]}
+{"id": "BLIND_C_B017", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["C#CCCC1CC(CC(C)(C)CI)C=C1C"], "reagent_smiles": [], "answer_product_smiles": ["C=C1CCC2CC3CC(C)(C)CC3C12C"]}
+{"id": "BLIND_C_B039", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["O=C(O)C1CCCCC1"], "reagent_smiles": [], "answer_product_smiles": ["C1=CCCCC1"]}
+{"id": "BLIND_C_B003", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["O=C1CCCC2OC12"], "reagent_smiles": [], "answer_product_smiles": ["OC1C=CCCC1"]}
+{"id": "BLIND_C_A066", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["Cc1ccccc1C(=O)Cl"], "reagent_smiles": [], "answer_product_smiles": ["O=C1Cc2ccccc21"]}
+{"id": "BLIND_C_B071", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["CCCCC12CCC(OC(=S)n3ccnc3)C1O2"], "reagent_smiles": [], "answer_product_smiles": ["CC1CCC2(O)CCCC12"]}
+{"id": "BLIND_C_B049", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["CCCCCCCC=O"], "reagent_smiles": [], "answer_product_smiles": ["C#CCCCCCCC"]}
+{"id": "BLIND_C_C011", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["C#Cc1ccccc1C#CCCC=CC(=O)OC"], "reagent_smiles": [], "answer_product_smiles": ["COC(=O)CC1CCc2ccc3ccccc3c21"]}
+{"id": "BLIND_C_B077", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["O=CC1CC1"], "reagent_smiles": [], "answer_product_smiles": ["C#CC1CC1"]}
+{"id": "BLIND_C_B095", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["BrCC1=CCCCC1"], "reagent_smiles": [], "answer_product_smiles": ["C=C1CCCCC1C=O"]}
+{"id": "BLIND_C_B019", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["c1ccc(CN2Cc3ccccc3C2)cc1"], "reagent_smiles": ["CC(Cl)OC(=O)Cl"], "answer_product_smiles": ["[Cl-].c1ccc2c(c1)C[NH2+]C2"]}
+{"id": "BLIND_C_C024", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["C=COC(C)CCCC(O)C=C"], "reagent_smiles": [], "answer_product_smiles": ["CC1CCCC=CCCC(=O)O1"]}
+{"id": "BLIND_C_B007", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["O=Cc1ccco1"], "reagent_smiles": [], "answer_product_smiles": ["O=C(O)C=Cc1ccco1"]}
+{"id": "BLIND_C_B051", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["COc1ccc(C2OC2C(=O)O)cc1OC", "COC(=O)C(N)Cc1ccc(O)c(O)c1"], "reagent_smiles": [], "answer_product_smiles": ["COC(=O)C1Cc2cc(O)c(O)cc2C(Cc2ccc(OC)c(OC)c2)N1"]}
+{"id": "BLIND_C_C062", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["O=C1CCCCC1=CO"], "reagent_smiles": ["C[Si](C)(C)C=CCO"], "answer_product_smiles": ["O=C1CCCCC12C=CCC2O"]}
+{"id": "BLIND_C_C106", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["C(=CCOCC=Cc1ccccc1)CCC1(C=NN2CC2c2ccccc2)CO1"], "reagent_smiles": [], "answer_product_smiles": ["OCC1=C2C3COCC3C(c3ccccc3)C2CC1"]}
+{"id": "BLIND_C_B040", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["C1=CC2OC2C1"], "reagent_smiles": ["COC(=O)CC(=O)OC"], "answer_product_smiles": ["COC(=O)C(C(=O)OC)C1C=CC(O)C1"]}
+{"id": "BLIND_C_B118", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["CCOC(CI)OC1C=CCC1"], "reagent_smiles": [], "answer_product_smiles": ["CCOC1CC2C(C#N)CCC2O1"]}
+{"id": "BLIND_C_C003", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["CC=C(CC)C(=O)C(C)=CCCC(C)=CCCc1ccccc1"], "reagent_smiles": [], "answer_product_smiles": ["CCC1C(=O)C2(C)C(CCC3(C)c4ccccc4CCC32)C1C"]}
+{"id": "BLIND_C_B060", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["CN1CCCC(C(=O)O)C1"], "reagent_smiles": [], "answer_product_smiles": ["C=C1CCCN(C)C1=O"]}
+{"id": "BLIND_C_B012", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["N#CCCc1ccccc1Cl"], "reagent_smiles": [], "answer_product_smiles": ["N#CC1Cc2ccccc21"]}
+{"id": "BLIND_C_B120", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["ON=C(Cl)c1ccccc1"], "reagent_smiles": ["C1=CCCC=C1"], "answer_product_smiles": ["O=C(c1ccccc1)N1OC2C=CC1CC2"]}
+{"id": "BLIND_C_A064", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["O=c1cccco1", "COC(=O)C#CC(=O)OC"], "reagent_smiles": [], "answer_product_smiles": ["COC(=O)c1ccccc1C(=O)OC"]}
+{"id": "BLIND_C_C060", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["C#CC1(C)CO1"], "reagent_smiles": [], "answer_product_smiles": ["COC(=O)c1c(C)oc(C)c1C"]}
+{"id": "BLIND_C_B061", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["CC(C)CCCCCCCCCCCC(O)CC(=O)O", "CC(C)(C)OC(=O)CN"], "reagent_smiles": ["CCOP(=O)(C#N)OCC"], "answer_product_smiles": ["CC(C)CCCCCCCCCCCC(O)CC(=O)NCC(=O)OC(C)(C)C"]}
+{"id": "BLIND_C_C067", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["CC=CCN1CCOCC1", "CCC(=O)Cl"], "reagent_smiles": [], "answer_product_smiles": ["C=CC(C)C(C)C(=O)N1CCOCC1"]}
+{"id": "BLIND_C_C101", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["COc1ccc(C=Cc2cccs2)cc1"], "reagent_smiles": [], "answer_product_smiles": ["C=C(C=Cc1ccc2sccc2c1)OC"]}
+{"id": "BLIND_C_A034", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["COc1ccc(CCNC(C)=O)cc1OC"], "reagent_smiles": [], "answer_product_smiles": ["COc1cc2c(cc1OC)C(C)=NCC2"]}
+{"id": "BLIND_C_B103", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["OC(c1ccccc1)C(O)c1ccccc1"], "reagent_smiles": ["S=C(n1ccnc1)n1ccnc1"], "answer_product_smiles": ["C(=Cc1ccccc1)c1ccccc1"]}
+{"id": "BLIND_C_C008", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["C=C(c1c(OC)cc(C)cc1C1OCCCO1)C1(O)c2cccc(OCc3ccccc3)c2C1(OC)OC"], "reagent_smiles": [], "answer_product_smiles": ["COc1cc(C)cc(C2OCCCO2)c1-c1cc(OC)c2c(OCc3ccccc3)cccc2c1O"]}
+{"id": "BLIND_C_B101", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["[N-]=[N+]=NC(c1ccccc1)C(O)c1ccccc1"], "reagent_smiles": [], "answer_product_smiles": ["c1ccc(C2NC2c2ccccc2)cc1"]}
+{"id": "BLIND_C_C025", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["C=C1OC(OC)C(OCc2ccccc2)C(OCc2ccccc2)C1OC(C)=O"], "reagent_smiles": [], "answer_product_smiles": ["CC(=O)OC1C(=O)CC(O)C(OCc2ccccc2)C1OCc1ccccc1"]}
+{"id": "BLIND_C_A015", "track": "blind_suite_c_fukuyama_120", "substrate_smiles": ["COC1CCCCCCC1=NO"], "reagent_smiles": [], "answer_product_smiles": ["N#CCCCCCCC=O"]}
