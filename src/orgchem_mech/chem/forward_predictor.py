@@ -81,6 +81,11 @@ class PredictedPathwayCandidate:
     quantum_score_breakdown: dict[str, float] = field(default_factory=dict)
     verified_spec: MechanismSpec | None = None
     is_multistep_cascade: bool = False
+    jev_decision: str = ""
+    jev_plausibility: float = 0.0
+    jev_top_mechanisms: list[tuple[str, float]] = field(default_factory=list)
+    jev_red_flags: list[str] = field(default_factory=list)
+    macro_audit_flags: list[str] = field(default_factory=list)
 
 
 _SUBSCRIPT_NORM = str.maketrans(
@@ -2065,6 +2070,17 @@ def _beam_pathway_to_candidate(
         )
         for idx, st in enumerate(bp.steps)
     ]
+    q_break = {
+        "total_score": bp.total_score,
+        "coulomb_charge_term": 0.0,
+        "fmo_orbital_term": 0.0,
+        "l2_depth": bp.depth,
+        "l2_aromaticity_gain": bp.aromaticity_gain,
+        "l2_charge_neutralized": bp.charge_neutralized,
+    }
+    if getattr(bp, "jev_decision", ""):
+        q_break["jev_plausibility"] = float(getattr(bp, "jev_plausibility", 0.0))
+
     return PredictedPathwayCandidate(
         pathway_id=bp.pathway_id,
         reaction_name_zh=f"L2 极性基元 {bp.depth} 步自底向上推导（{bp.steps[-1].name_zh}）",
@@ -2081,15 +2097,13 @@ def _beam_pathway_to_candidate(
         byproduct_smiles=[],
         overall_rxn_smiles=f"{bp.reactant_smiles}>>{bp.major_product_smiles}",
         steps_raw=steps_raw,
-        quantum_score_breakdown={
-            "total_score": bp.total_score,
-            "coulomb_charge_term": 0.0,
-            "fmo_orbital_term": 0.0,
-            "l2_depth": bp.depth,
-            "l2_aromaticity_gain": bp.aromaticity_gain,
-            "l2_charge_neutralized": bp.charge_neutralized,
-        },
+        quantum_score_breakdown=q_break,
         is_multistep_cascade=True,
+        jev_decision=str(getattr(bp, "jev_decision", "") or ""),
+        jev_plausibility=float(getattr(bp, "jev_plausibility", 0.0)),
+        jev_top_mechanisms=list(getattr(bp, "jev_top_mechanisms", []) or []),
+        jev_red_flags=list(getattr(bp, "jev_red_flags", []) or []),
+        macro_audit_flags=list(getattr(bp, "macro_audit_flags", []) or []),
     )
 
 

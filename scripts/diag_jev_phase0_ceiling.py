@@ -207,6 +207,11 @@ def _serialize_bp(bp: BeamSearchPathway, rank: int | None = None) -> dict[str, A
         "l5_rank": int(bp.l5_rank),
         "depth": int(bp.depth),
         "is_closed_shell_neutral": bool(bp.is_closed_shell_neutral),
+        "jev_decision": str(getattr(bp, "jev_decision", "") or ""),
+        "jev_plausibility": float(getattr(bp, "jev_plausibility", 0.0)),
+        "jev_top_mechanisms": list(getattr(bp, "jev_top_mechanisms", []) or []),
+        "jev_red_flags": list(getattr(bp, "jev_red_flags", []) or []),
+        "macro_audit_flags": list(getattr(bp, "macro_audit_flags", []) or []),
         "step_names": [st.name_zh for st in bp.steps],
         "step_rxns": [f"{st.reactant_smiles}>>{st.all_product_smiles}" for st in bp.steps],
     }
@@ -256,6 +261,10 @@ def run_diagnostic(
     l5p_correct: list[float] = []
     l5p_rerankable: list[float] = []
     l5p_miss: list[float] = []
+    jev_accept_total = 0
+    jev_accept_correct = 0
+    jev_escalate_total = 0
+    jev_escalate_correct = 0
 
     rerankable_cases: list[dict[str, Any]] = []
     recall_miss_cases: list[dict[str, Any]] = []
@@ -334,6 +343,15 @@ def run_diagnostic(
                 else float(bps[0].total_score)
             )
             top1_l5p = float(bps[0].l5_prob)
+            top1_dec = str(getattr(bps[0], "jev_decision", "") or "")
+            if top1_dec == "ACCEPT":
+                jev_accept_total += 1
+                if first_hit_rank == 1:
+                    jev_accept_correct += 1
+            elif top1_dec:
+                jev_escalate_total += 1
+                if first_hit_rank == 1:
+                    jev_escalate_correct += 1
 
             if first_hit_rank == 1:
                 margins_correct.append(margin)
@@ -446,6 +464,14 @@ def run_diagnostic(
             1 for c in rerankable_cases if c["category"] == "rerankable_in_top5_14"
         ),
         "recall_miss_count": len(recall_miss_cases),
+        "jev_routing_summary": {
+            "accept_count": jev_accept_total,
+            "accept_top1": jev_accept_correct,
+            "accept_top1_pct": round(100.0 * jev_accept_correct / max(1, jev_accept_total), 2) if jev_accept_total else 0.0,
+            "escalate_count": jev_escalate_total,
+            "escalate_top1": jev_escalate_correct,
+            "escalate_top1_pct": round(100.0 * jev_escalate_correct / max(1, jev_escalate_total), 2) if jev_escalate_total else 0.0,
+        },
         "elapsed_s": elapsed_s,
     }
 
