@@ -1,0 +1,86 @@
+{
+  "tag": "round11a_phase1_infer_astar",
+  "l4c_model": null,
+  "l4c_dual_model": "off",
+  "l5_model": "models\\l5_macro_transformer_149m_step37354_backup.pt",
+  "results": {
+    "pure": {
+      "Suite_A_Blind300": {
+        "n": 298,
+        "produced": 297,
+        "top1": 168,
+        "top1_pct": 56.38,
+        "top4": 221,
+        "top4_pct": 74.16,
+        "mech_gate": 294,
+        "mech_gate_pct": 98.66,
+        "joint": 168,
+        "joint_pct": 56.38,
+        "elapsed_s": 417.4
+      },
+      "Suite_B_Human150": {
+        "n": 150,
+        "produced": 150,
+        "top1": 52,
+        "top1_pct": 34.67,
+        "top4": 91,
+        "top4_pct": 60.67,
+        "mech_gate": 148,
+        "mech_gate_pct": 98.67,
+        "joint": 51,
+        "joint_pct": 34.0,
+        "elapsed_s": 195.3
+      },
+      "Suite_C_Fukuyama120": {
+        "n": 120,
+        "produced": 120,
+        "top1": 4,
+        "top1_pct": 3.33,
+        "top4": 11,
+        "top4_pct": 9.17,
+        "mech_gate": 118,
+        "mech_gate_pct": 98.33,
+        "joint": 4,
+        "joint_pct": 3.33,
+        "elapsed_s": 164.3
+      },
+      "Suite_D_oMe200": {
+        "n": 200,
+        "produced": 198,
+        "top1": 25,
+        "top1_pct": 12.5,
+        "top4": 56,
+        "top4_pct": 28.0,
+        "mech_gate": 191,
+        "mech_gate_pct": 95.5,
+        "joint": 25,
+        "joint_pct": 12.5,
+        "elapsed_s": 331.1
+      },
+      "Suite_E_SynEPD150": {
+        "n": 150,
+        "produced": 150,
+        "top1": 71,
+        "top1_pct": 47.33,
+        "top4": 112,
+        "top4_pct": 74.67,
+        "mech_gate": 147,
+        "mech_gate_pct": 98.0,
+        "joint": 71,
+        "joint_pct": 47.33,
+        "elapsed_s": 217.9
+      },
+      "OVERALL": {
+        "n": 918,
+        "top1": 320,
+        "top1_pct": 34.86,
+        "top4": 491,
+        "top4_pct": 53.49,
+        "mech_gate": 898,
+        "mech_gate_pct": 97.82,
+        "joint": 319,
+        "joint_pct": 34.75
+      }
+    }
+  }
+}

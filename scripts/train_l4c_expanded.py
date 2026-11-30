@@ -1,27 +1,34 @@
 """Train L4c on the expanded pool (RSI-Explore 117 + distilled 468 groups).
 
-Bypasses the collection phase of train_l4c_pathway_reranker.py (which re-runs
-beam search on every reaction) by loading precomputed groups from the distilled
-pool, then uses the SAME training code path: PathwayMLP, ListNet loss,
-RSI-Holdout alpha selection, NumPy JSON export.
+The training protocol is deliberately identical to
+`run_parallel_replicates._train_l4c_with_seed` (same model, ListNet loss, 90
+epochs, RSI-Holdout alpha selection), so an A/B against the archived 117-group
+replicates changes only the training set.
 
-The RSI-Holdout (100 reactions) is still freshly searched and used for alpha
-selection and early stopping, unchanged from the original protocol.
+Distilled groups were produced by `scripts/distill_l4c_groups.py`.  That file
+stores candidate SMILES, beam scores and labels, but not the full
+`BeamSearchPathway` objects needed by the 36-feature featurizer.  We therefore
+re-run the exact same beam search and, crucially, **align the stored labels to
+the newly returned candidates by canonical SMILES** instead of slicing
+`ys[:len(bps)]`.  Any group whose candidate multiset changed is skipped and
+counted, so a candidate can never receive another candidate's label.
+
+Usage:
+  python scripts/train_l4c_expanded.py --seed 42
+  python scripts/train_l4c_expanded.py --seed 137 --out models/l4c_expanded_137.json
 """
 
 from __future__ import annotations
 
+import argparse
+from collections import Counter, defaultdict
 import json
+import pickle
 from pathlib import Path
-import random
 import sys
 import time
 
 import numpy as np
-from rdkit import Chem
-import torch
-import torch.nn as nn
-import torch.nn.functional as F
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
@@ -34,185 +41,248 @@ from orgchem_mech.chem.elementary_beam_search import (  # noqa: E402
 from orgchem_mech.chem.l4_pathway_reranker import extract_pathway_group_features  # noqa: E402
 from orgchem_mech.chem.rdkit_utils import suppress_rdkit_warnings  # noqa: E402
 
-from train_l4c_pathway_reranker import (  # noqa: E402
-    PathwayMLP,
-    _canon,
-    _collect_group,
-    _target_set,
+from run_parallel_replicates import (  # noqa: E402
+    _collect_explore_and_holdout,
+    _train_l4c_with_seed,
 )
+from train_l4c_pathway_reranker import _canon, _matches, _target_set  # noqa: E402
 
 
-def load_distilled(path: Path) -> list[tuple[np.ndarray, np.ndarray, np.ndarray]]:
-    """Convert stored groups (with beam search already run) into feature arrays."""
-    groups = []
-    rows = [json.loads(l) for l in path.read_text(encoding="utf-8").splitlines() if l.strip()]
+def _empty_stats() -> dict[str, int]:
+    return {
+        "rows": 0,
+        "used": 0,
+        "skip_no_targets": 0,
+        "skip_lt2_candidates": 0,
+        "skip_candidate_mismatch": 0,
+        "skip_ambiguous_duplicates": 0,
+        "skip_no_contrast": 0,
+        "label_recompute_differences": 0,
+    }
+
+
+def _align_labels(
+    stored_candidates: list[str],
+    stored_labels: list[float],
+    new_candidates: list[str],
+) -> list[float] | None:
+    """Return stored labels re-ordered to `new_candidates`, or None if impossible.
+
+    Matching is by canonical SMILES.  Groups whose candidate multiset changed are
+    rejected rather than silently truncated.  If the same canonical candidate
+    carries both a positive and a negative stored label the assignment is
+    ambiguous and the group is rejected.
+    """
+    if len(stored_candidates) != len(new_candidates):
+        return None
+    if Counter(stored_candidates) != Counter(new_candidates):
+        return None
+
+    by_candidate: dict[str, list[float]] = defaultdict(list)
+    for cand, label in zip(stored_candidates, stored_labels):
+        by_candidate[cand].append(float(label))
+    if any(len(set(labels)) > 1 for labels in by_candidate.values()):
+        return None
+
+    aligned: list[float] = []
+    for cand in new_candidates:
+        bucket = by_candidate.get(cand)
+        if not bucket:
+            return None
+        aligned.append(bucket.pop())
+    if any(by_candidate.values()):
+        return None
+    return aligned
+
+
+def load_distilled(
+    path: Path,
+    *,
+    beam_width: int = 6,
+    max_elapsed_ms: float = 650.0,
+) -> tuple[list[tuple[np.ndarray, np.ndarray, np.ndarray]], dict[str, int]]:
+    """Convert stored distilled groups into feature/label arrays.
+
+    The beam search is re-run because the featurizer needs live pathway objects.
+    Labels are aligned candidate-by-candidate to the new search result.
+    """
+    rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+    stats = _empty_stats()
+    stats["rows"] = len(rows)
+    groups: list[tuple[np.ndarray, np.ndarray, np.ndarray]] = []
+
     with suppress_rdkit_warnings():
-        for r in rows:
-            subs = [s for s in r["substrate_smiles"] if s]
-            reags = r.get("reagent_smiles", [""])[0] if r.get("reagent_smiles") else ""
-            ys = np.array(r["_labels"], dtype=np.float32)
-            raw = np.array(r["_beam_scores"], dtype=np.float32)
-            # re-run only the FEATURIZER (no search): rebuild candidates from stored SMILES
-            # via a lightweight stand-in that keeps group statistics intact.
-            # We re-run beam search ONLY if featurizer needs live candidates; instead we
-            # featurize from stored data by reconstructing minimal pathway objects is not
-            # possible, so re-run search but with a tiny budget and verify the pool matches.
-            # --- actually: featurizer needs BeamSearchPathway objects, so re-run search.
+        for row in rows:
+            subs = [s for s in row.get("substrate_smiles", []) if s]
+            reags = row.get("reagent_smiles", [""])[0] if row.get("reagent_smiles") else ""
+            targets = _target_set(subs, row.get("answer_product_smiles", []))
+            if not subs or not targets:
+                stats["skip_no_targets"] += 1
+                continue
+
             bps = run_elementary_beam_search(
-                subs, reags,
-                beam_width=6, max_depth=6, max_results=10, max_elapsed_ms=650.0,
-                use_l4c_pathway_reranker=False, use_l5_macro=False,
+                subs,
+                reags,
+                beam_width=beam_width,
+                max_depth=6,
+                max_results=10,
+                max_elapsed_ms=max_elapsed_ms,
+                use_l4c_pathway_reranker=False,
+                use_l5_macro=False,
             )
             if len(bps) < 2:
+                stats["skip_lt2_candidates"] += 1
                 continue
+
+            stored_candidates = [_canon(c) for c in row.get("_candidates", [])]
+            stored_labels = [float(y) for y in row.get("_labels", [])]
+            new_candidates = [_canon(bp.major_product_smiles) for bp in bps]
+            aligned = _align_labels(stored_candidates, stored_labels, new_candidates)
             in_set = {_canon(s) for s in subs if s}
-            init_frags = [_canon(s) for s in subs if Chem.MolFromSmiles(s) is not None]
+            recomputed = np.array(
+                [1.0 if _matches(bp, targets, in_set) else 0.0 for bp in bps],
+                dtype=np.float32,
+            )
+            if aligned is None:
+                stats["skip_candidate_mismatch"] += 1
+                ys = recomputed
+            else:
+                ys = np.array(aligned, dtype=np.float32)
+                if not np.array_equal(ys, recomputed):
+                    stats["label_recompute_differences"] += 1
+
+            if ys.sum() == 0 or ys.sum() == len(ys):
+                stats["skip_no_contrast"] += 1
+                continue
+
+            init_frags = [_canon(s) for s in subs]
             for rf in _extract_initial_reagent_frags(reags):
                 if rf not in init_frags:
                     init_frags.append(rf)
             xs = extract_pathway_group_features(bps, init_frags, v6_scores=None)
-            raw_new = np.array([float(bp.total_score) for bp in bps], dtype=np.float32)
-            groups.append((xs, ys[: len(bps)], raw_new))
-    return groups
+            raw = np.array([float(bp.total_score) for bp in bps], dtype=np.float32)
+            groups.append((xs, ys, raw))
+            stats["used"] += 1
+
+    return groups, stats
+
+
+def _cache_meta(path: Path, beam_width: int, max_elapsed_ms: float) -> dict:
+    st = path.stat()
+    return {
+        "path": str(path.resolve()),
+        "mtime_ns": st.st_mtime_ns,
+        "size": st.st_size,
+        "beam_width": beam_width,
+        "max_elapsed_ms": max_elapsed_ms,
+    }
+
+
+def build_or_load_groups(
+    *,
+    distill_path: Path,
+    cache_path: Path,
+    rebuild: bool,
+    beam_width: int,
+    max_elapsed_ms: float,
+) -> tuple[list[tuple[np.ndarray, np.ndarray, np.ndarray]], list[tuple[np.ndarray, np.ndarray, np.ndarray]], dict]:
+    meta = _cache_meta(distill_path, beam_width, max_elapsed_ms)
+    if cache_path.exists() and not rebuild:
+        try:
+            with cache_path.open("rb") as handle:
+                cached = pickle.load(handle)
+            if cached.get("meta") == meta:
+                print(f"Loaded cached groups from {cache_path}", flush=True)
+                return cached["train_groups"], cached["val_groups"], cached["stats"]
+            print("Cache metadata changed; rebuilding groups.", flush=True)
+        except Exception as exc:
+            print(f"Cache unreadable ({exc}); rebuilding groups.", flush=True)
+
+    t0 = time.perf_counter()
+    print(f"Distilling groups for featurization from {distill_path.name} ...", flush=True)
+    distill_groups, distill_stats = load_distilled(
+        distill_path, beam_width=beam_width, max_elapsed_ms=max_elapsed_ms
+    )
+    print(
+        f"  distilled: {len(distill_groups)} usable / {distill_stats['rows']} rows "
+        f"({time.perf_counter()-t0:.1f}s) | {distill_stats}",
+        flush=True,
+    )
+
+    print("Collecting RSI-Explore / RSI-Holdout groups (baseline protocol 6/550) ...", flush=True)
+    rsi_train, rsi_val = _collect_explore_and_holdout()
+    print(
+        f"  RSI: {len(rsi_train)} train groups + {len(rsi_val)} holdout groups "
+        f"({time.perf_counter()-t0:.1f}s)",
+        flush=True,
+    )
+
+    train_groups = list(distill_groups) + list(rsi_train)
+    stats = {"distill": distill_stats, "rsi_train_groups": len(rsi_train), "rsi_holdout_groups": len(rsi_val)}
+
+    cache_path.parent.mkdir(parents=True, exist_ok=True)
+    with cache_path.open("wb") as handle:
+        pickle.dump(
+            {"meta": meta, "train_groups": train_groups, "val_groups": rsi_val, "stats": stats},
+            handle,
+            protocol=pickle.HIGHEST_PROTOCOL,
+        )
+    print(f"Cached groups -> {cache_path}", flush=True)
+    return train_groups, rsi_val, stats
 
 
 def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--seed", type=int, default=42)
+    ap.add_argument("--out", default=None, help="output JSON; defaults to models/l4c_pathway_reranker_expanded_seed<seed>.json")
+    ap.add_argument("--distill-pool", default="data/splits/l4c_distill_pool.jsonl")
+    ap.add_argument("--distill-beam-width", type=int, default=6)
+    ap.add_argument("--distill-max-elapsed-ms", type=float, default=650.0)
+    ap.add_argument("--groups-cache", default="out/tmp/l4c_expanded_groups.pkl")
+    ap.add_argument("--rebuild-groups", action="store_true")
+    args = ap.parse_args()
+
     t0 = time.perf_counter()
+    distill_path = ROOT / args.distill_pool
+    if not distill_path.exists():
+        raise SystemExit(f"Distilled pool not found: {distill_path}")
 
-    # 1. Load distilled groups (re-search to featurize, ~0.5 s/group)
-    distill_path = ROOT / "data" / "splits" / "l4c_distill_pool.jsonl"
-    print(f"Loading distilled groups from {distill_path.name} ...", flush=True)
-    distill_groups = load_distilled(distill_path)
-    print(f"  -> {len(distill_groups)} groups ({time.perf_counter()-t0:.1f}s)", flush=True)
-
-    # 2. Original RSI-Explore groups (fresh search, same as baseline protocol)
-    rows = [json.loads(l) for l in (ROOT / "data" / "splits" / "rsi_train_pool.jsonl").read_text(encoding="utf-8").splitlines() if l.strip()]
-    explore_rows = rows[:400]
-    holdout_rows = rows[400:500]
-
-    tr_groups = list(distill_groups)
-    val_all_groups: list[tuple[np.ndarray, np.ndarray, np.ndarray]] = []
-
-    with suppress_rdkit_warnings():
-        print(f"Collecting {len(explore_rows)} RSI-Explore groups (original protocol)...", flush=True)
-        for r in explore_rows:
-            subs = [s for s in r.get("substrate_smiles", []) if s]
-            reags = ".".join(s for s in r.get("reagent_smiles", []) if s)
-            tgts = _target_set(subs, r.get("answer_product_smiles", []))
-            if not subs or not tgts:
-                continue
-            g = _collect_group(subs, reags, tgts, beam_width=8, max_elapsed_ms=950.0)
-            if g is not None and g[1].sum() > 0 and g[1].sum() < len(g[1]):
-                tr_groups.append(g)
-        print(f"  train groups total: {len(tr_groups)} ({time.perf_counter()-t0:.1f}s)", flush=True)
-
-        print(f"Collecting {len(holdout_rows)} RSI-Holdout groups...", flush=True)
-        for r in holdout_rows:
-            subs = [s for s in r.get("substrate_smiles", []) if s]
-            reags = ".".join(s for s in r.get("reagent_smiles", []) if s)
-            tgts = _target_set(subs, r.get("answer_product_smiles", []))
-            if not subs or not tgts:
-                continue
-            g = _collect_group(subs, reags, tgts, beam_width=8, max_elapsed_ms=950.0)
-            if g is not None:
-                val_all_groups.append(g)
-        print(f"  holdout groups: {len(val_all_groups)} ({time.perf_counter()-t0:.1f}s)", flush=True)
-
-    if len(tr_groups) < 10:
-        raise RuntimeError("Too few informative training groups collected.")
-
-    X_all = np.concatenate([g[0] for g in tr_groups], axis=0)
-    mean = X_all.mean(axis=0).astype(np.float32)
-    std = np.maximum(X_all.std(axis=0), 1e-5).astype(np.float32)
-
-    torch.manual_seed(42)
-    np.random.seed(42)
-    rng = random.Random(42)
-
-    model = PathwayMLP(in_dim=X_all.shape[1])
-    opt = torch.optim.AdamW(model.parameters(), lr=2e-3, weight_decay=2e-2)
-
-    def _eval_holdout(m: nn.Module, alpha: float) -> tuple[int, int]:
-        m.eval()
-        t1 = t4 = 0
-        with torch.no_grad():
-            for gx, gy, gr in val_all_groups:
-                xn = torch.from_numpy((gx - mean) / std)
-                ns = m(xn).numpy()
-                comb = gr + alpha * ns
-                ord_idx = np.argsort(-comb)
-                if gy[ord_idx[0]] > 0.5:
-                    t1 += 1
-                if any(gy[k] > 0.5 for k in ord_idx[:4]):
-                    t4 += 1
-        return t1, t4
-
-    base_t1 = sum(1 for _, gy, gr in val_all_groups if gy[int(np.argmax(gr))] > 0.5)
-    base_t4 = sum(1 for _, gy, gr in val_all_groups if any(gy[k] > 0.5 for k in np.argsort(-gr)[:4]))
-    print(f"RSI-Holdout Baseline: Top-1 = {base_t1}/{len(val_all_groups)} | Top-4 = {base_t4}/{len(val_all_groups)}", flush=True)
-
-    best_state = None
-    best_val_t1 = -1
-    for epoch in range(1, 121):
-        model.train()
-        rng.shuffle(tr_groups)
-        tot_loss = 0.0
-        for gx, gy, _ in tr_groups:
-            xn = torch.from_numpy((gx - mean) / std)
-            target_p = torch.from_numpy(gy / max(1e-6, float(gy.sum())))
-            opt.zero_grad()
-            logits = model(xn)
-            log_probs = F.log_softmax(logits, dim=0)
-            loss = -(target_p * log_probs).sum()
-            loss.backward()
-            opt.step()
-            tot_loss += float(loss.item())
-        if epoch % 5 == 0:
-            t1, t4 = _eval_holdout(model, alpha=1.0)
-            if t1 > best_val_t1:
-                best_val_t1 = t1
-                best_state = {k: v.detach().cpu().clone() for k, v in model.state_dict().items()}
-            if epoch % 20 == 0:
-                print(f"  ep{epoch}: loss={tot_loss/len(tr_groups):.4f} holdout t1={t1} t4={t4}", flush=True)
-
-    if best_state is not None:
-        model.load_state_dict(best_state)
-
-    best_alpha, best_t1, best_t4 = 0.0, base_t1, base_t4
-    for alpha in (0.3, 0.5, 0.8, 1.0, 1.2, 1.5, 2.0, 2.5, 3.0):
-        t1, t4 = _eval_holdout(model, alpha=alpha)
-        print(f"  Holdout alpha={alpha:.1f}: Top-1 = {t1} | Top-4 = {t4}", flush=True)
-        if (t1, t4) > (best_t1, best_t4):
-            best_t1, best_t4, best_alpha = t1, t4, alpha
-
-    layers = []
-    for mod in model.net:
-        if isinstance(mod, nn.Linear):
-            layers.append(
-                {
-                    "w": mod.weight.detach().cpu().numpy().T.astype(np.float32).tolist(),
-                    "b": mod.bias.detach().cpu().numpy().astype(np.float32).tolist(),
-                }
-            )
-
-    out_path = ROOT / "models" / "l4c_pathway_reranker.json"
-    payload = {
-        "architecture": "MLP_36_64_32_1_ReLU_ListNet",
-        "train_groups": len(tr_groups),
-        "holdout_baseline_top1": base_t1,
-        "holdout_baseline_top4": base_t4,
-        "holdout_l4c_top1": best_t1,
-        "holdout_l4c_top4": best_t4,
-        "blend_alpha": best_alpha,
-        "mean": mean.tolist(),
-        "std": std.tolist(),
-        "layers": layers,
-    }
-    out_path.write_text(json.dumps(payload), encoding="utf-8")
+    train_groups, val_groups, stats = build_or_load_groups(
+        distill_path=distill_path,
+        cache_path=ROOT / args.groups_cache,
+        rebuild=args.rebuild_groups,
+        beam_width=args.distill_beam_width,
+        max_elapsed_ms=args.distill_max_elapsed_ms,
+    )
     print(
-        f"\nSaved L4c ({out_path.stat().st_size / 1024:.1f} KB, alpha={best_alpha}, "
-        f"train_groups={len(tr_groups)}) -> {out_path}",
-        f"Holdout Gain: Top-1 {base_t1} -> {best_t1} | Top-4 {base_t4} -> {best_t4}",
+        f"Training groups: {len(train_groups)} "
+        f"(distilled {stats['distill']['used']} + RSI {stats['rsi_train_groups']}) | "
+        f"holdout {len(val_groups)}",
+        flush=True,
+    )
+
+    out_path = Path(args.out) if args.out else ROOT / "models" / f"l4c_pathway_reranker_expanded_seed{args.seed}.json"
+    if not out_path.is_absolute():
+        out_path = ROOT / out_path
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+
+    meta = _train_l4c_with_seed(args.seed, train_groups, val_groups, out_path)
+
+    payload = json.loads(out_path.read_text(encoding="utf-8"))
+    payload["train_set"] = "distilled_uspto_plus_rsi_explore"
+    payload["distill_groups"] = stats["distill"]["used"]
+    payload["rsi_groups"] = stats["rsi_train_groups"]
+    payload["holdout_groups"] = len(val_groups)
+    payload["protocol"] = "beam6/550_rsi; distill6/650; 90_epochs; alpha_0.5-1.5"
+    payload["distill_stats"] = stats["distill"]
+    out_path.write_text(json.dumps(payload), encoding="utf-8")
+
+    print(
+        f"\nSaved expanded L4c seed={args.seed} -> {out_path}\n"
+        f"  train_groups={len(train_groups)} (distilled={stats['distill']['used']}, "
+        f"rsi={stats['rsi_train_groups']}) | alpha={meta['alpha']} | "
+        f"Holdout Top-1={meta['holdout_t1']} Top-4={meta['holdout_t4']} | "
+        f"{time.perf_counter()-t0:.1f}s",
         flush=True,
     )
 

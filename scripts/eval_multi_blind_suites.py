@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 from pathlib import Path
 import sys
 import time
@@ -143,14 +144,69 @@ def main() -> None:
     ap.add_argument("--tag", required=True)
     ap.add_argument("--mode", choices=["pure", "curated", "both"], default="pure")
     ap.add_argument("--max-items", type=int, default=0, help="0 = full suite")
+    ap.add_argument("--l4c-model", default=None, help="optional L4c JSON to evaluate instead of models/l4c_pathway_reranker.json")
+    ap.add_argument("--l4c-dual-model", default=None, help="optional L4c dual-track JSON to evaluate")
+    ap.add_argument("--l5-model", default=None, help="optional L5 checkpoint .pt to evaluate")
     args = ap.parse_args()
 
     splits_dir = ROOT / "data" / "splits"
     out_dir = ROOT / "data" / "rsi_logs"
     out_dir.mkdir(parents=True, exist_ok=True)
 
+    if args.l4c_model:
+        model_path = Path(args.l4c_model)
+        if not model_path.is_absolute():
+            model_path = ROOT / model_path
+        if not model_path.exists():
+            raise SystemExit(f"L4c model not found: {model_path}")
+        os.environ["ORGCHEM_L4C_MODEL"] = str(model_path.resolve())
+        from orgchem_mech.chem.l4_pathway_reranker import reload_l4c_pathway_reranker
+
+        if reload_l4c_pathway_reranker() is None:
+            raise SystemExit(f"Failed to load L4c model: {model_path}")
+        print(f"Using L4c model: {model_path}")
+
+    if args.l4c_dual_model:
+        if args.l4c_dual_model.strip().lower() in ("off", "none", "disable"):
+            os.environ["ORGCHEM_L4C_DUAL_MODEL"] = "off"
+            from orgchem_mech.chem.l4_pathway_reranker import reload_l4c_dual_track_reranker
+
+            reload_l4c_dual_track_reranker()
+            print("Disabled L4c dual-track reranker (mode=off)")
+        else:
+            d_path = Path(args.l4c_dual_model)
+            if not d_path.is_absolute():
+                d_path = ROOT / d_path
+            if not d_path.exists():
+                raise SystemExit(f"L4c dual model not found: {d_path}")
+            os.environ["ORGCHEM_L4C_DUAL_MODEL"] = str(d_path.resolve())
+            from orgchem_mech.chem.l4_pathway_reranker import reload_l4c_dual_track_reranker
+
+            if reload_l4c_dual_track_reranker() is None:
+                raise SystemExit(f"Failed to load L4c dual model: {d_path}")
+            print(f"Using L4c dual model: {d_path}")
+
+    if args.l5_model:
+        l5_path = Path(args.l5_model)
+        if not l5_path.is_absolute():
+            l5_path = ROOT / l5_path
+        if not l5_path.exists():
+            raise SystemExit(f"L5 model not found: {l5_path}")
+        os.environ["ORGCHEM_L5_MODEL"] = str(l5_path.resolve())
+        from orgchem_mech.chem.l5_macro_transformer import reload_l5_macro_predictor
+
+        if reload_l5_macro_predictor() is None:
+            raise SystemExit(f"Failed to load L5 model: {l5_path}")
+        print(f"Using L5 model: {l5_path}")
+
     modes = ["pure", "curated"] if args.mode == "both" else [args.mode]
-    report: dict = {"tag": args.tag, "results": {}}
+    report: dict = {
+        "tag": args.tag,
+        "l4c_model": args.l4c_model,
+        "l4c_dual_model": args.l4c_dual_model,
+        "l5_model": args.l5_model,
+        "results": {},
+    }
 
     for m in modes:
         beam_only = m == "pure"

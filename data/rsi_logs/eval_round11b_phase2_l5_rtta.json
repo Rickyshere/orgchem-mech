@@ -1,0 +1,86 @@
+{
+  "tag": "round11b_phase2_l5_rtta",
+  "l4c_model": null,
+  "l4c_dual_model": "off",
+  "l5_model": "models\\l5_macro_transformer_149m.pt",
+  "results": {
+    "pure": {
+      "Suite_A_Blind300": {
+        "n": 298,
+        "produced": 297,
+        "top1": 166,
+        "top1_pct": 55.7,
+        "top4": 230,
+        "top4_pct": 77.18,
+        "mech_gate": 295,
+        "mech_gate_pct": 98.99,
+        "joint": 166,
+        "joint_pct": 55.7,
+        "elapsed_s": 421.3
+      },
+      "Suite_B_Human150": {
+        "n": 150,
+        "produced": 150,
+        "top1": 58,
+        "top1_pct": 38.67,
+        "top4": 103,
+        "top4_pct": 68.67,
+        "mech_gate": 148,
+        "mech_gate_pct": 98.67,
+        "joint": 57,
+        "joint_pct": 38.0,
+        "elapsed_s": 197.4
+      },
+      "Suite_C_Fukuyama120": {
+        "n": 120,
+        "produced": 120,
+        "top1": 8,
+        "top1_pct": 6.67,
+        "top4": 15,
+        "top4_pct": 12.5,
+        "mech_gate": 115,
+        "mech_gate_pct": 95.83,
+        "joint": 8,
+        "joint_pct": 6.67,
+        "elapsed_s": 166.3
+      },
+      "Suite_D_oMe200": {
+        "n": 200,
+        "produced": 198,
+        "top1": 73,
+        "top1_pct": 36.5,
+        "top4": 131,
+        "top4_pct": 65.5,
+        "mech_gate": 193,
+        "mech_gate_pct": 96.5,
+        "joint": 73,
+        "joint_pct": 36.5,
+        "elapsed_s": 341.3
+      },
+      "Suite_E_SynEPD150": {
+        "n": 150,
+        "produced": 150,
+        "top1": 73,
+        "top1_pct": 48.67,
+        "top4": 121,
+        "top4_pct": 80.67,
+        "mech_gate": 146,
+        "mech_gate_pct": 97.33,
+        "joint": 73,
+        "joint_pct": 48.67,
+        "elapsed_s": 225.4
+      },
+      "OVERALL": {
+        "n": 918,
+        "top1": 378,
+        "top1_pct": 41.18,
+        "top4": 600,
+        "top4_pct": 65.36,
+        "mech_gate": 897,
+        "mech_gate_pct": 97.71,
+        "joint": 377,
+        "joint_pct": 41.07
+      }
+    }
+  }
+}
