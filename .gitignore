@@ -31,7 +31,12 @@ vendor/
 # ---------------------------------------------------------------------------
 # Model weights and generated release packages
 # ---------------------------------------------------------------------------
-models/
+models/*
+!models/l5_macro_vocab.json
+!models/l4a_polar_reranker.json
+!models/l4c_pathway_reranker.json
+!models/l4c_dual_track_reranker.json
+!models/manifest_hf.json
 dist_release/
 *.pt
 *.onnx
@@ -48,6 +53,7 @@ out/
 # ---------------------------------------------------------------------------
 data/external/
 data/splits/l5_uspto_2m_train.tsv
+data/splits/l5_finetune_multidomain.tsv
 data/splits/l4_v5_100k_corpus.jsonl
 data/splits/l4_v4_train_steps.jsonl
 data/splits/l4_train_expanded.jsonl

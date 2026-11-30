@@ -1,0 +1,18 @@
+{
+  "tag": "round11_fukuyama_solvable",
+  "suite": "blind_suite_c_fukuyama_solvable.jsonl",
+  "tta_views": 4,
+  "result": {
+    "n": 104,
+    "produced": 104,
+    "top1": 7,
+    "top1_pct": 6.73,
+    "top4": 13,
+    "top4_pct": 12.5,
+    "mech_gate": 104,
+    "mech_gate_pct": 100.0,
+    "joint": 7,
+    "joint_pct": 6.73,
+    "elapsed_s": 165.6
+  }
+}

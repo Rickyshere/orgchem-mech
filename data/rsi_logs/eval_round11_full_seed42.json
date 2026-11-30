@@ -1,0 +1,86 @@
+{
+  "tag": "round11_full_seed42",
+  "l4c_model": null,
+  "l4c_dual_model": "models\\l4c_dual_track_seed42.json",
+  "l5_model": "models\\l5_macro_transformer_149m.pt",
+  "results": {
+    "pure": {
+      "Suite_A_Blind300": {
+        "n": 298,
+        "produced": 297,
+        "top1": 197,
+        "top1_pct": 66.11,
+        "top4": 244,
+        "top4_pct": 81.88,
+        "mech_gate": 296,
+        "mech_gate_pct": 99.33,
+        "joint": 197,
+        "joint_pct": 66.11,
+        "elapsed_s": 463.0
+      },
+      "Suite_B_Human150": {
+        "n": 150,
+        "produced": 150,
+        "top1": 69,
+        "top1_pct": 46.0,
+        "top4": 106,
+        "top4_pct": 70.67,
+        "mech_gate": 149,
+        "mech_gate_pct": 99.33,
+        "joint": 68,
+        "joint_pct": 45.33,
+        "elapsed_s": 216.3
+      },
+      "Suite_C_Fukuyama120": {
+        "n": 120,
+        "produced": 120,
+        "top1": 8,
+        "top1_pct": 6.67,
+        "top4": 14,
+        "top4_pct": 11.67,
+        "mech_gate": 120,
+        "mech_gate_pct": 100.0,
+        "joint": 8,
+        "joint_pct": 6.67,
+        "elapsed_s": 177.3
+      },
+      "Suite_D_oMe200": {
+        "n": 200,
+        "produced": 199,
+        "top1": 112,
+        "top1_pct": 56.0,
+        "top4": 139,
+        "top4_pct": 69.5,
+        "mech_gate": 195,
+        "mech_gate_pct": 97.5,
+        "joint": 112,
+        "joint_pct": 56.0,
+        "elapsed_s": 367.2
+      },
+      "Suite_E_SynEPD150": {
+        "n": 150,
+        "produced": 150,
+        "top1": 96,
+        "top1_pct": 64.0,
+        "top4": 123,
+        "top4_pct": 82.0,
+        "mech_gate": 147,
+        "mech_gate_pct": 98.0,
+        "joint": 96,
+        "joint_pct": 64.0,
+        "elapsed_s": 242.4
+      },
+      "OVERALL": {
+        "n": 918,
+        "top1": 482,
+        "top1_pct": 52.51,
+        "top4": 626,
+        "top4_pct": 68.19,
+        "mech_gate": 907,
+        "mech_gate_pct": 98.8,
+        "joint": 481,
+        "joint_pct": 52.4
+      }
+    }
+  }
+}

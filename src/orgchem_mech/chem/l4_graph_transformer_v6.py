@@ -361,17 +361,21 @@ def propose_v6_directed_steps(
                                 s3,
                                 f"v6_3arr_{u_end}_{pivot}_{c}_{d}_{e}",
                             )
-                            # 3. 3-arrow cyclic 6-electron concerted (Diels-Alder / Claisen / Cope)
+                            # 3. 3-arrow cyclic 6-electron concerted (Diels-Alder / Claisen / Cope):
+                            #    form(e, f_end) -> break(f_end, u_end)
                             for f_end, pf3 in frm_adj.get(e, []):
-                                if f_end == u_end:
-                                    pc = (pf + pb + pf2 + pb2 + pf3) / 5.0
-                                    _try_apply(
-                                        [(pivot, c), (d, e)],
-                                        [(u_end, pivot), (c, d), (e, u_end)],
-                                        {},
-                                        pc,
-                                        f"v6_pericyclic_{u_end}_{pivot}_{c}_{d}_{e}",
-                                    )
+                                if f_end in (u_end, pivot, c, d, e):
+                                    continue
+                                for g_end, pb3 in brk_adj.get(f_end, []):
+                                    if g_end == u_end:
+                                        pc = (pf + pb + pf2 + pb2 + pf3 + pb3) / 6.0
+                                        _try_apply(
+                                            [(pivot, c), (d, e), (f_end, u_end)],
+                                            [(u_end, pivot), (c, d), (e, f_end)],
+                                            {},
+                                            pc,
+                                            f"v6_pericyclic6_{u_end}_{pivot}_{c}_{d}_{e}_{f_end}",
+                                        )
 
         # 4. Directed 1-arrow Lewis capture / heterolytic dissociation
         for p, i, j in top_forms[:5]:

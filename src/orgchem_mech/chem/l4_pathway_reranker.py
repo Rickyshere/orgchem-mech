@@ -11,7 +11,10 @@ training splits) with ZERO overlap with RSI-Holdout or ANY of the 5 Sealed Blind
 
 from __future__ import annotations
 
+from collections import Counter
 import json
+import math
+import os
 from pathlib import Path
 from typing import Any
 
@@ -225,8 +228,88 @@ def extract_pathway_group_features(
         return feats
 
 
+def _reactant_element_counts(init_frags: list[str]) -> Counter[int]:
+    counts: Counter[int] = Counter()
+    for smi in init_frags:
+        m = Chem.MolFromSmiles(smi) if smi else None
+        if m is None:
+            continue
+        for a in m.GetAtoms():
+            z = a.GetAtomicNum()
+            if z > 1:
+                counts[z] += 1
+    return counts
+
+
+def _is_heavy_element_subset(prod_smi: str, rct_elem_counts: Counter[int]) -> bool:
+    if not rct_elem_counts:
+        return True
+    m = Chem.MolFromSmiles(prod_smi) if prod_smi else None
+    if m is None:
+        return False
+    pc = Counter(a.GetAtomicNum() for a in m.GetAtoms() if a.GetAtomicNum() > 1)
+    return all(pc[z] <= rct_elem_counts[z] for z in pc)
+
+
+def extract_dual_track_group_features(
+    pathways: list[Any],
+    init_frags: list[str],
+    v6_scores: list[tuple[float, float]] | None = None,
+) -> np.ndarray:
+    """Extract `[K, 50]` float32 feature matrix for Unified Post-Fusion Dual-Track Reranking.
+
+    Combines the 36 base physical-organic/trajectory/v6 features with 14 dual-track
+    L5 confidence, multi-view vote fraction, consensus/A* provenance, relative margin,
+    and heavy-atom element conservation features.
+    """
+    base = extract_pathway_group_features(pathways, init_frags, v6_scores=v6_scores)
+    k = len(pathways)
+    out = np.zeros((k, 50), dtype=np.float32)
+    if k == 0:
+        return out
+    out[:, :36] = base
+
+    with suppress_rdkit_warnings():
+        rct_elems = _reactant_element_counts(init_frags)
+        l5_probs = np.array([float(getattr(bp, "l5_prob", 0.0)) for bp in pathways], dtype=np.float32)
+        sorted_l5 = np.sort(l5_probs)[::-1]
+        max_l5 = float(sorted_l5[0])
+        second_l5 = float(sorted_l5[1]) if k >= 2 else 0.0
+
+        for i, bp in enumerate(pathways):
+            lp = float(l5_probs[i])
+            lp_max = float(getattr(bp, "l5_max_prob", lp))
+            lp_vote = float(getattr(bp, "l5_vote_frac", 0.0))
+            l5_rank = int(getattr(bp, "l5_rank", -1))
+            bu_raw = float(getattr(bp, "bu_raw_score", 0.0))
+            bu_rank = int(getattr(bp, "bu_rank", -1))
+            is_cons = 1.0 if getattr(bp, "is_consensus", False) else 0.0
+            is_astar = 1.0 if getattr(bp, "is_astar_unfolded", False) else 0.0
+            is_macro = 1.0 if getattr(bp, "is_macro_only", False) else 0.0
+
+            elem_ok = 1.0 if _is_heavy_element_subset(getattr(bp, "major_product_smiles", ""), rct_elems) else 0.0
+            margin_other = max_l5 if i != int(np.argmax(l5_probs)) else second_l5
+
+            out[i, 36] = lp
+            out[i, 37] = (math.log(max(lp, 1e-4)) / 5.0) if lp > 0.0 else -2.0
+            out[i, 38] = lp_max
+            out[i, 39] = lp_vote
+            out[i, 40] = (1.0 / (1.0 + float(l5_rank))) if l5_rank >= 0 else 0.0
+            out[i, 41] = 1.0 if l5_rank == 0 else 0.0
+            out[i, 42] = is_cons
+            out[i, 43] = is_astar
+            out[i, 44] = is_macro
+            out[i, 45] = ((bu_raw - 8.0) / 3.0) if bu_rank >= 0 else -1.5
+            out[i, 46] = (1.0 / (1.0 + float(bu_rank))) if bu_rank >= 0 else 0.0
+            out[i, 47] = lp - max_l5
+            out[i, 48] = lp - margin_other
+            out[i, 49] = elem_ok
+
+    return out
+
+
 class L4cPathwayReranker:
-    """Pure-NumPy MLP reranker loaded from `models/l4c_pathway_reranker.json`."""
+    """Pure-NumPy MLP reranker loaded from `models/l4c_pathway_reranker.json` or dual-track JSON."""
 
     def __init__(self, weights_path: Path) -> None:
         data = json.loads(weights_path.read_text(encoding="utf-8"))
@@ -237,6 +320,7 @@ class L4cPathwayReranker:
             for ly in data["layers"]
         ]
         self.blend_alpha = float(data.get("blend_alpha", 0.5))
+        self.raw_weight = float(data.get("raw_weight", 1.0))
 
     def score_batch(self, x: np.ndarray) -> np.ndarray:
         h = (x - self.mean) / np.maximum(self.std, 1e-5)
@@ -249,6 +333,9 @@ class L4cPathwayReranker:
 
 _L4C_SINGLETON: L4cPathwayReranker | None = None
 _L4C_LOADED = False
+
+_L4C_DUAL_SINGLETON: L4cPathwayReranker | None = None
+_L4C_DUAL_LOADED = False
 
 
 def reload_l4c_pathway_reranker() -> L4cPathwayReranker | None:
@@ -263,7 +350,10 @@ def get_l4c_pathway_reranker() -> L4cPathwayReranker | None:
     if _L4C_LOADED:
         return _L4C_SINGLETON
     _L4C_LOADED = True
-    p = Path(__file__).resolve().parents[3] / "models" / "l4c_pathway_reranker.json"
+    override = os.environ.get("ORGCHEM_L4C_MODEL")
+    p = Path(override).expanduser() if override else Path(__file__).resolve().parents[3] / "models" / "l4c_pathway_reranker.json"
+    if not p.is_absolute() and override:
+        p = Path.cwd() / p
     if not p.exists():
         return None
     try:
@@ -271,3 +361,30 @@ def get_l4c_pathway_reranker() -> L4cPathwayReranker | None:
     except Exception:
         _L4C_SINGLETON = None
     return _L4C_SINGLETON
+
+
+def reload_l4c_dual_track_reranker() -> L4cPathwayReranker | None:
+    global _L4C_DUAL_SINGLETON, _L4C_DUAL_LOADED
+    _L4C_DUAL_SINGLETON = None
+    _L4C_DUAL_LOADED = False
+    return get_l4c_dual_track_reranker()
+
+
+def get_l4c_dual_track_reranker() -> L4cPathwayReranker | None:
+    global _L4C_DUAL_SINGLETON, _L4C_DUAL_LOADED
+    if _L4C_DUAL_LOADED:
+        return _L4C_DUAL_SINGLETON
+    _L4C_DUAL_LOADED = True
+    override = os.environ.get("ORGCHEM_L4C_DUAL_MODEL")
+    if override and override.strip().lower() in ("off", "none", "disable"):
+        return None
+    p = Path(override).expanduser() if override else Path(__file__).resolve().parents[3] / "models" / "l4c_dual_track_reranker.json"
+    if not p.is_absolute() and override:
+        p = Path.cwd() / p
+    if not p.exists():
+        return None
+    try:
+        _L4C_DUAL_SINGLETON = L4cPathwayReranker(p)
+    except Exception:
+        _L4C_DUAL_SINGLETON = None
+    return _L4C_DUAL_SINGLETON

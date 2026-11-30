@@ -29,6 +29,9 @@ os.environ.setdefault("OMP_NUM_THREADS", "2")
 import torch
 import torch.nn.functional as F
 from torch.utils.data import DataLoader, Dataset, Sampler
+from rdkit import Chem, RDLogger
+
+RDLogger.DisableLog("rdApp.*")
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
@@ -42,6 +45,25 @@ from orgchem_mech.chem.l5_macro_transformer import (
 )
 
 
+def _randomize_smiles_group(smi_group: str) -> str:
+    frags = [t.strip() for t in smi_group.split(".") if t.strip()]
+    if not frags:
+        return ""
+    out: list[str] = []
+    for tok in frags:
+        m = Chem.MolFromSmiles(tok)
+        if m is not None:
+            try:
+                out.append(Chem.MolToSmiles(m, doRandom=True, canonical=False, isomericSmiles=True))
+                continue
+            except Exception:
+                pass
+        out.append(tok)
+    if len(out) > 1:
+        random.shuffle(out)
+    return ".".join(out)
+
+
 class ReactionTsvDataset(Dataset):
     """Memory-lean byte-offset TSV dataset suitable for Windows spawn DataLoader workers."""
 
@@ -53,6 +75,7 @@ class ReactionTsvDataset(Dataset):
         max_src_len: int = 192,
         max_tgt_len: int = 144,
         augment: bool = True,
+        rand_smiles_prob: float = 0.0,
         max_rows: int = 0,
     ) -> None:
         self.tsv_path = Path(tsv_path)
@@ -60,6 +83,7 @@ class ReactionTsvDataset(Dataset):
         self.max_src_len = max_src_len
         self.max_tgt_len = max_tgt_len
         self.augment = augment
+        self.rand_smiles_prob = float(rand_smiles_prob)
         self.offsets: array = array("Q")
         self.src_lengths: array | None = array("H")
         self._fh = None
@@ -101,12 +125,26 @@ class ReactionTsvDataset(Dataset):
         tab = raw.find(b"\t")
         src = raw[:tab].decode("utf-8")
         tgt = raw[tab + 1 :].rstrip(b"\r\n").decode("utf-8")
+        if self.augment and self.rand_smiles_prob > 0.0 and random.random() < self.rand_smiles_prob:
+            if ">" in src:
+                rct, reag = src.split(">", 1)
+                rct = _randomize_smiles_group(rct)
+                reag = _randomize_smiles_group(reag) if reag else ""
+                src = f"{rct}>{reag}" if reag else rct
+            else:
+                src = _randomize_smiles_group(src)
         if self.augment and ">" in src:
             r = random.random()
             if r < 0.35:
                 # Merge reagents into reactants (matches suites where reagents are inside substrate_smiles)
                 rct, reag = src.split(">", 1)
-                src = f"{rct}.{reag}" if reag else rct
+                if reag:
+                    parts = [p for p in f"{rct}.{reag}".split(".") if p]
+                    if self.rand_smiles_prob > 0.0 and random.random() < self.rand_smiles_prob:
+                        random.shuffle(parts)
+                    src = ".".join(parts)
+                else:
+                    src = rct
             elif r < 0.45:
                 # Drop reagent part (robustness to missing reagents)
                 src = src.split(">", 1)[0]
@@ -241,6 +279,9 @@ def main() -> None:
     ap.add_argument("--resume", action="store_true")
     ap.add_argument("--resume-state", action="store_true")
     ap.add_argument("--no-pin-memory", action="store_true")
+    ap.add_argument("--rand-smiles-prob", type=float, default=0.0, help="Prob of randomizing reactant/reagent SMILES")
+    ap.add_argument("--multi-val-tsv", default="", help="Optional secondary val TSV (e.g. mechanism/RSI holdout)")
+    ap.add_argument("--weights-only-save", action="store_true", help="Skip saving 1.8GB optimizer state in latest_ckpt")
     args = ap.parse_args()
 
     use_cuda = torch.cuda.is_available()
@@ -257,9 +298,31 @@ def main() -> None:
         )
 
     vocab = SmilesVocab.load(ROOT / args.vocab_json)
-    train_ds = ReactionTsvDataset(ROOT / args.train_tsv, vocab, augment=True, max_rows=args.max_rows)
+    train_ds = ReactionTsvDataset(
+        ROOT / args.train_tsv,
+        vocab,
+        augment=True,
+        rand_smiles_prob=args.rand_smiles_prob,
+        max_rows=args.max_rows,
+    )
     val_ds = ReactionTsvDataset(ROOT / args.val_tsv, vocab, augment=False)
-    print(f"Loaded datasets: train={len(train_ds):,} | val={len(val_ds):,} | vocab={len(vocab)}", flush=True)
+    val2_loader: DataLoader | None = None
+    if args.multi_val_tsv:
+        val2_ds = ReactionTsvDataset(ROOT / args.multi_val_tsv, vocab, augment=False)
+        val2_loader = DataLoader(
+            val2_ds,
+            batch_size=args.batch_size,
+            shuffle=False,
+            num_workers=0,
+            pin_memory=use_pin_memory,
+            collate_fn=_collate_pad,
+        )
+    print(
+        f"Loaded datasets: train={len(train_ds):,} | val={len(val_ds):,}"
+        + (f" | val2={len(val2_loader.dataset):,}" if val2_loader is not None else "")
+        + f" | vocab={len(vocab)} | rand_smiles_prob={args.rand_smiles_prob}",
+        flush=True,
+    )
 
     assert train_ds.src_lengths is not None
     train_sampler = LengthBucketBatchSampler(train_ds.src_lengths, batch_size=args.batch_size, chunk_mult=40)
@@ -379,32 +442,43 @@ def main() -> None:
     def _save_latest(epoch_i: int, run_step_i: int, cur_val_loss: float) -> None:
         if latest_path is None:
             return
-        _atomic_save(
-            {
-                "config": cfg,
-                "base_step": base_step,
-                "run_step": run_step_i,
-                "step": base_step + run_step_i,
-                "epoch": epoch_i,
-                "best_val_loss": best_val_loss,
-                "val_loss": cur_val_loss,
-                "model_state": _model_state(),
-                "optimizer_state": opt.state_dict(),
-                "scheduler_state": scheduler.state_dict(),
-            },
-            latest_path,
-        )
+        payload = {
+            "config": cfg,
+            "base_step": base_step,
+            "run_step": run_step_i,
+            "step": base_step + run_step_i,
+            "epoch": epoch_i,
+            "best_val_loss": best_val_loss,
+            "val_loss": cur_val_loss,
+            "model_state": _model_state(),
+        }
+        if not args.weights_only_save:
+            payload["optimizer_state"] = opt.state_dict()
+            payload["scheduler_state"] = scheduler.state_dict()
+        _atomic_save(payload, latest_path)
 
+    best_score = 1e9
     if args.resume or args.resume_state:
         init_vl, init_tok, init_seq = eval_val_metrics(
             model, val_loader, device, use_cuda, non_blocking=use_pin_memory
         )
-        best_val_loss = min(best_val_loss, init_vl)
+        best_val_loss = min(best_val_loss, init_vl) if val2_loader is None else init_vl
         last_val_loss = init_vl
         cum_init = base_step + run_step
+        v2_str = ""
+        v2_rec: dict = {}
+        if val2_loader is not None:
+            v2_vl, v2_tok, v2_seq = eval_val_metrics(
+                model, val2_loader, device, use_cuda, non_blocking=use_pin_memory
+            )
+            best_score = init_vl + 0.5 * v2_vl
+            v2_str = f" || Val2 loss={v2_vl:.4f} Tok={v2_tok:.2f}% TF={v2_seq:.2f}%"
+            v2_rec = {"val2_loss": round(v2_vl, 6), "val2_tok_acc": round(v2_tok, 4), "val2_tf_exact": round(v2_seq, 4)}
+        else:
+            best_score = best_val_loss
         print(
             f"  >>> [INIT VAL @ CumStep {cum_init}] val_loss={init_vl:.4f} | "
-            f"TokAcc={init_tok:.2f}% | TF-Exact={init_seq:.2f}% | best_val_loss={best_val_loss:.4f}",
+            f"TokAcc={init_tok:.2f}% | TF-Exact={init_seq:.2f}% | best_val_loss={best_val_loss:.4f}{v2_str}",
             flush=True,
         )
         _append_history(
@@ -418,6 +492,7 @@ def main() -> None:
                 "tok_acc": round(init_tok, 4),
                 "tf_exact": round(init_seq, 4),
                 "best_val_loss": round(best_val_loss, 6),
+                **v2_rec,
             },
         )
 
@@ -494,15 +569,26 @@ def main() -> None:
                     last_val_loss = vl
                     last_tok_acc = tok_acc
                     last_seq_acc = seq_acc
+                    v2_str = ""
+                    v2_rec = {}
+                    cur_score = vl
+                    if val2_loader is not None:
+                        v2_vl, v2_tok, v2_seq = eval_val_metrics(
+                            model, val2_loader, device, use_cuda, non_blocking=use_pin_memory
+                        )
+                        cur_score = vl + 0.5 * v2_vl
+                        v2_str = f" || Val2 loss={v2_vl:.4f} Tok={v2_tok:.2f}% TF={v2_seq:.2f}%"
+                        v2_rec = {"val2_loss": round(v2_vl, 6), "val2_tok_acc": round(v2_tok, 4), "val2_tf_exact": round(v2_seq, 4)}
                     print(
-                        f"  >>> [VAL @ Step {run_step} / Cum {cum_step}] val_loss={vl:.4f} | TokAcc={tok_acc:.2f}% | TF-Exact={seq_acc:.2f}%",
+                        f"  >>> [VAL @ Step {run_step} / Cum {cum_step}] val_loss={vl:.4f} | TokAcc={tok_acc:.2f}% | TF-Exact={seq_acc:.2f}%{v2_str}",
                         flush=True,
                     )
-                    is_best = vl < best_val_loss
+                    best_val_loss = min(best_val_loss, vl)
+                    is_best = cur_score < best_score
                     if is_best:
-                        best_val_loss = vl
+                        best_score = cur_score
                         _save_best(vl, cum_step)
-                        print(f"  >>> Saved new best checkpoint -> {ckpt_path} (best_val_loss={best_val_loss:.4f})", flush=True)
+                        print(f"  >>> Saved new best checkpoint -> {ckpt_path} (best_score={best_score:.4f}, val_loss={vl:.4f})", flush=True)
                     _save_latest(epoch, run_step, vl)
                     _append_history(
                         history_path,
@@ -517,6 +603,7 @@ def main() -> None:
                             "best_val_loss": round(best_val_loss, 6),
                             "saved_best": is_best,
                             "lr": scheduler.get_last_lr()[0],
+                            **v2_rec,
                         },
                     )
 
@@ -533,9 +620,18 @@ def main() -> None:
                 last_tok_acc = tok_acc
                 last_seq_acc = seq_acc
                 cum_step = base_step + run_step
-                is_best = vl < best_val_loss
+                cur_score = vl
+                v2_rec = {}
+                if val2_loader is not None:
+                    v2_vl, v2_tok, v2_seq = eval_val_metrics(
+                        model, val2_loader, device, use_cuda, non_blocking=use_pin_memory
+                    )
+                    cur_score = vl + 0.5 * v2_vl
+                    v2_rec = {"val2_loss": round(v2_vl, 6), "val2_tok_acc": round(v2_tok, 4), "val2_tf_exact": round(v2_seq, 4)}
+                best_val_loss = min(best_val_loss, vl)
+                is_best = cur_score < best_score
                 if is_best:
-                    best_val_loss = vl
+                    best_score = cur_score
                     _save_best(vl, cum_step)
                 _save_latest(epoch, run_step, vl)
                 _append_history(
@@ -551,6 +647,7 @@ def main() -> None:
                         "best_val_loss": round(best_val_loss, 6),
                         "saved_best": is_best,
                         "lr": scheduler.get_last_lr()[0],
+                        **v2_rec,
                     },
                 )
             else:
@@ -572,16 +669,27 @@ def main() -> None:
         last_tok_acc = tok_acc
         last_seq_acc = seq_acc
         cum_step = base_step + run_step
+        v2_str = ""
+        v2_rec = {}
+        cur_score = vl
+        if val2_loader is not None:
+            v2_vl, v2_tok, v2_seq = eval_val_metrics(
+                model, val2_loader, device, use_cuda, non_blocking=use_pin_memory
+            )
+            cur_score = vl + 0.5 * v2_vl
+            v2_str = f" || Val2 loss={v2_vl:.4f} Tok={v2_tok:.2f}% TF={v2_seq:.2f}%"
+            v2_rec = {"val2_loss": round(v2_vl, 6), "val2_tok_acc": round(v2_tok, 4), "val2_tf_exact": round(v2_seq, 4)}
         print(
             f"=== Epoch {epoch}/{args.epochs} DONE in {(time.perf_counter()-ep_t0)/60:.1f} min | "
-            f"val_loss={vl:.4f} | TokAcc={tok_acc:.2f}% | TF-Exact={seq_acc:.2f}% ===",
+            f"val_loss={vl:.4f} | TokAcc={tok_acc:.2f}% | TF-Exact={seq_acc:.2f}%{v2_str} ===",
             flush=True,
         )
-        is_best = vl < best_val_loss
+        best_val_loss = min(best_val_loss, vl)
+        is_best = cur_score < best_score
         if is_best:
-            best_val_loss = vl
+            best_score = cur_score
             _save_best(vl, cum_step)
-            print(f"  >>> Saved new best checkpoint -> {ckpt_path} (best_val_loss={best_val_loss:.4f})", flush=True)
+            print(f"  >>> Saved new best checkpoint -> {ckpt_path} (best_score={best_score:.4f}, val_loss={vl:.4f})", flush=True)
         _save_latest(epoch + 1, run_step, vl)
         _append_history(
             history_path,
@@ -596,6 +704,7 @@ def main() -> None:
                 "best_val_loss": round(best_val_loss, 6),
                 "saved_best": is_best,
                 "lr": scheduler.get_last_lr()[0],
+                **v2_rec,
             },
         )
 

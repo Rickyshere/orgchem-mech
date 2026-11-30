@@ -109,6 +109,44 @@ def build_reactive_explicit_h_mol(mol: Chem.Mol, max_total_atoms: int = 96) -> C
         return mol
 
 
+def infer_conditions_from_smiles(smi: str) -> str:
+    """Infer physical-organic medium/reagent tags from explicit reactant SMILES when `conditions` is empty."""
+    if not smi:
+        return ""
+    toks = {t.strip() for t in smi.split(".") if t.strip()}
+    tags: list[str] = []
+    low = smi.lower()
+    if any(t in toks for t in ("[OH3+]", "[H+]", "Cl", "Br", "I")) or "[OH2+]" in smi or "OS(=O)(=O)O" in smi:
+        tags.append("hcl")
+    if any(t in toks for t in ("[OH-]", "C[O-]", "CC[O-]", "[H-]", "[NH2-]")):
+        tags.append("naoh")
+    if "CC(C)(C)[O-]" in toks:
+        tags.append("t-buok")
+    if any(t in toks for t in ("CCN(CC)CC", "c1ccncc1", "N")):
+        tags.append("et3n")
+    if "O" in toks:
+        tags.append("h2o")
+    if any(t in toks for t in ("CO", "CCO")):
+        tags.append("meoh")
+    if any(t in toks for t in ("BrBr", "ClCl", "II")):
+        tags.append("br2")
+    if "[BH4-]" in smi or "[AlH4-]" in smi:
+        tags.append("nabh4")
+    if "[C-]#N" in smi or "C#N" in toks:
+        tags.append("kcn")
+    if any(m in smi for m in ("[Al]", "Al(", "[B](", "B(", "[Fe]", "[Zn]", "[Ti]", "[Sn]")):
+        tags.append("alcl3")
+    if "OO" in smi or "O=O" in smi:
+        tags.append("mcpba")
+    if "O=S(Cl)Cl" in smi or "BrP(Br)Br" in smi or "O=P(Cl)(Cl)Cl" in smi:
+        tags.append("socl2")
+    if "CC(=O)O" in toks or "O=C(O)C" in toks:
+        tags.append("acoh")
+    if "cn(c)c=o" in low:
+        tags.append("dmf")
+    return " ".join(tags)
+
+
 def encode_condition_vector(conditions_text: str = "", mol: Chem.Mol | None = None) -> np.ndarray:
     """Encode 32-dim structured physical-organic condition & environment vector (float32)."""
     vec = np.zeros(COND_DIM_V4, dtype=np.float32)
@@ -562,17 +600,21 @@ def propose_gnn_v4_alternating_steps(
                                 p3,
                                 f"v4_3arr_e2_{u_end}_{pivot}_{c}_{d}_{e}",
                             )
-                            # 3. 3-arrow cyclic 6-electron concerted (Diels-Alder / Claisen / Cope): form(e, u_end)
+                            # 3. 3-arrow cyclic 6-electron concerted (Diels-Alder / Claisen / Cope):
+                            #    form(e, f_end) -> break(f_end, u_end)
                             for f_end, pf3 in frm_adj.get(e, []):
-                                if f_end == u_end:
-                                    pc = (pf + pb + pf2 + pb2 + pf3) / 5.0
-                                    _try_apply(
-                                        [(pivot, c), (d, e)],
-                                        [(u_end, pivot), (c, d), (e, u_end)],
-                                        {},
-                                        pc,
-                                        f"v4_pericyclic_{u_end}_{pivot}_{c}_{d}_{e}",
-                                    )
+                                if f_end in (u_end, pivot, c, d, e):
+                                    continue
+                                for g_end, pb3 in brk_adj.get(f_end, []):
+                                    if g_end == u_end:
+                                        pc = (pf + pb + pf2 + pb2 + pf3 + pb3) / 6.0
+                                        _try_apply(
+                                            [(pivot, c), (d, e), (f_end, u_end)],
+                                            [(u_end, pivot), (c, d), (e, f_end)],
+                                            {},
+                                            pc,
+                                            f"v4_pericyclic6_{u_end}_{pivot}_{c}_{d}_{e}_{f_end}",
+                                        )
 
         # 4. 1-arrow Lewis capture / heterolytic dissociation
         for p, i, j in top_forms[:5]:

@@ -1,0 +1,30 @@
+{
+  "schema": "orgchem_mech.hf_manifest.v1",
+  "generated_at_unix": 1796006058,
+  "files": [
+    {
+      "filename": "l5_macro_transformer_149m.pt",
+      "size_bytes": 596386595,
+      "size_mb": 568.76,
+      "sha256": "ac941f887ace915e8fc9c593ad3162375b388be71afb5ad695473c4d8b309f04"
+    },
+    {
+      "filename": "l4b_v4_explicit_h.onnx",
+      "size_bytes": 209700418,
+      "size_mb": 199.99,
+      "sha256": "c6fd837108795dd43b8e027f81575966092d243663d743ebd044b67ae6cde4af"
+    },
+    {
+      "filename": "l4b_v6_graph_transformer.onnx",
+      "size_bytes": 135022551,
+      "size_mb": 128.77,
+      "sha256": "d9b7ad6c2b3aff8e044c2bad813bdb6eecc73b2c774c9a61116252d9cb4f19ee"
+    },
+    {
+      "filename": "l4b_bond_flow_gnn.onnx",
+      "size_bytes": 46305377,
+      "size_mb": 44.16,
+      "sha256": "87e7cf45e5a174a55088486bb8560efc5b917ff8394401cd46e356b22c6229f0"
+    }
+  ]
+}

@@ -4,15 +4,20 @@ Predicts Top-K canonical major products directly from `reactants > reagents` SMI
 using atom-level SMILES regex tokenization and a 9-Enc / 9-Dec Pre-Norm Transformer
 (`d_model=768, n_heads=12, d_ff=3072`, PyTorch 2.x native Flash/SDPA attention).
 
-Designed to pair with `unfold_macro_pathway_to_elementary_chain` (A* elementary unfolding
-+ L4b GNN + MechGate electron-conservation verification).
+Includes:
+  - Exact zero-weight-change incremental Self-KV & Cross-KV cache (`decode_step_cached`)
+  - GNMT length-penalized batched beam search
+  - Batched multi-view / Randomized-SMILES Test-Time Augmentation (TTA) voting
+  - `ORGCHEM_L5_MODEL` env-var override for clean checkpoint A/B evaluation
 """
 
 from __future__ import annotations
 
 import json
 import math
+import os
 from pathlib import Path
+import random
 import re
 from typing import Any
 
@@ -111,6 +116,8 @@ class MacroReactionTransformer(nn.Module):
     ) -> None:
         super().__init__()
         self.d_model = d_model
+        self.n_heads = n_heads
+        self.head_dim = d_model // n_heads
         self.scale = math.sqrt(d_model)
         self.use_checkpoint = use_checkpoint
         self.tok_emb = nn.Embedding(vocab_size, d_model, padding_idx=PAD_ID)
@@ -188,6 +195,82 @@ class MacroReactionTransformer(nn.Module):
             )
         return self.lm_head(out)
 
+    def precompute_cross_kv(self, memory: torch.Tensor) -> list[tuple[torch.Tensor, torch.Tensor]]:
+        """Project encoder `memory` into per-layer `(K, V)` tensors `[B, H, S, D_h]` once."""
+        bsz, src_len, d_model = memory.shape
+        n_heads = self.decoder.layers[0].multihead_attn.num_heads
+        head_dim = d_model // n_heads
+        cross_kv: list[tuple[torch.Tensor, torch.Tensor]] = []
+        for layer in self.decoder.layers:
+            mha = layer.multihead_attn
+            w = mha.in_proj_weight
+            b = mha.in_proj_bias
+            bk = b[d_model : 2 * d_model] if b is not None else None
+            bv = b[2 * d_model :] if b is not None else None
+            mk = F.linear(memory, w[d_model : 2 * d_model], bk).view(bsz, src_len, n_heads, head_dim).transpose(1, 2)
+            mv = F.linear(memory, w[2 * d_model :], bv).view(bsz, src_len, n_heads, head_dim).transpose(1, 2)
+            cross_kv.append((mk, mv))
+        return cross_kv
+
+    def decode_step_cached(
+        self,
+        tok_ids: torch.Tensor,
+        step_idx: int,
+        cross_kv: list[tuple[torch.Tensor, torch.Tensor]],
+        memory_attn_mask: torch.Tensor | None,
+        self_kv_caches: list[tuple[torch.Tensor, torch.Tensor] | None],
+    ) -> torch.Tensor:
+        """Exact single-token incremental decode step with self-KV and cross-KV caches.
+
+        Returns `[B, Vocab]` logits for position `step_idx`, mutating `self_kv_caches` in place.
+        """
+        bsz = tok_ids.size(0)
+        d_model = self.d_model
+        n_heads = self.decoder.layers[0].self_attn.num_heads
+        head_dim = d_model // n_heads
+
+        emb = self.tok_emb(tok_ids.view(bsz, 1)) * self.scale
+        pe = self.pos_enc.pe[:, step_idx : step_idx + 1].to(dtype=emb.dtype)
+        x = self.drop(emb + pe)
+
+        for i, layer in enumerate(self.decoder.layers):
+            # 1. Pre-Norm Self-Attention (incremental KV append)
+            h = layer.norm1(x)
+            sa = layer.self_attn
+            qkv = F.linear(h, sa.in_proj_weight, sa.in_proj_bias)
+            q, k, v = qkv.chunk(3, dim=-1)
+            q = q.view(bsz, 1, n_heads, head_dim).transpose(1, 2)
+            k = k.view(bsz, 1, n_heads, head_dim).transpose(1, 2)
+            v = v.view(bsz, 1, n_heads, head_dim).transpose(1, 2)
+            prev = self_kv_caches[i]
+            if prev is not None:
+                k = torch.cat([prev[0], k], dim=2)
+                v = torch.cat([prev[1], v], dim=2)
+            self_kv_caches[i] = (k, v)
+            sa_out = F.scaled_dot_product_attention(q, k, v, is_causal=False)
+            sa_out = sa_out.transpose(1, 2).contiguous().view(bsz, 1, d_model)
+            x = x + layer.dropout1(sa.out_proj(sa_out))
+
+            # 2. Pre-Norm Cross-Attention (cached memory K/V)
+            h2 = layer.norm2(x)
+            mha = layer.multihead_attn
+            bq = mha.in_proj_bias[:d_model] if mha.in_proj_bias is not None else None
+            q_m = F.linear(h2, mha.in_proj_weight[:d_model], bq).view(bsz, 1, n_heads, head_dim).transpose(1, 2)
+            mem_k, mem_v = cross_kv[i]
+            mha_out = F.scaled_dot_product_attention(
+                q_m, mem_k, mem_v, attn_mask=memory_attn_mask, is_causal=False
+            )
+            mha_out = mha_out.transpose(1, 2).contiguous().view(bsz, 1, d_model)
+            x = x + layer.dropout2(mha.out_proj(mha_out))
+
+            # 3. Pre-Norm FFN
+            h3 = layer.norm3(x)
+            ff = layer.linear2(layer.dropout(layer.activation(layer.linear1(h3))))
+            x = x + layer.dropout3(ff)
+
+        out = self.decoder.norm(x) if self.decoder.norm is not None else x
+        return self.lm_head(out)[:, 0, :]
+
     def forward(self, src_ids: torch.Tensor, tgt_in_ids: torch.Tensor) -> torch.Tensor:
         src_pad = src_ids.eq(PAD_ID)
         tgt_pad = tgt_in_ids.eq(PAD_ID)
@@ -201,6 +284,15 @@ _L5_DEVICE: torch.device | None = None
 _L5_LOADED = False
 
 
+def reload_l5_macro_predictor() -> tuple[MacroReactionTransformer, SmilesVocab, torch.device] | None:
+    global _L5_MODEL, _L5_VOCAB, _L5_DEVICE, _L5_LOADED
+    _L5_MODEL = None
+    _L5_VOCAB = None
+    _L5_DEVICE = None
+    _L5_LOADED = False
+    return get_l5_macro_predictor()
+
+
 def get_l5_macro_predictor() -> tuple[MacroReactionTransformer, SmilesVocab, torch.device] | None:
     global _L5_MODEL, _L5_VOCAB, _L5_DEVICE, _L5_LOADED
     if _L5_LOADED:
@@ -209,7 +301,13 @@ def get_l5_macro_predictor() -> tuple[MacroReactionTransformer, SmilesVocab, tor
         return _L5_MODEL, _L5_VOCAB, _L5_DEVICE
     _L5_LOADED = True
     root = Path(__file__).resolve().parents[3]
-    ckpt_p = root / "models" / "l5_macro_transformer_149m.pt"
+    override = os.environ.get("ORGCHEM_L5_MODEL")
+    if override:
+        ckpt_p = Path(override).expanduser()
+        if not ckpt_p.is_absolute():
+            ckpt_p = Path.cwd() / ckpt_p
+    else:
+        ckpt_p = root / "models" / "l5_macro_transformer_149m.pt"
     vocab_p = root / "models" / "l5_macro_vocab.json"
     if not ckpt_p.exists() or not vocab_p.exists():
         return None
@@ -239,71 +337,253 @@ def get_l5_macro_predictor() -> tuple[MacroReactionTransformer, SmilesVocab, tor
         return None
 
 
+def _build_tta_input_views(
+    reactant_smiles: str,
+    reagent_smiles: str,
+    *,
+    tta_views: int,
+    include_merged_reagent_view: bool,
+) -> list[str]:
+    """Construct canonical + optional reagent-merged + randomized-SMILES views."""
+    rct_clean = reactant_smiles.strip()
+    reag_clean = reagent_smiles.strip()
+    views: list[str] = []
+    primary = f"{rct_clean}>{reag_clean}" if reag_clean else rct_clean
+    views.append(primary)
+    if include_merged_reagent_view and reag_clean and tta_views >= 1:
+        merged = f"{rct_clean}.{reag_clean}"
+        if merged not in views:
+            views.append(merged)
+
+    if tta_views <= len(views):
+        return views[: max(1, tta_views)]
+
+    rng = random.Random(20261128)
+    rct_frags = [t.strip() for t in rct_clean.split(".") if t.strip()]
+    reag_frags = [t.strip() for t in reag_clean.split(".") if t.strip()] if reag_clean else []
+    with suppress_rdkit_warnings():
+        rct_mols = [(t, Chem.MolFromSmiles(t)) for t in rct_frags]
+        reag_mols = [(t, Chem.MolFromSmiles(t)) for t in reag_frags]
+
+        def _rand_group(mols_list: list[tuple[str, Any]]) -> str:
+            out: list[str] = []
+            for tok, m in mols_list:
+                if m is not None:
+                    try:
+                        out.append(Chem.MolToSmiles(m, doRandom=True, canonical=False, isomericSmiles=True))
+                        continue
+                    except Exception:
+                        pass
+                out.append(tok)
+            if len(out) > 1:
+                rng.shuffle(out)
+            return ".".join(out)
+
+        attempts = 0
+        while len(views) < tta_views and attempts < tta_views * 4:
+            attempts += 1
+            r_str = _rand_group(rct_mols)
+            if reag_mols:
+                if include_merged_reagent_view and (attempts % 3 == 0):
+                    comb = rct_mols + reag_mols
+                    rng.shuffle(comb)
+                    cand = _rand_group(comb)
+                else:
+                    rg_str = _rand_group(reag_mols)
+                    cand = f"{r_str}>{rg_str}"
+            else:
+                cand = r_str
+            if cand and cand not in views:
+                views.append(cand)
+    return views
+
+
+@torch.inference_mode()
+def _beam_decode_batch(
+    model: MacroReactionTransformer,
+    vocab: SmilesVocab,
+    dev: torch.device,
+    src_strs: list[str],
+    *,
+    beam_size: int = 8,
+    max_new_tokens: int = 112,
+    length_penalty: float = 0.6,
+    canonical_isomeric: bool = False,
+) -> list[list[tuple[str, float]]]:
+    """Run KV-cached, GNMT length-penalized pure-GPU beam search across `V` input views."""
+    v_cnt = len(src_strs)
+    enc_list = [vocab.encode(s, max_len=192, add_bos_eos=True) for s in src_strs]
+    max_s = max(len(x) for x in enc_list)
+    src_ids = torch.full((v_cnt, max_s), PAD_ID, dtype=torch.long, device=dev)
+    for i, seq in enumerate(enc_list):
+        src_ids[i, : len(seq)] = torch.tensor(seq, dtype=torch.long, device=dev)
+    src_pad = src_ids.eq(PAD_ID)
+
+    use_bf16 = dev.type == "cuda"
+    with torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=use_bf16):
+        mem = model.encode(src_ids, src_pad)  # [V, S, D]
+        mem_exp = mem.unsqueeze(1).expand(v_cnt, beam_size, -1, -1).reshape(v_cnt * beam_size, max_s, mem.size(-1))
+        mem_pad_exp = src_pad.unsqueeze(1).expand(v_cnt, beam_size, -1).reshape(v_cnt * beam_size, max_s)
+        memory_attn_mask = torch.where(mem_pad_exp, float("-inf"), 0.0)[:, None, None, :].to(dtype=mem_exp.dtype)
+        cross_kv = model.precompute_cross_kv(mem_exp)
+        self_kv_caches: list[tuple[torch.Tensor, torch.Tensor] | None] = [None] * len(model.decoder.layers)
+
+        scores = torch.full((v_cnt, beam_size), -1e9, dtype=torch.float32, device=dev)
+        scores[:, 0] = 0.0
+        finished = torch.zeros((v_cnt, beam_size), dtype=torch.bool, device=dev)
+        fin_lens = torch.full((v_cnt, beam_size), float(max_new_tokens), dtype=torch.float32, device=dev)
+        cur_toks = torch.full((v_cnt * beam_size,), BOS_ID, dtype=torch.long, device=dev)
+        seqs = torch.full((v_cnt * beam_size, 1), BOS_ID, dtype=torch.long, device=dev)
+
+        vocab_sz = len(vocab)
+        v_offsets = (torch.arange(v_cnt, dtype=torch.long, device=dev) * beam_size).unsqueeze(1)
+
+        for step_idx in range(max_new_tokens):
+            logits = model.decode_step_cached(
+                cur_toks, step_idx, cross_kv, memory_attn_mask, self_kv_caches
+            ).float()
+            log_p = F.log_softmax(logits, dim=-1).view(v_cnt, beam_size, vocab_sz)
+
+            if finished.any():
+                fin_mask = finished.unsqueeze(-1)
+                log_p = log_p.masked_fill(fin_mask, -1e9)
+                log_p[:, :, PAD_ID] = torch.where(finished, 0.0, log_p[:, :, PAD_ID])
+
+            cand_raw = scores.unsqueeze(-1) + log_p  # [V, B, Vocab]
+            if length_penalty > 0.0:
+                cur_step_len = float(step_idx + 1)
+                cand_len = torch.where(finished, fin_lens, cur_step_len).unsqueeze(-1).expand_as(cand_raw)
+                lp_div = torch.pow((5.0 + cand_len) / 6.0, length_penalty)
+                rank_sc = cand_raw / lp_div
+            else:
+                rank_sc = cand_raw
+
+            _, top_idx = torch.topk(rank_sc.view(v_cnt, -1), beam_size, dim=-1)  # [V, B]
+            beam_idx = top_idx // vocab_sz
+            tok_idx = top_idx % vocab_sz
+            scores = torch.gather(cand_raw.view(v_cnt, -1), 1, top_idx)
+
+            gather_idx = (v_offsets + beam_idx).view(-1)
+            prev_finished = torch.gather(finished, 1, beam_idx)
+            prev_fin_lens = torch.gather(fin_lens, 1, beam_idx)
+            newly_finished = (~prev_finished) & tok_idx.eq(EOS_ID)
+            finished = prev_finished | newly_finished
+            fin_lens = torch.where(newly_finished, float(step_idx + 1), prev_fin_lens)
+
+            cur_toks = tok_idx.view(-1)
+            seqs = torch.cat([seqs[gather_idx], cur_toks.unsqueeze(1)], dim=1)
+
+            for li, kv in enumerate(self_kv_caches):
+                if kv is not None:
+                    self_kv_caches[li] = (kv[0].index_select(0, gather_idx), kv[1].index_select(0, gather_idx))
+
+            k_done = min(5, beam_size)
+            if (step_idx >= 12) and ((step_idx & 1) == 1) and bool(finished[:, :k_done].all()):
+                break
+
+        if length_penalty > 0.0:
+            final_norm = scores / torch.pow((5.0 + fin_lens) / 6.0, length_penalty)
+        else:
+            final_norm = scores
+
+        seqs_cpu = seqs.view(v_cnt, beam_size, -1).cpu().tolist()
+        raw_cpu = scores.cpu().tolist()
+        norm_cpu = final_norm.cpu().tolist()
+        fin_lens_cpu = fin_lens.cpu().tolist()
+
+    per_view_results: list[list[tuple[str, float]]] = []
+    with suppress_rdkit_warnings():
+        for v in range(v_cnt):
+            best_by_smi: dict[str, tuple[float, float]] = {}
+            order = sorted(range(beam_size), key=lambda b: norm_cpu[v][b], reverse=True)
+            for b in order:
+                raw_sc = raw_cpu[v][b]
+                if raw_sc < -1e6:
+                    continue
+                tok_seq = seqs_cpu[v][b]
+                raw_smi = vocab.decode(tok_seq)
+                if not raw_smi:
+                    continue
+                m = Chem.MolFromSmiles(raw_smi)
+                if m is None:
+                    continue
+                cs = Chem.MolToSmiles(m, isomericSmiles=canonical_isomeric, canonical=True)
+                n_tok = max(1.0, float(fin_lens_cpu[v][b]))
+                prob = float(math.exp(max(-20.0, raw_sc / n_tok)))
+                norm_sc = norm_cpu[v][b]
+                prev = best_by_smi.get(cs)
+                if prev is None or norm_sc > prev[0]:
+                    best_by_smi[cs] = (norm_sc, prob)
+            ranked = sorted(best_by_smi.items(), key=lambda kv: kv[1][0], reverse=True)
+            per_view_results.append([(smi, prob) for smi, (_, prob) in ranked[:beam_size]])
+    return per_view_results
+
+
 @torch.no_grad()
 def predict_macro_products_beam(
     reactant_smiles: str,
     reagent_smiles: str = "",
     *,
-    beam_size: int = 5,
-    max_new_tokens: int = 128,
-) -> list[tuple[str, float]]:
-    """Run batched Beam Search on L5 Macro Transformer -> list of `(canonical_product_smi, prob)`."""
+    beam_size: int = 8,
+    max_new_tokens: int = 112,
+    length_penalty: float = 0.6,
+    tta_views: int = 1,
+    include_merged_reagent_view: bool = True,
+    canonical_isomeric: bool = False,
+    return_rich: bool = False,
+) -> list[Any]:
+    """Run KV-cached batched Beam Search (+ optional multi-view / TTA voting) on L5 Macro Transformer.
+
+    Returns `[(canonical_product_smi, prob), ...]` by default, or rich dicts when `return_rich=True`.
+    """
     bundle = get_l5_macro_predictor()
     if bundle is None:
         return []
     model, vocab, dev = bundle
-    src_str = f"{reactant_smiles.strip()}>{reagent_smiles.strip()}" if reagent_smiles.strip() else reactant_smiles.strip()
-    src_ids = torch.tensor([vocab.encode(src_str, max_len=192, add_bos_eos=True)], dtype=torch.long, device=dev)
-    src_pad = src_ids.eq(PAD_ID)
 
-    use_bf16 = dev.type == "cuda"
-    with torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=use_bf16):
-        mem = model.encode(src_ids, src_pad)  # [1, S, D]
-        mem = mem.expand(beam_size, -1, -1)
-        mem_pad = src_pad.expand(beam_size, -1)
+    views = _build_tta_input_views(
+        reactant_smiles,
+        reagent_smiles,
+        tta_views=tta_views,
+        include_merged_reagent_view=include_merged_reagent_view,
+    )
+    per_view = _beam_decode_batch(
+        model,
+        vocab,
+        dev,
+        views,
+        beam_size=beam_size,
+        max_new_tokens=max_new_tokens,
+        length_penalty=length_penalty,
+        canonical_isomeric=canonical_isomeric,
+    )
+    n_views = max(1, len(per_view))
+    agg: dict[str, dict[str, Any]] = {}
+    for view_list in per_view:
+        for rank_idx, (smi, prob) in enumerate(view_list):
+            rec = agg.get(smi)
+            if rec is None:
+                agg[smi] = {"smiles": smi, "sum_prob": prob, "max_prob": prob, "votes": 1, "best_rank": rank_idx}
+            else:
+                rec["sum_prob"] += prob
+                rec["max_prob"] = max(rec["max_prob"], prob)
+                rec["votes"] += 1
+                rec["best_rank"] = min(rec["best_rank"], rank_idx)
 
-        seqs = torch.full((beam_size, 1), BOS_ID, dtype=torch.long, device=dev)
-        scores = torch.full((beam_size,), -1e9, dtype=torch.float32, device=dev)
-        scores[0] = 0.0
-        finished = torch.zeros(beam_size, dtype=torch.bool, device=dev)
-
-        for _ in range(max_new_tokens):
-            logits = model.decode(seqs, mem, mem_pad)[:, -1, :].float()  # [B, V]
-            log_p = F.log_softmax(logits, dim=-1)
-            # Keep finished beams frozen on EOS/PAD
-            if finished.any():
-                log_p[finished] = -1e9
-                log_p[finished, PAD_ID] = 0.0
-
-            cand_scores = scores.unsqueeze(1) + log_p  # [B, V]
-            flat = cand_scores.view(-1)
-            top_sc, top_idx = torch.topk(flat, beam_size)
-            vocab_sz = log_p.size(-1)
-            beam_idx = top_idx // vocab_sz
-            tok_idx = top_idx % vocab_sz
-
-            seqs = torch.cat([seqs[beam_idx], tok_idx.unsqueeze(1)], dim=1)
-            scores = top_sc
-            finished = finished[beam_idx] | tok_idx.eq(EOS_ID)
-            if finished.all():
-                break
-
-    results: list[tuple[str, float]] = []
-    seen: set[str] = set()
-    with suppress_rdkit_warnings():
-        for b in range(beam_size):
-            raw_smi = vocab.decode(seqs[b].tolist())
-            if not raw_smi:
-                continue
-            m = Chem.MolFromSmiles(raw_smi)
-            if m is None:
-                continue
-            cs = Chem.MolToSmiles(m, isomericSmiles=False, canonical=True)
-            if cs in seen:
-                continue
-            seen.add(cs)
-            # Length-normalized confidence score
-            n_tok = max(1, (seqs[b] != PAD_ID).sum().item() - 1)
-            prob = float(math.exp(max(-20.0, float(scores[b].item()) / n_tok)))
-            results.append((cs, round(prob, 4)))
-    return results
+    merged: list[dict[str, Any]] = []
+    for rec in agg.values():
+        avg_prob = float(rec["sum_prob"]) / float(n_views)
+        vote_frac = float(rec["votes"]) / float(n_views)
+        merged.append(
+            {
+                "smiles": rec["smiles"],
+                "prob": round(avg_prob, 4),
+                "max_prob": round(float(rec["max_prob"]), 4),
+                "vote_frac": round(vote_frac, 4),
+                "best_rank": int(rec["best_rank"]),
+            }
+        )
+    merged.sort(key=lambda d: (d["prob"], d["vote_frac"], d["max_prob"]), reverse=True)
+    if return_rich:
+        return merged[:beam_size]
+    return [(d["smiles"], d["prob"]) for d in merged[:beam_size]]
