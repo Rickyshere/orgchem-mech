@@ -158,6 +158,11 @@ class BeamSearchPathway:
     is_consensus: bool = False
     is_astar_unfolded: bool = False
     is_macro_only: bool = False
+    jev_decision: str = ""
+    jev_plausibility: float = 0.0
+    jev_top_mechanisms: list[tuple[str, float]] = field(default_factory=list)
+    jev_red_flags: list[str] = field(default_factory=list)
+    macro_audit_flags: list[str] = field(default_factory=list)
 
 
 def _canon(smi: str) -> str:
@@ -423,6 +428,7 @@ def run_elementary_beam_search(
     use_l4b_gnn: bool = True,
     use_l4c_pathway_reranker: bool = True,
     use_l4c_dual_reranker: bool = True,
+    use_l6_chem_jev: bool = True,
     admit_low_conf_macro: bool = False,
     use_l5_macro: bool = True,
 ) -> list[BeamSearchPathway]:
@@ -761,7 +767,12 @@ def run_elementary_beam_search(
         from .l4_pathway_reranker import get_l4c_dual_track_reranker
 
         dual_reranker = get_l4c_dual_track_reranker()
-    min_macro_prob = 0.15 if (admit_low_conf_macro or dual_reranker is not None) else 0.45
+    jev_active = False
+    if use_l6_chem_jev:
+        from .l6_chem_jev_lite import get_l6_chem_jev_lite
+
+        jev_active = get_l6_chem_jev_lite() is not None
+    min_macro_prob = 0.15 if (admit_low_conf_macro or dual_reranker is not None or jev_active) else 0.45
 
     if use_l5_macro:
         try:
@@ -902,8 +913,27 @@ def run_elementary_beam_search(
         except Exception:
             pass
 
-    # Unified Post-Fusion Dual-Track Neural Reranker (L4c-v2, 50 features + real v6 terminal scores)
-    if use_l4c_dual_reranker and dual_reranker is not None and len(out) >= 2:
+    # Unified Post-Fusion Decision Stage: L6 Chem-Jev-Lite (preferred) or L4c-v2 fallback
+    jev_reranked = None
+    if jev_active and len(out) >= 2:
+        from .l6_chem_jev_lite import score_and_route_with_chem_jev
+
+        pool = out[:14]
+        try:
+            v6_scores = compute_v6_terminal_scores(pool, reagent_smiles_str)
+            jev_reranked = score_and_route_with_chem_jev(
+                pool,
+                init_sub_frags,
+                init_frags,
+                reagent_smiles_str=reagent_smiles_str,
+                v6_scores=v6_scores,
+            )
+        except Exception:
+            jev_reranked = None
+
+    if jev_reranked is not None:
+        out = jev_reranked + out[14:]
+    elif use_l4c_dual_reranker and dual_reranker is not None and len(out) >= 2:
         from .l4_pathway_reranker import extract_dual_track_group_features
 
         pool = out[:14]

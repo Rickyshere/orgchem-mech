@@ -66,6 +66,8 @@ class MechanismChainAuditReport:
     step_count: int
     step_audits: list[StepElectronAudit] = field(default_factory=list)
     issues: list[str] = field(default_factory=list)
+    macro_conservation_ok: bool = True
+    macro_conservation_issues: list[str] = field(default_factory=list)
 
 
 def _canon(smi: str) -> str:
@@ -308,6 +310,21 @@ def audit_predicted_pathway(candidate: Any, *, require_charge_conservation_on_el
         for iss in sa.issues:
             issues.append(f"Step {sa.step_index}: {iss}")
 
+    macro_conservation_ok = True
+    macro_conservation_issues: list[str] = []
+    try:
+        from .macro_conservation_audit import audit_macro_conservation
+
+        init_frags = [s.strip() for s in rct_smi.split(".") if s.strip()]
+        reag_disp = (getattr(candidate, "reagents_display", "") or "").strip()
+        if reag_disp in ("极性基元多步推导", "基元极性电子流", "极性基元步骤"):
+            reag_disp = ""
+        mrep = audit_macro_conservation(init_frags, reag_disp, candidate, pool=None)
+        macro_conservation_ok = len(mrep.red_flags) == 0
+        macro_conservation_issues = list(mrep.red_flags)
+    except Exception:
+        pass
+
     return MechanismChainAuditReport(
         passed_strict_gate=passed_strict_gate,
         valence_octet_ok=valence_octet_ok,
@@ -319,4 +336,6 @@ def audit_predicted_pathway(candidate: Any, *, require_charge_conservation_on_el
         step_count=len(step_audits),
         step_audits=step_audits,
         issues=issues,
+        macro_conservation_ok=macro_conservation_ok,
+        macro_conservation_issues=macro_conservation_issues,
     )

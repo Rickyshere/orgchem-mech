@@ -587,3 +587,61 @@ def predict_macro_products_beam(
     if return_rich:
         return merged[:beam_size]
     return [(d["smiles"], d["prob"]) for d in merged[:beam_size]]
+
+
+@torch.inference_mode()
+def encode_smiles_batch_l5(
+    smiles_list: list[str],
+    *,
+    max_len: int = 192,
+) -> tuple[torch.Tensor, torch.Tensor] | None:
+    """Run frozen L5 9-layer Transformer Encoder on `smiles_list`.
+
+    Returns `(memory [B, S, D], src_pad [B, S])` on the L5 device, or `None` if L5 is unavailable.
+    """
+    bundle = get_l5_macro_predictor()
+    if bundle is None or not smiles_list:
+        return None
+    model, vocab, dev = bundle
+    enc_list = [vocab.encode(s, max_len=max_len, add_bos_eos=True) for s in smiles_list]
+    max_s = max(len(x) for x in enc_list)
+    src_ids = torch.full((len(smiles_list), max_s), PAD_ID, dtype=torch.long, device=dev)
+    for i, seq in enumerate(enc_list):
+        src_ids[i, : len(seq)] = torch.tensor(seq, dtype=torch.long, device=dev)
+    src_pad = src_ids.eq(PAD_ID)
+    use_bf16 = dev.type == "cuda"
+    with torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=use_bf16):
+        mem = model.encode(src_ids, src_pad)
+    return mem, src_pad
+
+
+@torch.inference_mode()
+def encode_smiles_pooled_l5(
+    smiles_list: list[str],
+    *,
+    max_len: int = 192,
+    batch_size: int = 128,
+    to_cpu_fp16: bool = False,
+) -> torch.Tensor | None:
+    """Extract `[B, 1536]` pooled L5 encoder embeddings (`[mean_pool, bos_token]`)."""
+    if not smiles_list:
+        return None
+    if get_l5_macro_predictor() is None:
+        return None
+    chunks: list[torch.Tensor] = []
+    for start in range(0, len(smiles_list), max(1, batch_size)):
+        sub = smiles_list[start : start + max(1, batch_size)]
+        res = encode_smiles_batch_l5(sub, max_len=max_len)
+        if res is None:
+            return None
+        mem, src_pad = res
+        valid = (~src_pad).unsqueeze(-1).to(dtype=mem.dtype)
+        mean_vec = (mem * valid).sum(dim=1) / valid.sum(dim=1).clamp_min(1.0)
+        bos_vec = mem[:, 0, :]
+        pooled = torch.cat([mean_vec, bos_vec], dim=-1)
+        if to_cpu_fp16:
+            pooled = pooled.to(dtype=torch.float16, device="cpu")
+        else:
+            pooled = pooled.float()
+        chunks.append(pooled)
+    return torch.cat(chunks, dim=0)

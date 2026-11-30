@@ -308,6 +308,30 @@ def extract_dual_track_group_features(
     return out
 
 
+def extract_dual_track_v3_features(
+    pathways: list[Any],
+    init_frags: list[str],
+    reagent_smiles_str: str = "",
+    v6_scores: list[tuple[float, float]] | None = None,
+) -> tuple[np.ndarray, list[Any]]:
+    """Extract `[K, 64]` float32 feature matrix (50 dual-track + 14 macro conservation features).
+
+    Returns `(features_64, macro_conservation_reports)`.
+    """
+    from .macro_conservation_audit import audit_pathway_group_conservation
+
+    k = len(pathways)
+    if k == 0:
+        return np.zeros((0, 64), dtype=np.float32), []
+    base50 = extract_dual_track_group_features(pathways, init_frags, v6_scores=v6_scores)
+    reports = audit_pathway_group_conservation(init_frags, reagent_smiles_str, pathways)
+    out = np.zeros((k, 64), dtype=np.float32)
+    out[:, :50] = base50
+    for i, rep in enumerate(reports):
+        out[i, 50:64] = np.asarray(rep.feature_vector, dtype=np.float32)
+    return out, reports
+
+
 class L4cPathwayReranker:
     """Pure-NumPy MLP reranker loaded from `models/l4c_pathway_reranker.json` or dual-track JSON."""
 
