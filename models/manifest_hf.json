@@ -1,6 +1,6 @@
 {
   "schema": "orgchem_mech.hf_manifest.v1",
-  "generated_at_unix": 1796011241,
+  "generated_at_unix": 1796067664,
   "files": [
     {
       "filename": "l5_macro_transformer_149m.pt",
@@ -28,9 +28,9 @@
     },
     {
       "filename": "l6_chem_jev_lite.pt",
-      "size_bytes": 9740240,
-      "size_mb": 9.29,
-      "sha256": "8622bd85255256ad2965e3f7847a1d433ccf1e511f2c6edc3296d9b697a764b6"
+      "size_bytes": 59799987,
+      "size_mb": 57.03,
+      "sha256": "b8ad446ed0ba2ea96f9dc94d9fb4e1b7fbcce603bfb18d0e1e551f104d1c3a36"
     }
   ]
 }

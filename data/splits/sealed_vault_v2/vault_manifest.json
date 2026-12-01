@@ -1,0 +1,86 @@
+{
+  "version": "sealed_vault_v2",
+  "created_utc": "2026-12-01T06:01:49.151593+00:00",
+  "seed": 20261203,
+  "total_items": 902,
+  "core_structured_items": 752,
+  "suites": {
+    "vault_a_uspto_300.jsonl": {
+      "count": 300,
+      "sha256": "1733e009c1641c19338672daf676341615929a094a5ae99ae4e4dc91606b21f6"
+    },
+    "vault_b_ome_gold.jsonl": {
+      "count": 137,
+      "sha256": "3f20d9be6df3e737e68c392d2516e204724203fce3098ae48ddc63ee25b20e59"
+    },
+    "vault_c_fukuyama_80.jsonl": {
+      "count": 80,
+      "sha256": "99b85af9a645e7ed5d24fd8cddb5d5e26ef1db8f660157adf087e612c615647b"
+    },
+    "vault_d_elem_mech_200.jsonl": {
+      "count": 200,
+      "sha256": "ded0f8f0560c846e938d08fa5ffcae67fd111d051d6c4c1d324137a4c6ea53b1"
+    },
+    "vault_e_art_grossman.jsonl": {
+      "count": 35,
+      "sha256": "031b8eeeffa887aea05e144225ecc37a2d568b5eea0e881a37e711a79308a214"
+    },
+    "vault_f_nl_cond_150.jsonl": {
+      "count": 150,
+      "sha256": "d64cf28b48c5ad86248a80b493a7f76c3f924ae46245bde8a570769d8adaf8a3"
+    }
+  },
+  "jev_10x_pool_filter": {
+    "before": 10017,
+    "after": 9925,
+    "removed": 92,
+    "removed_by_domain": {
+      "fukuyama": 82,
+      "art": 1,
+      "elem_uspto": 8,
+      "uspto": 1
+    },
+    "kept_by_domain": {
+      "uspto": 3399,
+      "ome": 2175,
+      "other": 300,
+      "human": 142,
+      "fukuyama": 94,
+      "synepd": 1424,
+      "art": 799,
+      "elem_uspto": 1592
+    }
+  },
+  "exclusion_source_counts": {
+    "blind_test_300.jsonl": 298,
+    "blind_suite_b_human_150.jsonl": 150,
+    "blind_suite_c_fukuyama_120.jsonl": 120,
+    "blind_suite_d_ome_200.jsonl": 200,
+    "blind_suite_e_synepd_150.jsonl": 150,
+    "l4c_dual_oof_pool.jsonl": 1200,
+    "rsi_train_pool.jsonl": 500,
+    "nl_cond_bench.jsonl": 180,
+    "llm_cond_sft_train.jsonl": 3000,
+    "llm_cond_sft_val.jsonl": 250,
+    "l5_val_uspto500.tsv": 500,
+    "l4_train_expanded.jsonl": 23483,
+    "l4_v4_train_steps.jsonl": 23619,
+    "l4_v5_100k_corpus.jsonl": 23613,
+    "l4_train_elementary.jsonl": 1265,
+    "l5_finetune_multidomain.tsv_rows": 1713366
+  },
+  "zero_overlap_audit": {
+    "blind_test_300.jsonl": 0,
+    "blind_suite_b_human_150.jsonl": 0,
+    "blind_suite_c_fukuyama_120.jsonl": 0,
+    "blind_suite_d_ome_200.jsonl": 0,
+    "blind_suite_e_synepd_150.jsonl": 0,
+    "jev_10x_oof_pool.jsonl": 0,
+    "l4c_dual_oof_pool.jsonl": 0,
+    "rsi_train_pool.jsonl": 0,
+    "nl_cond_bench.jsonl": 0,
+    "llm_cond_sft_train.jsonl": 0,
+    "llm_cond_sft_val.jsonl": 0,
+    "l5_finetune_multidomain.tsv": 0
+  }
+}

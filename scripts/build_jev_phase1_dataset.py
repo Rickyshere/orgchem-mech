@@ -134,6 +134,18 @@ def build_sealed_forbidden() -> set[str]:
                 [s for s in rct.split(".") if s],
                 [s for s in reag.split(".") if s] if reag else [],
             )
+
+    vault_dir = splits_dir / "sealed_vault_v2"
+    if vault_dir.exists():
+        for vp in sorted(vault_dir.glob("vault_*.jsonl")):
+            for line in vp.read_text(encoding="utf-8").splitlines():
+                if not line.strip():
+                    continue
+                row = json.loads(line)
+                subs = row.get("substrate_smiles", [])
+                _register_keys(forbidden, subs, row.get("reagent_smiles", []))
+                if row.get("structured_reagent_smiles"):
+                    _register_keys(forbidden, subs, row.get("structured_reagent_smiles", []))
     return forbidden
 
 

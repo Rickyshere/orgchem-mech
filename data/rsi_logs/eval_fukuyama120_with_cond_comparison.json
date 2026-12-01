@@ -1,0 +1,5864 @@
+{
+  "benchmark": "blind_suite_c_fukuyama_120_with_cond",
+  "n": 120,
+  "summary": {
+    "no_cond_baseline": {
+      "mode": "no_cond_baseline",
+      "n": 120,
+      "produced": 120,
+      "top1": 7,
+      "top1_pct": 5.83,
+      "top4": 14,
+      "top4_pct": 11.67,
+      "mech_gate": 120,
+      "mech_gate_pct": 100.0,
+      "joint": 7,
+      "joint_pct": 5.83,
+      "json_valid_pct": null,
+      "tier_breakdown": {
+        "A": {
+          "n": 21,
+          "top1": 2,
+          "top4": 5,
+          "mech_gate": 21,
+          "top1_pct": 9.52,
+          "top4_pct": 23.81,
+          "mech_gate_pct": 100.0
+        },
+        "B": {
+          "n": 55,
+          "top1": 4,
+          "top4": 8,
+          "mech_gate": 55,
+          "top1_pct": 7.27,
+          "top4_pct": 14.55,
+          "mech_gate_pct": 100.0
+        },
+        "C": {
+          "n": 44,
+          "top1": 1,
+          "top4": 1,
+          "mech_gate": 44,
+          "top1_pct": 2.27,
+          "top4_pct": 2.27,
+          "mech_gate_pct": 100.0
+        }
+      },
+      "elapsed_s": 163.7
+    },
+    "deterministic_with_cond": {
+      "mode": "deterministic_with_cond",
+      "n": 120,
+      "produced": 120,
+      "top1": 14,
+      "top1_pct": 11.67,
+      "top4": 20,
+      "top4_pct": 16.67,
+      "mech_gate": 120,
+      "mech_gate_pct": 100.0,
+      "joint": 14,
+      "joint_pct": 11.67,
+      "json_valid_pct": 100.0,
+      "tier_breakdown": {
+        "A": {
+          "n": 21,
+          "top1": 5,
+          "top4": 8,
+          "mech_gate": 21,
+          "top1_pct": 23.81,
+          "top4_pct": 38.1,
+          "mech_gate_pct": 100.0
+        },
+        "B": {
+          "n": 55,
+          "top1": 8,
+          "top4": 11,
+          "mech_gate": 55,
+          "top1_pct": 14.55,
+          "top4_pct": 20.0,
+          "mech_gate_pct": 100.0
+        },
+        "C": {
+          "n": 44,
+          "top1": 1,
+          "top4": 1,
+          "mech_gate": 44,
+          "top1_pct": 2.27,
+          "top4_pct": 2.27,
+          "mech_gate_pct": 100.0
+        }
+      },
+      "elapsed_s": 172.4
+    },
+    "qwen3_lora_with_cond": {
+      "mode": "qwen3_lora_with_cond",
+      "n": 120,
+      "produced": 120,
+      "top1": 13,
+      "top1_pct": 10.83,
+      "top4": 19,
+      "top4_pct": 15.83,
+      "mech_gate": 120,
+      "mech_gate_pct": 100.0,
+      "joint": 13,
+      "joint_pct": 10.83,
+      "json_valid_pct": 97.5,
+      "tier_breakdown": {
+        "A": {
+          "n": 21,
+          "top1": 5,
+          "top4": 8,
+          "mech_gate": 21,
+          "top1_pct": 23.81,
+          "top4_pct": 38.1,
+          "mech_gate_pct": 100.0
+        },
+        "B": {
+          "n": 55,
+          "top1": 7,
+          "top4": 10,
+          "mech_gate": 55,
+          "top1_pct": 12.73,
+          "top4_pct": 18.18,
+          "mech_gate_pct": 100.0
+        },
+        "C": {
+          "n": 44,
+          "top1": 1,
+          "top4": 1,
+          "mech_gate": 44,
+          "top1_pct": 2.27,
+          "top4_pct": 2.27,
+          "mech_gate_pct": 100.0
+        }
+      },
+      "elapsed_s": 178.6
+    }
+  },
+  "significance_vs_no_cond_baseline": {
+    "deterministic_with_cond": {
+      "top1": {
+        "n": 120,
+        "base_pct": 5.83,
+        "cand_pct": 11.67,
+        "delta_pp": 5.83,
+        "n01_gained": 7,
+        "n10_lost": 0,
+        "mcnemar_p": 0.015625,
+        "bootstrap_95ci_pp": [
+          1.67,
+          10.0
+        ]
+      },
+      "top4": {
+        "n": 120,
+        "base_pct": 11.67,
+        "cand_pct": 16.67,
+        "delta_pp": 5.0,
+        "n01_gained": 7,
+        "n10_lost": 1,
+        "mcnemar_p": 0.070312,
+        "bootstrap_95ci_pp": [
+          0.83,
+          10.0
+        ]
+      }
+    },
+    "qwen3_lora_with_cond": {
+      "top1": {
+        "n": 120,
+        "base_pct": 5.83,
+        "cand_pct": 10.83,
+        "delta_pp": 5.0,
+        "n01_gained": 6,
+        "n10_lost": 0,
+        "mcnemar_p": 0.03125,
+        "bootstrap_95ci_pp": [
+          1.67,
+          9.17
+        ]
+      },
+      "top4": {
+        "n": 120,
+        "base_pct": 11.67,
+        "cand_pct": 15.83,
+        "delta_pp": 4.17,
+        "n01_gained": 6,
+        "n10_lost": 1,
+        "mcnemar_p": 0.125,
+        "bootstrap_95ci_pp": [
+          0.0,
+          9.17
+        ]
+      }
+    }
+  },
+  "qwen3_lora_gained_top1_cases": [
+    {
+      "id": "BLIND_C_B020",
+      "tier": "B",
+      "n_mech_steps": 4,
+      "conditions": "1) Me3SiI, CH2Cl2, reflux; 2) MeOH, rt",
+      "orig_reagent_smiles": [],
+      "parsed_l5_reagents": "CC(C)(C)I.ClCCl.CO",
+      "ground_truth": [
+        "CCCCCC1CCCC(CC(=O)OC)N1"
+      ],
+      "pred_top1": "CCCCCC1CCCC(CC(=O)OC)N1",
+      "top1": 1,
+      "top4": 1,
+      "mech_gate": 1
+    },
+    {
+      "id": "BLIND_C_A001",
+      "tier": "A",
+      "n_mech_steps": 4,
+      "conditions": "1) NaOH, H2O, reflux; 2) aq HCl",
+      "orig_reagent_smiles": [],
+      "parsed_l5_reagents": "[Na+].[OH-].O",
+      "ground_truth": [
+        "O=C(O)c1cccc([N+](=O)[O-])c1"
+      ],
+      "pred_top1": "O=C(O)c1cccc([N+](=O)[O-])c1",
+      "top1": 1,
+      "top4": 1,
+      "mech_gate": 1
+    },
+    {
+      "id": "BLIND_C_A021",
+      "tier": "A",
+      "n_mech_steps": 5,
+      "conditions": "1) NaH, DMSO, rt; 2) H3O+",
+      "orig_reagent_smiles": [],
+      "parsed_l5_reagents": "[H-].[Na+].CS(C)=O.O",
+      "ground_truth": [
+        "CCOC(=O)C1CCCC1=O"
+      ],
+      "pred_top1": "CCOC(=O)C1CCCC1=O",
+      "top1": 1,
+      "top4": 1,
+      "mech_gate": 1
+    },
+    {
+      "id": "BLIND_C_A012",
+      "tier": "A",
+      "n_mech_steps": 11,
+      "conditions": "1) DMF, POCl3, 0°C then Δ; 2) H2O",
+      "orig_reagent_smiles": [],
+      "parsed_l5_reagents": "CN(C)C=O.O=C(Cl)C(=O)Cl",
+      "ground_truth": [
+        "CN(C)c1ccc(C=O)cc1"
+      ],
+      "pred_top1": "CN(C)c1ccc(C=O)cc1",
+      "top1": 1,
+      "top4": 1,
+      "mech_gate": 1
+    },
+    {
+      "id": "BLIND_C_B067",
+      "tier": "B",
+      "n_mech_steps": 6,
+      "conditions": "1) DBU (cat), Cl3CCN, CH2Cl2; 2) TfOH (cat), Cyclohexane, CH2Cl2, rt",
+      "orig_reagent_smiles": [
+        "COC(=O)C(C)CO"
+      ],
+      "parsed_l5_reagents": "COC(=O)C(C)CO.C1CCC2=NCCCN2CC1.O=C(O)C(F)(F)F.ClCCl",
+      "ground_truth": [
+        "COC(=O)C(C)COCc1ccccc1"
+      ],
+      "pred_top1": "COC(=O)C(C)COCc1ccccc1",
+      "top1": 1,
+      "top4": 1,
+      "mech_gate": 1
+    },
+    {
+      "id": "BLIND_C_B062",
+      "tier": "B",
+      "n_mech_steps": 6,
+      "conditions": "PCl5, POCl3, 100 °C",
+      "orig_reagent_smiles": [],
+      "parsed_l5_reagents": "O=P(Cl)(Cl)Cl",
+      "ground_truth": [
+        "N#Cc1cccnc1Cl"
+      ],
+      "pred_top1": "N#Cc1cccnc1Cl",
+      "top1": 1,
+      "top4": 1,
+      "mech_gate": 1
+    }
+  ],
+  "qwen3_lora_lost_top1_cases": [],
+  "per_mode_items": {
+    "no_cond_baseline": [
+      {
+        "id": "BLIND_C_C031",
+        "tier": "C",
+        "n_mech_steps": 6,
+        "conditions": "CC(C)N=C=NC(C)C, benzene, reflux, C1=CCCC=CCC1",
+        "orig_reagent_smiles": [
+          "CC(C)N=C=NC(C)C",
+          "C1=CCCC=CCC1"
+        ],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "c1ccc(C23SC4(c5ccccc5)C5CCC4C2CCC53)cc1"
+        ],
+        "pred_top1": "O=c1oc(-c2ccccc2)c(-c2ccccc2)s1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C095",
+        "tier": "C",
+        "n_mech_steps": 5,
+        "conditions": "TMSOTf, toluene, rt",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "CC1=C2C(C1)C(O[Si](C)(C)C)CC1(C)CCC(C)(C)C21"
+        ],
+        "pred_top1": "CC1(C)CCC2(C)CC(C=O)C3(C)CC3C12",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C023",
+        "tier": "C",
+        "n_mech_steps": 9,
+        "conditions": "1) LiI, EtOAc, reflux; 2) Ac2O, 70 to 125 °C",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "CC1CC(=O)c2cc3n(c2C1)CCC3"
+        ],
+        "pred_top1": "C#CC(=O)CC(C)CC(=O)N1CCCC1C(=O)OC",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B109",
+        "tier": "B",
+        "n_mech_steps": 4,
+        "conditions": "Cl[Ru](Cl)(=Cc1ccccc1)(P(C1CCCCC1)(C1CCCCC1)C1CCCCC1)(P(C1CCCCC1)(C1CCCCC1)C1CCCCC1), CH2Cl2, reflux",
+        "orig_reagent_smiles": [
+          "[Cl][Ru]([Cl])(=[CH]c1ccccc1)([PH](C1CCCCC1)(C1CCCCC1)C1CCCCC1)[PH](C1CCCCC1)(C1CCCCC1)C1CCCCC1"
+        ],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "C=C(C(=O)OC)C1=CCCCC2C(=O)CCC12"
+        ],
+        "pred_top1": "COC(=O)C#CC1CCC2=C(CCCC2)O1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_A073",
+        "tier": "A",
+        "n_mech_steps": 5,
+        "conditions": "1) NaH, THF, PhSeCl, 0 °C; 2) aq H2O2, CH2Cl2, rt",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "CC(=O)C1=CCCCC1=O"
+        ],
+        "pred_top1": "O=C1CCCCC1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B058",
+        "tier": "B",
+        "n_mech_steps": 9,
+        "conditions": "1) I2, MeCN-H2O, rt; 2) KOH, DMF, 60 °C; 3) MeI, rt",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "COC(=O)C1CC2OC1C1OC21"
+        ],
+        "pred_top1": "COC(=O)C1CC2CCC1O2",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_A037",
+        "tier": "A",
+        "n_mech_steps": 8,
+        "conditions": "1) HCl, NaNO2, H2O, 0 °C; 2) PhNMe2, 0 °C",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "CN(C)c1ccc(N=Nc2ccccc2C(=O)O)cc1"
+        ],
+        "pred_top1": "O=c1[nH]c2ccccc2c(=O)c2ccccc12",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B086",
+        "tier": "B",
+        "n_mech_steps": 3,
+        "conditions": "1) B2H6, THF; 2) aq NaOH, reflux",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "CC1=CCCCC=CCCC1"
+        ],
+        "pred_top1": "CC12CCCC=C1CCCC2",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C084",
+        "tier": "C",
+        "n_mech_steps": 7,
+        "conditions": "1) [C-]#[N+]Cc1ccccc1, C#CC(=O)O, MeOH, toluene; 2) reflux",
+        "orig_reagent_smiles": [
+          "[C-]#[N+]Cc1ccccc1",
+          "C#CC(=O)O"
+        ],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "O=C(NCc1ccccc1)C1c2ccc(NS(=O)(=O)c3ccccc3[N+](=O)[O-])cc2C(=O)N1Cc1ccccc1"
+        ],
+        "pred_top1": "O=C(O)c1cc(-c2cccn2S(=O)(=O)c2ccccc2[N+](=O)[O-])n(Cc2ccccc2)c1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B107",
+        "tier": "B",
+        "n_mech_steps": 7,
+        "conditions": "SmI2 (4 eq), THF-HMPA, 0 °C to rt",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "CC1COCC2(C)CCCC12O"
+        ],
+        "pred_top1": "COC(=O)C1(C)CCCC1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B089",
+        "tier": "B",
+        "n_mech_steps": 6,
+        "conditions": "aq NaOCl, Et3N, CH2Cl2, 0 °C",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "c1ccc(C2=NOC(c3ccccc3)C2)cc1"
+        ],
+        "pred_top1": "c1ccc(C2=NOC(c3ccccc3)C2)cc1",
+        "top1": 1,
+        "top4": 1,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B125",
+        "tier": "B",
+        "n_mech_steps": 6,
+        "conditions": "1) ClCH2COPh, K2CO3, THF, rt; 2) hv, cyclopentadiene, CH2Cl2, rt",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "C1=CC2CC1SC2c1ccccc1"
+        ],
+        "pred_top1": "c1ccc(CSSCc2ccccc2)cc1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B005",
+        "tier": "B",
+        "n_mech_steps": 5,
+        "conditions": "NaCN (cat), DMF, 35 °C",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "N#CCCC(=O)c1cccnc1"
+        ],
+        "pred_top1": "N#CCCC(=O)c1cccnc1",
+        "top1": 1,
+        "top4": 1,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C050",
+        "tier": "C",
+        "n_mech_steps": 7,
+        "conditions": "1) P(C1=CC=CC=C1)(C1=CC=CC=C1)(C1=CC=CC=C1)C#CN, EDCI, CH2Cl2, rt; 2) benzene, PhMgBr, THF, -60 °C",
+        "orig_reagent_smiles": [
+          "NC#C[PH](c1ccccc1)(c1ccccc1)c1ccccc1",
+          "COc1ccc(CCN)cc1Br"
+        ],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "COc1ccc(CCNC(=O)C(=O)Cc2cc(Br)c(OC)c(Br)c2)cc1Br"
+        ],
+        "pred_top1": "COc1ccc(CCNC(=O)Cc2cc(Br)c(OC)c(Br)c2)cc1Br",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_A058",
+        "tier": "A",
+        "n_mech_steps": 6,
+        "conditions": "1) ClCO2Et, Et3N, acetone, 0 °C; 2) NaN3, H2O, toluene, reflux",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "O=C=NC1(c2ccccc2)CCCC1"
+        ],
+        "pred_top1": "OCC1(c2ccccc2)CCCC1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C072",
+        "tier": "C",
+        "n_mech_steps": 6,
+        "conditions": "1) H2C=CHCN, MeOH; 2) H2C=CHCH2Br, NaH, THF; 3) mCPBA, CH2Cl2; 4) MeOH, heat; 5) H2, Pd/C, MeOH",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "CC1COCC2CCCN12"
+        ],
+        "pred_top1": "O=C1CCCN1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C090",
+        "tier": "C",
+        "n_mech_steps": 5,
+        "conditions": "(HCHO)n, Na2SO4, MeCN, reflux",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "CC=C1CN2CCC3(c4ccccc4N4CN(C)C(=O)N(C)C4)C(=O)CC1CC23"
+        ],
+        "pred_top1": "CN1CN(c2ccccc2)CN(C)C1=O",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_A053",
+        "tier": "A",
+        "n_mech_steps": 11,
+        "conditions": "1) HCHO, HCO2H, H2O, reflux; 2) aq H2O2, MeOH, heat 160 °C",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "C=C1CCCC1"
+        ],
+        "pred_top1": "C1CCC(CNC2CCCC2)CC1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C016",
+        "tier": "C",
+        "n_mech_steps": 8,
+        "conditions": "1) TMSCHN2, n-BuLi, DME-hexane; 2) silica gel",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "Cc1cc(CCO)oc1C"
+        ],
+        "pred_top1": "CC(O)C1(C)OCCCO1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C044",
+        "tier": "C",
+        "n_mech_steps": 9,
+        "conditions": "1) NaOMe, MeOH, reflux; 2) Meldrum's acid, EDDA (cat), Na2SO4, MeCN, 20 °C; 3) reflux",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "COc1ccc2c(c1)CCC1C2CCC2(C)C3CC(=O)OC(C3)CC12"
+        ],
+        "pred_top1": "COc1ccc2c(c1)CCC1C2CCC2(C)C(COS(=O)(=O)c3ccc(C)cc3)CC12",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C063",
+        "tier": "C",
+        "n_mech_steps": 8,
+        "conditions": "1) NBS, BaCO3, CHCl3, reflux; 2) activated Zn, i-PrOH-H2O, reflux",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "C=CC(OC(=O)c1ccccc1)C1(C)CCCC(=O)C1O"
+        ],
+        "pred_top1": "COC1OC2COC(c3ccccc3)OC2C2(C)CCCC12",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C083",
+        "tier": "C",
+        "n_mech_steps": 8,
+        "conditions": "1) KHDMS, Et2O, -78 °C; 2) O3, CH2Cl2; 3) Ph3P; 4) TsOH, benzene",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "COc1ccc(C2(CCOCc3ccccc3)C=CC(=O)CC2)cc1OC"
+        ],
+        "pred_top1": "COc1ccc(C(CCO)CCC(C)=CCl)cc1OC",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C086",
+        "tier": "C",
+        "n_mech_steps": 6,
+        "conditions": "t-BuOK, THF, rt, reflux",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "CCOC1=CCCC(P(=O)(c2ccccc2)c2ccccc2)C(c2ccccc2)C1"
+        ],
+        "pred_top1": "CCOC(=O)C(C(c1ccccc1)c1ccccc1)[P+]1(c2ccccc2)CCCC1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B047",
+        "tier": "B",
+        "n_mech_steps": 10,
+        "conditions": "1) Me2NCH(OMe)2, pyrrolidine, DMF, 110 °C; 2) Raney Ni, NH2NH2, THF-MeOH, rt to 50 °C",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "c1ccc(COc2cccc3[nH]ccc23)cc1"
+        ],
+        "pred_top1": "Cc1c(N)cccc1OCc1ccccc1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B020",
+        "tier": "B",
+        "n_mech_steps": 4,
+        "conditions": "1) Me3SiI, CH2Cl2, reflux; 2) MeOH, rt",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "CCCCCC1CCCC(CC(=O)OC)N1"
+        ],
+        "pred_top1": "CCCCCC1CCCC(CC(=O)O)N1C(=O)OC",
+        "top1": 0,
+        "top4": 1,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B010",
+        "tier": "B",
+        "n_mech_steps": 2,
+        "conditions": "[CH2-][N+]#N, Et2O, rt",
+        "orig_reagent_smiles": [
+          "[CH2-][N+]#N"
+        ],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "COC(=O)CC(C)c1ccccc1"
+        ],
+        "pred_top1": "CC(CC(=O)[O-])c1ccccc1",
+        "top1": 0,
+        "top4": 1,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_A001",
+        "tier": "A",
+        "n_mech_steps": 4,
+        "conditions": "1) NaOH, H2O, reflux; 2) aq HCl",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "O=C(O)c1cccc([N+](=O)[O-])c1"
+        ],
+        "pred_top1": "COC(=O)c1cccc(N)c1",
+        "top1": 0,
+        "top4": 1,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B027_a",
+        "tier": "B",
+        "n_mech_steps": 3,
+        "conditions": "230 °C, 102 mmHg",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "O=C1CCC2CC3C=CC2C1C3"
+        ],
+        "pred_top1": "C=CCCC(=O)c1cccoc1=O",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B088",
+        "tier": "B",
+        "n_mech_steps": 6,
+        "conditions": "C1CCNC1, toluene, MS 4A, reflux",
+        "orig_reagent_smiles": [
+          "C1CCNC1"
+        ],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "c1cc2c(cn1)C1CCC2C1"
+        ],
+        "pred_top1": "C1=C(c2nccnn2)C2CCC1C2",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C094",
+        "tier": "C",
+        "n_mech_steps": 7,
+        "conditions": "1) t-BuOK, t-BuOH, -5 °C to rt; 2) O3, NaHCO3, MeOH-CH2Cl2, -70 °C; 3) Ac2O, Et3N, DMAP, benzene, reflux",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "C=C1C(C)(C)C=CC(=O)C1(C)CC(=O)OC"
+        ],
+        "pred_top1": "C=C(CO)C1CC(=O)C(C)=C(C)C1(C)C",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C087",
+        "tier": "C",
+        "n_mech_steps": 8,
+        "conditions": "CO, Pd(PPh3)4, K2CO3, n-Bu4NBr, Bicyclopropylidene, MeCN, 70-80 °C",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "Cc1ccc(S(=O)(=O)N2c3ccccc3C(=O)C23CCC(=O)C32CC2)cc1"
+        ],
+        "pred_top1": "Cc1ccc(S(=O)(=O)Nc2ccccc2-c2ccccc2)cc1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C043",
+        "tier": "C",
+        "n_mech_steps": 6,
+        "conditions": "Sml2, HMPA, t-BuOH, THF, 0 °C",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "C=C1COC2CC(C)(O)C(=C)CC12"
+        ],
+        "pred_top1": "C#CCOC1CC(=O)C=C2CC21",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B104",
+        "tier": "B",
+        "n_mech_steps": 4,
+        "conditions": "Me3SiI (2 eq), CCl4, rt",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "CCCCCCCCC=CCCCCCCCC"
+        ],
+        "pred_top1": "CCCCCCCCC(C=O)CCCCCCCC",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B070",
+        "tier": "B",
+        "n_mech_steps": 4,
+        "conditions": "NaH, DMF-dioxane, rt",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "COC(=O)CC(=O)c1ccccc1"
+        ],
+        "pred_top1": "COC(=O)c1c(-c2ccccc2)noc1-c1ccccc1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_A043",
+        "tier": "A",
+        "n_mech_steps": 5,
+        "conditions": "1) (COCl)2, CH2Cl2, -50 °C; 2) CH2Cl2, -50 °C; 3) Et3N, -50 °C to rt",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "C[S+](C)Cl"
+        ],
+        "pred_top1": "CS(C)=O",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C069",
+        "tier": "C",
+        "n_mech_steps": 7,
+        "conditions": "1) ZnCl2, hv, CO, THF; 2) I2, MeCN, rt",
+        "orig_reagent_smiles": [
+          "CO"
+        ],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "COC1(C)CC(I)C2CCCN2C1=O"
+        ],
+        "pred_top1": "CCC1CCCN1Cc1ccccc1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_A021",
+        "tier": "A",
+        "n_mech_steps": 5,
+        "conditions": "1) NaH, DMSO, rt; 2) H3O+",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "CCOC(=O)C1CCCC1=O"
+        ],
+        "pred_top1": "CCOC(=O)C1CCCCC1=O",
+        "top1": 0,
+        "top4": 1,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_A075",
+        "tier": "A",
+        "n_mech_steps": 4,
+        "conditions": "C=CC(=O)OC, Pd(OAc)2 (cat), Ph3P (cat), Et3N, 150 °C",
+        "orig_reagent_smiles": [
+          "C=CC(=O)OC"
+        ],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "COC(=O)C=Cc1cc(C(C)C)ccc1C(C)C"
+        ],
+        "pred_top1": "COC(=O)C=Cc1cc(C(C)C)ccc1C(C)C",
+        "top1": 1,
+        "top4": 1,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B029_a",
+        "tier": "B",
+        "n_mech_steps": 4,
+        "conditions": "1) HCHO, toluene, 0 °C to rt; 2) 110 °C",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "C1CC2CON(C1)C2"
+        ],
+        "pred_top1": "C1CCONC1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C051",
+        "tier": "C",
+        "n_mech_steps": 15,
+        "conditions": "1) O=C1CCC(=O)O1, AcCl, toluene, reflux; 2) NaBH4, H2SO4, EtOH, -30 °C; 3) Me3SiCH2MgCl (2 eq), THF, CeCl3; 4) aq HCl",
+        "orig_reagent_smiles": [
+          "O=C1CCC(=O)O1"
+        ],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "C=C1CC(CCC)N2C(=O)CCC2C1"
+        ],
+        "pred_top1": "CCCC(CC(=O)OCC)NC(=O)CCC(=O)O",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_A012",
+        "tier": "A",
+        "n_mech_steps": 11,
+        "conditions": "1) DMF, POCl3, 0°C then Δ; 2) H2O",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "CN(C)c1ccc(C=O)cc1"
+        ],
+        "pred_top1": "Cc1ccccc1N(C)C",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B037",
+        "tier": "B",
+        "n_mech_steps": 4,
+        "conditions": "NaOAc, Ac2O, reflux",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "CCCCCC(OC(C)=O)Sc1ccccc1"
+        ],
+        "pred_top1": "CCCCCCS(=O)Oc1ccccc1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B090",
+        "tier": "B",
+        "n_mech_steps": 4,
+        "conditions": "2 eq PhN=C=O, Et3N, benzene, rt to 80 °C",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "CC(=O)OC1CC(C)=NO1"
+        ],
+        "pred_top1": "CC(=O)OCCC(C)[N+](=O)[O-]",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B085",
+        "tier": "B",
+        "n_mech_steps": 8,
+        "conditions": "H2SO4, Ac2O, -20 °C to rt",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "CC1(C)C2CCC1(CS(=O)(=O)O)C(=O)C2"
+        ],
+        "pred_top1": "CC1(C)C2CCC(C2)C1(C)O",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C104",
+        "tier": "C",
+        "n_mech_steps": 5,
+        "conditions": "Ac2O (10 eq), NaOAc (2 eq), reflux",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "CCOC(=O)c1cc(OC(C)=O)c(-c2ccc(OC)c(OC)c2)c(OC(C)=O)c1"
+        ],
+        "pred_top1": "COc1ccc(C#CC=C(CC(=O)O)C(=O)O)cc1OC",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C049",
+        "tier": "C",
+        "n_mech_steps": 6,
+        "conditions": "1) LDA, TBSCl, HMPA, THF; 2) O3, CH2Cl2, rt; 3) H2, Pd/C, EtOH, rt",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "CC1CCC(C(C)(C)O)C1O"
+        ],
+        "pred_top1": "CC(C)=CCCC(C)CCO",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C097",
+        "tier": "C",
+        "n_mech_steps": 10,
+        "conditions": "1) Br2, CHCl3, rt; 2) AgNO3, MeOH, reflux; 3) TFAA, DMSO, CH2Cl2, -78 °C to rt",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "COC(=O)C1C2C=CC(C2=O)C1C(=O)OC"
+        ],
+        "pred_top1": "COC(=O)C1C2C=CC(C2)C1C(=O)OC",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_A061",
+        "tier": "A",
+        "n_mech_steps": 6,
+        "conditions": "1) CHBr3, t-BuOK, -15 °C to rt, pentane; 2) MeLi, Et2O, -40 °C",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "C1=CCCCCCCC=1"
+        ],
+        "pred_top1": "C1=CCCCCC1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C013",
+        "tier": "C",
+        "n_mech_steps": 6,
+        "conditions": "1) t-BuOOH, VO(acac)2, CH2Cl2, -30 °C; 2) toluene, 110 °C",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "COCCOCOCC1C=CC2C(C(=O)C(O)C2(C)C)C1C=O"
+        ],
+        "pred_top1": "CC(C)(C=CC=CCO)C(O)c1ccco1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_A057",
+        "tier": "A",
+        "n_mech_steps": 8,
+        "conditions": "NaOCl, NaOH, H2O, 50 °C",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "COc1ccc(N)cc1OC"
+        ],
+        "pred_top1": "COc1ccc(CN)cc1OC",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B126",
+        "tier": "B",
+        "n_mech_steps": 4,
+        "conditions": "rhodium(II) mandelate, CH2Cl2, reflux",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "CC(=O)OC1=CC(C)=C2CCC(=O)C2(C)C=C1"
+        ],
+        "pred_top1": "CC(=O)Oc1ccc(CCC(=O)[C-](C)[N+]#N)c(C)c1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C048",
+        "tier": "C",
+        "n_mech_steps": 6,
+        "conditions": "1) COC(=O)N=S=O, benzene, 0 °C; 2) PhMgBr, THF, -60 °C; 3) (Me2N)3P, -78 °C",
+        "orig_reagent_smiles": [
+          "COC(=O)N=S=O"
+        ],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "O=C1NC2CC=CC2O1"
+        ],
+        "pred_top1": "COC(=O)NS(=O)C1C=CC=C1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B094",
+        "tier": "B",
+        "n_mech_steps": 5,
+        "conditions": "1) NaH, THF, rt; 2) C=C[SH2+]([O-])c1ccccc1; 3) decalin, 150 °C",
+        "orig_reagent_smiles": [
+          "C=C[SH2+]([O-])c1ccccc1"
+        ],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "C=C1C2CCC(C2)C1(C)CC=O"
+        ],
+        "pred_top1": "CC1=C(C=O)C2CCC1C2",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_A051",
+        "tier": "A",
+        "n_mech_steps": 6,
+        "conditions": "1) NaH, THF, Δ; 2) CS2; 3) MeI; 4) n-Bu3SnH, AIBN, toluene, reflux",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "O=C(c1ccccc1)N1CCCC2CCCCC21"
+        ],
+        "pred_top1": "O=C1CCCC2C1CCCN2C(=O)c1ccccc1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C001",
+        "tier": "C",
+        "n_mech_steps": 4,
+        "conditions": "NaOMe, MeOH, rt",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "COC(OC)(c1ccc(C(C)(C)C)cc1)C(C)O"
+        ],
+        "pred_top1": "C=CC(=O)c1ccc(C(C)(C)C)cc1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B067",
+        "tier": "B",
+        "n_mech_steps": 6,
+        "conditions": "1) DBU (cat), Cl3CCN, CH2Cl2; 2) TfOH (cat), Cyclohexane, CH2Cl2, rt",
+        "orig_reagent_smiles": [
+          "COC(=O)C(C)CO"
+        ],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "COC(=O)C(C)COCc1ccccc1"
+        ],
+        "pred_top1": "CC(CO)C(=O)OCc1ccccc1",
+        "top1": 0,
+        "top4": 1,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B082",
+        "tier": "B",
+        "n_mech_steps": 12,
+        "conditions": "1) NaNO2, aq HCl, 0 °C; 2) KOH, EtOH-H2O, 0 °C; 3) aq HCl, EtOH, 65 °C",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "COc1ccc([N+]#N)cc1"
+        ],
+        "pred_top1": "Nc1ccc(O)cc1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B099",
+        "tier": "B",
+        "n_mech_steps": 5,
+        "conditions": "MeP(OEt)2, n-BuLi, THF, -78 °C",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "CC1=CC(=O)CC1"
+        ],
+        "pred_top1": "O=C1CCC(=O)C1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C080",
+        "tier": "C",
+        "n_mech_steps": 7,
+        "conditions": "1) Et3N, benzene, reflux; 2) hv, CH2Cl2",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "O=C1C2(CCCCC2)C(=O)C12CCCCC2"
+        ],
+        "pred_top1": "O=C=C1CCCCC1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B062",
+        "tier": "B",
+        "n_mech_steps": 6,
+        "conditions": "PCl5, POCl3, 100 °C",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "N#Cc1cccnc1Cl"
+        ],
+        "pred_top1": "N#Cc1cccnc1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C066",
+        "tier": "C",
+        "n_mech_steps": 8,
+        "conditions": "C=C[Mg]Br, THF, -40 °C",
+        "orig_reagent_smiles": [
+          "C=[CH][Mg][Br]"
+        ],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "Cc1cccc2cc[nH]c12"
+        ],
+        "pred_top1": "Cc1cccc2cc[nH]c12",
+        "top1": 1,
+        "top4": 1,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C036",
+        "tier": "C",
+        "n_mech_steps": 5,
+        "conditions": "NBS, MeOH, CH3CN",
+        "orig_reagent_smiles": [
+          "NBS"
+        ],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "COC1OC(COCc2ccccc2)C(OCc2ccccc2)C(OCc2ccccc2)C1OCc1ccccc1"
+        ],
+        "pred_top1": "C=CCCCOC1OC(CO)C(OCc2ccccc2)C(OCc2ccccc2)C1OCc1ccccc1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B028",
+        "tier": "B",
+        "n_mech_steps": 5,
+        "conditions": "t-BuOK, t-BuOH, 85 °C",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "CCSC1OC(CC)(CC)c2ccc(O)cc21"
+        ],
+        "pred_top1": "CCSc1ccc(C(CC)(CC)OCCCO)o1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_A040",
+        "tier": "A",
+        "n_mech_steps": 3,
+        "conditions": "COC(CC(=O)OC)OC, NaH, THF, 0 to 60 °C",
+        "orig_reagent_smiles": [
+          "COC(=O)CC(OC)OC"
+        ],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "COC(=O)C(C(=O)OC)c1ccccc1[N+](=O)[O-]"
+        ],
+        "pred_top1": "COC(=O)C(c1ccccc1[N+](=O)[O-])C(OC)OC",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C081",
+        "tier": "C",
+        "n_mech_steps": 3,
+        "conditions": "TiCl4, CH2Cl2, -75 to 0 °C",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "C=C(C)C1CC(=O)C2(C)C(C)=C([Si](C)(C)C)CC2C1"
+        ],
+        "pred_top1": "CC(=[C+]CC(C)(C)C1CC=C(C)C(=O)C1)[Si](C)(C)C",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B112",
+        "tier": "B",
+        "n_mech_steps": 8,
+        "conditions": "1) O=S(SCCCSS(C1=CC=C(C)C=C1)(=O)=O)(C2=CC=C(C)C=C2)=O, Et3N, MeCN, reflux; 2) aq HCl, 50 °C",
+        "orig_reagent_smiles": [
+          "Cc1ccc(S(=O)(=O)SCCCSS(=O)(=O)c2ccc(C)cc2)cc1"
+        ],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "O=C1CCCCC12SCCCS2"
+        ],
+        "pred_top1": "C1CCC(=[N+]2CCCC2)CC1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C085",
+        "tier": "C",
+        "n_mech_steps": 8,
+        "conditions": "1) [Li]C=C, THF, -70 °C to rt; 2) SOCl2, Et2O; 3) Mg, Et2O, rt; 4) 60 °C; 5) H2C=CHCHO, -10 °C to rt",
+        "orig_reagent_smiles": [
+          "[Li][CH]=C"
+        ],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "C=CC(O)CC1(C)CCC(C)(C)C1C=C"
+        ],
+        "pred_top1": "C=CC(=O)C(C)(C)CCC(=C)C",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_A027",
+        "tier": "A",
+        "n_mech_steps": 7,
+        "conditions": "Br2, EtOH, 10°C",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "CCOC(CBr)OCC"
+        ],
+        "pred_top1": "CC(=O)CC=O",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C082",
+        "tier": "C",
+        "n_mech_steps": 5,
+        "conditions": "1) n-BuLi, THF, 0 °C; 2) Ph2PCl, 0 °C; 3) PhCO2H, CH2Cl2, rt",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "CCC(C)(OC(=O)c1ccccc1)c1ccccc1"
+        ],
+        "pred_top1": "CC=C(C)c1ccccc1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C074",
+        "tier": "C",
+        "n_mech_steps": 8,
+        "conditions": "1) NaOH, THF, rt; 2) Rh2(OAc)4, benzene, reflux; 3) Raney Ni, acetone",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "O=C1C=C2CCCN2CC1"
+        ],
+        "pred_top1": "C=CC(=O)CSC1=NCCC1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B031",
+        "tier": "B",
+        "n_mech_steps": 10,
+        "conditions": "AcOH, 118 °C",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "c1ccc2c3c([nH]c2c1)CCCC3"
+        ],
+        "pred_top1": "c1ccc2c3c([nH]c2c1)CCCC3",
+        "top1": 1,
+        "top4": 1,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B056",
+        "tier": "B",
+        "n_mech_steps": 10,
+        "conditions": "1) t-BuOK, EtOH-toluene, 0 °C to rt; 2) aq HCl, rt",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "[Cl-].[NH3+]C1CCc2sccc2C1=O"
+        ],
+        "pred_top1": "NC1CCCc2sccc21",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_A062",
+        "tier": "A",
+        "n_mech_steps": 4,
+        "conditions": "1) C=CCBr, K2CO3, acetone, reflux; 2) heat",
+        "orig_reagent_smiles": [
+          "C=CCBr"
+        ],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "C=CCc1cccc(OC)c1O"
+        ],
+        "pred_top1": "C=CCOc1ccccc1OC",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C076",
+        "tier": "C",
+        "n_mech_steps": 6,
+        "conditions": "1) LiSnMe3, THF, CC1CO1, BF3-Et2O, -78 °C; 2) Pb(OAc)4, CaCO3, benzene, reflux; 3) H2, (Ph3P)3RhCl",
+        "orig_reagent_smiles": [
+          "CC1CO1"
+        ],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "CC1CCCCCCCC(=O)O1"
+        ],
+        "pred_top1": "O=C1CCCCCC1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B038",
+        "tier": "B",
+        "n_mech_steps": 4,
+        "conditions": "1) AgOAc, Br2, benzene, 0 °C; 2) hv (sunlight)",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "O=C1CCCCC(Br)CCCC1"
+        ],
+        "pred_top1": "O=C1CCCCC12CCCC2",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C109",
+        "tier": "C",
+        "n_mech_steps": 9,
+        "conditions": "1) mCPBA, CH2Cl2, 0 °C; 2) aq HBF4, CH2Cl2, rt; 3) C=C(C)[Mg]Br, THF, -78 °C to rt; 4) PdCl2(MeCN)2, DME, rt",
+        "orig_reagent_smiles": [
+          "C=[C](C)[Mg][Br]"
+        ],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "CC1=CC2(C)C(=O)CCC2c2cccc(O[Si](C)(C)C(C)(C)C)c21"
+        ],
+        "pred_top1": "C=Cc1c(O[Si](C)(C)C(C)(C)C)cccc1C(C(=C)C)C1CC1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_A032",
+        "tier": "A",
+        "n_mech_steps": 9,
+        "conditions": "Hg(OTf)2, H2O, MeCN-CH2Cl2, rt",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "CC(=O)Cc1ccccc1"
+        ],
+        "pred_top1": "CC(=O)Cc1ccccc1",
+        "top1": 1,
+        "top4": 1,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B063",
+        "tier": "B",
+        "n_mech_steps": 3,
+        "conditions": "DDQ, CH2Cl2",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "C=CC(C)C1CCOC(c2ccc(OC)cc2)O1"
+        ],
+        "pred_top1": "C=CC(C)C(=O)CCOCc1ccc(OC)cc1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B081",
+        "tier": "B",
+        "n_mech_steps": 7,
+        "conditions": "NaNO2, aq HCl, rt",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "CC(Cl)C(=O)O"
+        ],
+        "pred_top1": "CC1NC1=O",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C108",
+        "tier": "C",
+        "n_mech_steps": 9,
+        "conditions": "1) KH (excess), 18-crown-6, THF, rt; 2) ClCO2Me (excess), pyridine, -78 °C to rt; 3) KOH, MeOH-H2O, rt",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "C=CC12CC(=O)CCC1C=CN(C(=O)OC)C2"
+        ],
+        "pred_top1": "C=CC1=CC23CCC1CC2NCC(=N)O3",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B092",
+        "tier": "B",
+        "n_mech_steps": 10,
+        "conditions": "PhCHO, CSA, benzene, reflux",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "CCCN1CC(C(C)=O)CC1c1ccccc1"
+        ],
+        "pred_top1": "CCCNCC(C)=CCO",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B045",
+        "tier": "B",
+        "n_mech_steps": 4,
+        "conditions": "KSCN, dioxane-H2O, 60 °C",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "c1ccc(C2CS2)cc1"
+        ],
+        "pred_top1": "O=CCc1ccccc1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B122",
+        "tier": "B",
+        "n_mech_steps": 5,
+        "conditions": "1) CH2N2, Et3N, Et2O, 0 °C; 2) 95 °C",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "C=CC12CCC(CC1=O)C2(C)C"
+        ],
+        "pred_top1": "CC1(C)C2CCC1(CS(=O)(=O)O)C(=O)C2",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B105",
+        "tier": "B",
+        "n_mech_steps": 6,
+        "conditions": "1) Pt[(H2C=CHSiMe2)2O]2, toluene, 60 °C; 2) 30% H2O2, aq KOH, MeOH-THF, rt",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "CCCCCCC(O)C(CO)OCOC"
+        ],
+        "pred_top1": "CCCCCCC(O[Si](C)(C)C)C(C)=O",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C002",
+        "tier": "C",
+        "n_mech_steps": 7,
+        "conditions": "Et3N, THF, reflux",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "COc1ccc(C#N)cc1"
+        ],
+        "pred_top1": "COc1ccc(C(=O)NS(=O)(=O)c2ccc([N+](=O)[O-])cc2[N+](=O)[O-])cc1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B041",
+        "tier": "B",
+        "n_mech_steps": 4,
+        "conditions": "PhCHO, CrCl2 (2 eq), THF, 0 °C to rt",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "C=CC(C)C(O)c1ccccc1"
+        ],
+        "pred_top1": "[CH2+]C=CC",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_A017",
+        "tier": "A",
+        "n_mech_steps": 7,
+        "conditions": "H2NNH2, K2CO3, triethylene glycol, reflux",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "CC1=CC2(C)CCCC23C(C)CCC13C"
+        ],
+        "pred_top1": "CC1=CC2(C)CCCC23OC(=C1C)CC3C",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B080",
+        "tier": "B",
+        "n_mech_steps": 8,
+        "conditions": "1) Ph3P=CHCO2Et, benzene, reflux; 2) (EtO)3P, 170 °C",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "CCOC(=O)c1cc2ccccc2[nH]1"
+        ],
+        "pred_top1": "Nc1ccccc1C=O",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B017",
+        "tier": "B",
+        "n_mech_steps": 4,
+        "conditions": "n-Bu3SnH, AIBN (cat), benzene, reflux",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "C=C1CCC2CC3CC(C)(C)CC3C12C"
+        ],
+        "pred_top1": "C#CCCC1CC(CC(C)(C)C)C=C1C",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B039",
+        "tier": "B",
+        "n_mech_steps": 5,
+        "conditions": "Pb(OAc)4, Cu(OAc)2, benzene, reflux",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "C1=CCCCC1"
+        ],
+        "pred_top1": "O=C(OC(=O)C1CCCCC1)C1CCCCC1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B003",
+        "tier": "B",
+        "n_mech_steps": 8,
+        "conditions": "NH2NH2, AcOH (cat), EtOH, rt",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "OC1C=CCCC1"
+        ],
+        "pred_top1": "O=C1C=CCCC1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_A066",
+        "tier": "A",
+        "n_mech_steps": 3,
+        "conditions": "630 °C, 12 mmHg",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "O=C1Cc2ccccc21"
+        ],
+        "pred_top1": "CC1=CC2=CC=C1C2=O",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B071",
+        "tier": "B",
+        "n_mech_steps": 6,
+        "conditions": "n-Bu3SnH, AIBN, benzene, reflux",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "CC1CCC2(O)CCCC12"
+        ],
+        "pred_top1": "CCCCC12CCC(O)C1O2",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B049",
+        "tier": "B",
+        "n_mech_steps": 9,
+        "conditions": "1) CBr4 (1 eq), Ph3P (2 eq), CH2Cl2, 0 °C; 2) n-BuLi (2 eq), THF, -78 °C to rt; 3) H2O",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "C#CCCCCCCC"
+        ],
+        "pred_top1": "CCCCCCCC(O)C(C=O)CCCCCC",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C011",
+        "tier": "C",
+        "n_mech_steps": 4,
+        "conditions": "1,4-cyclohexadiene, PhCl, 190 °C",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "COC(=O)CC1CCc2ccc3ccccc3c21"
+        ],
+        "pred_top1": "C=Cc1ccccc1C#CCCC=CC(=O)O",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B077",
+        "tier": "B",
+        "n_mech_steps": 11,
+        "conditions": "1) Cl3CCO2H, Cl3CCO2Na, DMF, rt; 2) Ac2O, rt; 3) Zn, AcOH, 60 °C; 4) MeLi, THF, -10 °C; 5) H3O+",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "C#CC1CC1"
+        ],
+        "pred_top1": "C1=COCC1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B095",
+        "tier": "B",
+        "n_mech_steps": 8,
+        "conditions": "1) 1,3-dithiane, 20 °C; 2) n-BuLi, THF, -78 °C; 3) HgCl2, MeCN-H2O, reflux",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "C=C1CCCCC1C=O"
+        ],
+        "pred_top1": "C=C1CCCCC1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B019",
+        "tier": "B",
+        "n_mech_steps": 9,
+        "conditions": "1) CC(Cl)OC(=O)Cl, CH2Cl2, -7 °C; 2) MeOH, reflux",
+        "orig_reagent_smiles": [
+          "CC(Cl)OC(=O)Cl"
+        ],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "[Cl-].c1ccc2c(c1)C[NH2+]C2"
+        ],
+        "pred_top1": "c1ccc2c(c1)CNC2",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C024",
+        "tier": "C",
+        "n_mech_steps": 6,
+        "conditions": "1) PhSeBr; i-Pr2NEt, MeCN, 0 °C; 2) NaIO4, NaHCO3, MeOH-H2O, rt; 3) hexylamine, MgSO4, toluene, reflux",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "CC1CCCC=CCCC(=O)O1"
+        ],
+        "pred_top1": "C=CC(=O)CCCC(C)O",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B007",
+        "tier": "B",
+        "n_mech_steps": 7,
+        "conditions": "1) KOAc, Ac2O, reflux; 2) aq HCl, reflux",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "O=C(O)C=Cc1ccco1"
+        ],
+        "pred_top1": "OCc1ccco1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B051",
+        "tier": "B",
+        "n_mech_steps": 10,
+        "conditions": "AcOH, MeOH-H2O, 35 °C",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "COC(=O)C1Cc2cc(O)c(O)cc2C(Cc2ccc(OC)c(OC)c2)N1"
+        ],
+        "pred_top1": "COC(=O)C(Cc1ccc(O)c(O)c1)NC(=O)C1OC1c1ccc(OC)c(OC)c1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C062",
+        "tier": "C",
+        "n_mech_steps": 10,
+        "conditions": "1) C[Si](C)(C)C=CCO, TsOH, benzene; 2) decalin, 175 °C; 3) EtAlCl2, CH2Cl2, -78 °C",
+        "orig_reagent_smiles": [
+          "C[Si](C)(C)C=CCO"
+        ],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "O=C1CCCCC12C=CCC2O"
+        ],
+        "pred_top1": "C[Si](C)(C)C=CCOC=C1CCCCC1=O",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C106",
+        "tier": "C",
+        "n_mech_steps": 6,
+        "conditions": "toluene, 110 °C",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "OCC1=C2C3COCC3C(c3ccccc3)C2CC1"
+        ],
+        "pred_top1": "N=CC(=O)CCC=CCOCC=Cc1ccccc1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B040",
+        "tier": "B",
+        "n_mech_steps": 3,
+        "conditions": "COC(=O)CC(=O)OC, Pd(PPh3)4, THF",
+        "orig_reagent_smiles": [
+          "COC(=O)CC(=O)OC"
+        ],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "COC(=O)C(C(=O)OC)C1C=CC(O)C1"
+        ],
+        "pred_top1": "COC(=O)C(C(=O)OC)C1C=CCC1O",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B118",
+        "tier": "B",
+        "n_mech_steps": 4,
+        "conditions": "n-Bu3SnCl (cat), NaBH3CN, AIBN, t-BuNC, t-BuOH, reflux",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "CCOC1CC2C(C#N)CCC2O1"
+        ],
+        "pred_top1": "CCOC1CC2CCC1C2",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C003",
+        "tier": "C",
+        "n_mech_steps": 4,
+        "conditions": "TiCl4, CH2Cl2, -78 °C",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "CCC1C(=O)C2(C)C(CCC3(C)c4ccccc4CCC32)C1C"
+        ],
+        "pred_top1": "CC=C(CC)C(=C=CCCC(C)=CCCc1ccccc1)OC",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B060",
+        "tier": "B",
+        "n_mech_steps": 5,
+        "conditions": "Ac2O, reflux",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "C=C1CCCN(C)C1=O"
+        ],
+        "pred_top1": "CN1CCCC(CO)C1",
+        "top1": 0,
+        "top4": 1,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B012",
+        "tier": "B",
+        "n_mech_steps": 4,
+        "conditions": "NaNH2, liq NH3, -78 °C",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "N#CC1Cc2ccccc21"
+        ],
+        "pred_top1": "NCCCc1ccccc1Cl",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B120",
+        "tier": "B",
+        "n_mech_steps": 5,
+        "conditions": "C1=CCCC=C1, NMO, Et3N, CH2Cl2, rt",
+        "orig_reagent_smiles": [
+          "C1=CCCC=C1"
+        ],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "O=C(c1ccccc1)N1OC2C=CC1CC2"
+        ],
+        "pred_top1": "c1ccc(-c2cc3ccccc3o2)cc1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_A064",
+        "tier": "A",
+        "n_mech_steps": 2,
+        "conditions": "200 °C",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "COC(=O)c1ccccc1C(=O)OC"
+        ],
+        "pred_top1": "COC(=O)c1c(C(=O)OC)c2ccccc2oc1=O",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C060",
+        "tier": "C",
+        "n_mech_steps": 5,
+        "conditions": "Pd2(dba)3-CHCl3 (2.5 mol%), DPPE, MECOCH2CO2Me, THF, rt, silica gel",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "COC(=O)c1c(C)oc(C)c1C"
+        ],
+        "pred_top1": "CC(=O)C1(C)CO1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B061",
+        "tier": "B",
+        "n_mech_steps": 4,
+        "conditions": "CCOP(=O)(C#N)OCC, Et3N, DMF, rt",
+        "orig_reagent_smiles": [
+          "CCOP(=O)(C#N)OCC"
+        ],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "CC(C)CCCCCCCCCCCC(O)CC(=O)NCC(=O)OC(C)(C)C"
+        ],
+        "pred_top1": "CC(C)CCCCCCCCCCCC(O)CC(=O)NCC(=O)OC(C)(C)C",
+        "top1": 1,
+        "top4": 1,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C067",
+        "tier": "C",
+        "n_mech_steps": 4,
+        "conditions": "TiCl4-(THF)2 (cat), i-Pr2NEt, CH2Cl2, rt",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "C=CC(C)C(C)C(=O)N1CCOCC1"
+        ],
+        "pred_top1": "CC=CC[N+]1(C(=O)CC)CCOCC1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C101",
+        "tier": "C",
+        "n_mech_steps": 4,
+        "conditions": "hv, toluene",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "C=C(C=Cc1ccc2sccc2c1)OC"
+        ],
+        "pred_top1": "COc1ccc(CCc2cccs2)cc1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_A034",
+        "tier": "A",
+        "n_mech_steps": 7,
+        "conditions": "POCl3, toluene, reflux",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "COc1cc2c(cc1OC)C(C)=NCC2"
+        ],
+        "pred_top1": "COc1ccc(CCN)cc1OC",
+        "top1": 0,
+        "top4": 1,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B103",
+        "tier": "B",
+        "n_mech_steps": 7,
+        "conditions": "1) S=C(n1ccnc1)n1ccnc1, toluene, reflux; 2) (MeO)3P, reflux",
+        "orig_reagent_smiles": [
+          "S=C(n1ccnc1)n1ccnc1"
+        ],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "C(=Cc1ccccc1)c1ccccc1"
+        ],
+        "pred_top1": "S=C1OC(c2ccccc2)C(c2ccccc2)O1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C008",
+        "tier": "C",
+        "n_mech_steps": 5,
+        "conditions": "toluene, 110 °C",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "COc1cc(C)cc(C2OCCCO2)c1-c1cc(OC)c2c(OCc3ccccc3)cccc2c1O"
+        ],
+        "pred_top1": "C=C(c1c(C)cc(C)cc1OC)C1(O)c2cccc(OCc3ccccc3)c2C1(OC)OC",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B101",
+        "tier": "B",
+        "n_mech_steps": 5,
+        "conditions": "Ph3P, toluene, reflux",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "c1ccc(C2NC2c2ccccc2)cc1"
+        ],
+        "pred_top1": "NC(c1ccccc1)C(O)c1ccccc1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C025",
+        "tier": "C",
+        "n_mech_steps": 7,
+        "conditions": "HgCl2, H2O-acetone, reflux",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "CC(=O)OC1C(=O)CC(O)C(OCc2ccccc2)C1OCc1ccccc1"
+        ],
+        "pred_top1": "COC1OC(=O)CC(OCc2ccccc2)C1OCc1ccccc1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_A015",
+        "tier": "A",
+        "n_mech_steps": 10,
+        "conditions": "1) PCl5, Et2O, 5°C; 2) H2O",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "N#CCCCCCCC=O"
+        ],
+        "pred_top1": "COC1CCCCCCNC1=O",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      }
+    ],
+    "deterministic_with_cond": [
+      {
+        "id": "BLIND_C_C031",
+        "tier": "C",
+        "n_mech_steps": 6,
+        "conditions": "CC(C)N=C=NC(C)C, benzene, reflux, C1=CCCC=CCC1",
+        "orig_reagent_smiles": [
+          "CC(C)N=C=NC(C)C",
+          "C1=CCCC=CCC1"
+        ],
+        "parsed_l5_reagents": "CC(C)N=C=NC(C)C.C1=CCCC=CCC1",
+        "ground_truth": [
+          "c1ccc(C23SC4(c5ccccc5)C5CCC4C2CCC53)cc1"
+        ],
+        "pred_top1": "O=c1oc(-c2ccccc2)c(-c2ccccc2)s1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C095",
+        "tier": "C",
+        "n_mech_steps": 5,
+        "conditions": "TMSOTf, toluene, rt",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "C[Si](C)(C)OS(=O)(=O)C(F)(F)F",
+        "ground_truth": [
+          "CC1=C2C(C1)C(O[Si](C)(C)C)CC1(C)CCC(C)(C)C21"
+        ],
+        "pred_top1": "CC1(C)CCC2(C)CC3C([O+]3[Si-](C)(C)(C)OS(=O)(=O)C(F)(F)F)C3(C)CC3C12",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C023",
+        "tier": "C",
+        "n_mech_steps": 9,
+        "conditions": "1) LiI, EtOAc, reflux; 2) Ac2O, 70 to 125 °C",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "C.CC(=O)OC(C)=O",
+        "ground_truth": [
+          "CC1CC(=O)c2cc3n(c2C1)CCC3"
+        ],
+        "pred_top1": "COC(=O)C1CCCN1C(CC(C)CC(=O)C#C[Si](C)(C)C)(OC(C)=O)OC(C)=O",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B109",
+        "tier": "B",
+        "n_mech_steps": 4,
+        "conditions": "Cl[Ru](Cl)(=Cc1ccccc1)(P(C1CCCCC1)(C1CCCCC1)C1CCCCC1)(P(C1CCCCC1)(C1CCCCC1)C1CCCCC1), CH2Cl2, reflux",
+        "orig_reagent_smiles": [
+          "[Cl][Ru]([Cl])(=[CH]c1ccccc1)([PH](C1CCCCC1)(C1CCCCC1)C1CCCCC1)[PH](C1CCCCC1)(C1CCCCC1)C1CCCCC1"
+        ],
+        "parsed_l5_reagents": "[Cl][Ru]([Cl])(=[CH]c1ccccc1)([PH](C1CCCCC1)(C1CCCCC1)C1CCCCC1)[PH](C1CCCCC1)(C1CCCCC1)C1CCCCC1",
+        "ground_truth": [
+          "C=C(C(=O)OC)C1=CCCCC2C(=O)CCC12"
+        ],
+        "pred_top1": "COC(=O)C#CC1CCC2=C(CCCC2)O1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_A073",
+        "tier": "A",
+        "n_mech_steps": 5,
+        "conditions": "1) NaH, THF, PhSeCl, 0 °C; 2) aq H2O2, CH2Cl2, rt",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "C.OO.[H-].[Na+]",
+        "ground_truth": [
+          "CC(=O)C1=CCCCC1=O"
+        ],
+        "pred_top1": "CC(=O)C1(O)CCCCC1=O",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B058",
+        "tier": "B",
+        "n_mech_steps": 9,
+        "conditions": "1) I2, MeCN-H2O, rt; 2) KOH, DMF, 60 °C; 3) MeI, rt",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "C.[K+].[OH-].CI.II",
+        "ground_truth": [
+          "COC(=O)C1CC2OC1C1OC21"
+        ],
+        "pred_top1": "COC(=O)C1(C)CC2C=CC1O2",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_A037",
+        "tier": "A",
+        "n_mech_steps": 8,
+        "conditions": "1) HCl, NaNO2, H2O, 0 °C; 2) PhNMe2, 0 °C",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "C.O=N[O-].[Na+].Cl",
+        "ground_truth": [
+          "CN(C)c1ccc(N=Nc2ccccc2C(=O)O)cc1"
+        ],
+        "pred_top1": "O=C(O)c1ccccc1Cl",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B086",
+        "tier": "B",
+        "n_mech_steps": 3,
+        "conditions": "1) B2H6, THF; 2) aq NaOH, reflux",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "[Na+].[OH-]",
+        "ground_truth": [
+          "CC1=CCCCC=CCCC1"
+        ],
+        "pred_top1": "CC12C=CCCC1=CCCC2",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C084",
+        "tier": "C",
+        "n_mech_steps": 7,
+        "conditions": "1) [C-]#[N+]Cc1ccccc1, C#CC(=O)O, MeOH, toluene; 2) reflux",
+        "orig_reagent_smiles": [
+          "[C-]#[N+]Cc1ccccc1",
+          "C#CC(=O)O"
+        ],
+        "parsed_l5_reagents": "[C-]#[N+]Cc1ccccc1.C#CC(=O)O",
+        "ground_truth": [
+          "O=C(NCc1ccccc1)C1c2ccc(NS(=O)(=O)c3ccccc3[N+](=O)[O-])cc2C(=O)N1Cc1ccccc1"
+        ],
+        "pred_top1": "O=C(O)c1ccn(Cc2ccccc2)c1-c1cccn1S(=O)(=O)c1ccccc1[N+](=O)[O-]",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B107",
+        "tier": "B",
+        "n_mech_steps": 7,
+        "conditions": "SmI2 (4 eq), THF-HMPA, 0 °C to rt",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "C",
+        "ground_truth": [
+          "CC1COCC2(C)CCCC12O"
+        ],
+        "pred_top1": "COC(=O)C1(C)CCCC1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B089",
+        "tier": "B",
+        "n_mech_steps": 6,
+        "conditions": "aq NaOCl, Et3N, CH2Cl2, 0 °C",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "C.CCN(CC)CC",
+        "ground_truth": [
+          "c1ccc(C2=NOC(c3ccccc3)C2)cc1"
+        ],
+        "pred_top1": "c1ccc(C2=NOC(c3ccccc3)C2)cc1",
+        "top1": 1,
+        "top4": 1,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B125",
+        "tier": "B",
+        "n_mech_steps": 6,
+        "conditions": "1) ClCH2COPh, K2CO3, THF, rt; 2) hv, cyclopentadiene, CH2Cl2, rt",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "O=C([O-])[O-].[K+]",
+        "ground_truth": [
+          "C1=CC2CC1SC2c1ccccc1"
+        ],
+        "pred_top1": "c1ccc(CSCc2ccccc2)cc1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B005",
+        "tier": "B",
+        "n_mech_steps": 5,
+        "conditions": "NaCN (cat), DMF, 35 °C",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "C.[C-]#N.[Na+]",
+        "ground_truth": [
+          "N#CCCC(=O)c1cccnc1"
+        ],
+        "pred_top1": "N#CCCC(=O)c1cccnc1",
+        "top1": 1,
+        "top4": 1,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C050",
+        "tier": "C",
+        "n_mech_steps": 7,
+        "conditions": "1) P(C1=CC=CC=C1)(C1=CC=CC=C1)(C1=CC=CC=C1)C#CN, EDCI, CH2Cl2, rt; 2) benzene, PhMgBr, THF, -60 °C",
+        "orig_reagent_smiles": [
+          "NC#C[PH](c1ccccc1)(c1ccccc1)c1ccccc1",
+          "COc1ccc(CCN)cc1Br"
+        ],
+        "parsed_l5_reagents": "COc1ccc(CCN)cc1Br.NC#C[PH](c1ccccc1)(c1ccccc1)c1ccccc1.C.[Br][Mg][c]1ccccc1.CCN=C=NCCCN(C)C",
+        "ground_truth": [
+          "COc1ccc(CCNC(=O)C(=O)Cc2cc(Br)c(OC)c(Br)c2)cc1Br"
+        ],
+        "pred_top1": "COc1ccc(CCNC(=O)Cc2cc(Br)c(OC)c(Br)c2)cc1Br",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_A058",
+        "tier": "A",
+        "n_mech_steps": 6,
+        "conditions": "1) ClCO2Et, Et3N, acetone, 0 °C; 2) NaN3, H2O, toluene, reflux",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "C.CCN(CC)CC",
+        "ground_truth": [
+          "O=C=NC1(c2ccccc2)CCCC1"
+        ],
+        "pred_top1": "O=C([O-])C1(c2ccccc2)CCCC1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C072",
+        "tier": "C",
+        "n_mech_steps": 6,
+        "conditions": "1) H2C=CHCN, MeOH; 2) H2C=CHCH2Br, NaH, THF; 3) mCPBA, CH2Cl2; 4) MeOH, heat; 5) H2, Pd/C, MeOH",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "O=C(OO)c1cccc(Cl)c1.[H-].[Na+].[H][H].[Pd]",
+        "ground_truth": [
+          "CC1COCC2CCCN12"
+        ],
+        "pred_top1": "O=C(O)c1cccc(Cl)c1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C090",
+        "tier": "C",
+        "n_mech_steps": 5,
+        "conditions": "(HCHO)n, Na2SO4, MeCN, reflux",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "CC=C1CN2CCC3(c4ccccc4N4CN(C)C(=O)N(C)C4)C(=O)CC1CC23"
+        ],
+        "pred_top1": "C=C(c1ccccc1N1CN(C)C(=O)N(C)C1)C1(O)CC2CC1NCC2=O",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_A053",
+        "tier": "A",
+        "n_mech_steps": 11,
+        "conditions": "1) HCHO, HCO2H, H2O, reflux; 2) aq H2O2, MeOH, heat 160 °C",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "C.OO",
+        "ground_truth": [
+          "C=C1CCCC1"
+        ],
+        "pred_top1": "NCC1(O)CCCC1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C016",
+        "tier": "C",
+        "n_mech_steps": 8,
+        "conditions": "1) TMSCHN2, n-BuLi, DME-hexane; 2) silica gel",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "[Li][CH2]CCC",
+        "ground_truth": [
+          "Cc1cc(CCO)oc1C"
+        ],
+        "pred_top1": "C=C([O-])C1(C)OCCCO1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C044",
+        "tier": "C",
+        "n_mech_steps": 9,
+        "conditions": "1) NaOMe, MeOH, reflux; 2) Meldrum's acid, EDDA (cat), Na2SO4, MeCN, 20 °C; 3) reflux",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "C.C[O-].[Na+]",
+        "ground_truth": [
+          "COc1ccc2c(c1)CCC1C2CCC2(C)C3CC(=O)OC(C3)CC12"
+        ],
+        "pred_top1": "COCC1CC2C3CCc4cc(OC)ccc4C3CCC2(C)C1O",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C063",
+        "tier": "C",
+        "n_mech_steps": 8,
+        "conditions": "1) NBS, BaCO3, CHCl3, reflux; 2) activated Zn, i-PrOH-H2O, reflux",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "ClC(Cl)Cl.O=C1CCC(=O)N1Br.[Zn]",
+        "ground_truth": [
+          "C=CC(OC(=O)c1ccccc1)C1(C)CCCC(=O)C1O"
+        ],
+        "pred_top1": "COC1OC2COC(c3ccccc3)OC2C2(C)CCCC12",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C083",
+        "tier": "C",
+        "n_mech_steps": 8,
+        "conditions": "1) KHDMS, Et2O, -78 °C; 2) O3, CH2Cl2; 3) Ph3P; 4) TsOH, benzene",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "C.Cc1ccc(S(=O)(=O)O)cc1.O=[O+][O-]",
+        "ground_truth": [
+          "COc1ccc(C2(CCOCc3ccccc3)C=CC(=O)CC2)cc1OC"
+        ],
+        "pred_top1": "COc1ccc(C(CCOCc2ccccc2)CCC(=O)CCl)cc1OC",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C086",
+        "tier": "C",
+        "n_mech_steps": 6,
+        "conditions": "t-BuOK, THF, rt, reflux",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "CC(C)(C)[O-].[K+]",
+        "ground_truth": [
+          "CCOC1=CCCC(P(=O)(c2ccccc2)c2ccccc2)C(c2ccccc2)C1"
+        ],
+        "pred_top1": "CCOC(=O)CC(c1ccccc1)C1CCC[PH]1(c1ccccc1)c1ccccc1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B047",
+        "tier": "B",
+        "n_mech_steps": 10,
+        "conditions": "1) Me2NCH(OMe)2, pyrrolidine, DMF, 110 °C; 2) Raney Ni, NH2NH2, THF-MeOH, rt to 50 °C",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "C.NN.[Ni]",
+        "ground_truth": [
+          "c1ccc(COc2cccc3[nH]ccc23)cc1"
+        ],
+        "pred_top1": "Cc1c(N)cccc1OCc1ccccc1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B020",
+        "tier": "B",
+        "n_mech_steps": 4,
+        "conditions": "1) Me3SiI, CH2Cl2, reflux; 2) MeOH, rt",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "CCCCCC1CCCC(CC(=O)OC)N1"
+        ],
+        "pred_top1": "CCCCCC1CCCC(CC(=O)OC)N1",
+        "top1": 1,
+        "top4": 1,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B010",
+        "tier": "B",
+        "n_mech_steps": 2,
+        "conditions": "[CH2-][N+]#N, Et2O, rt",
+        "orig_reagent_smiles": [
+          "[CH2-][N+]#N"
+        ],
+        "parsed_l5_reagents": "[CH2-][N+]#N",
+        "ground_truth": [
+          "COC(=O)CC(C)c1ccccc1"
+        ],
+        "pred_top1": "CC(CC(=O)[O-])c1ccccc1",
+        "top1": 0,
+        "top4": 1,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_A001",
+        "tier": "A",
+        "n_mech_steps": 4,
+        "conditions": "1) NaOH, H2O, reflux; 2) aq HCl",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "[Na+].[OH-].Cl",
+        "ground_truth": [
+          "O=C(O)c1cccc([N+](=O)[O-])c1"
+        ],
+        "pred_top1": "O=C(O)c1cccc([N+](=O)[O-])c1",
+        "top1": 1,
+        "top4": 1,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B027_a",
+        "tier": "B",
+        "n_mech_steps": 3,
+        "conditions": "230 °C, 102 mmHg",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "C",
+        "ground_truth": [
+          "O=C1CCC2CC3C=CC2C1C3"
+        ],
+        "pred_top1": "C=CCCC(=O)C1CC2C=CC1O2",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B088",
+        "tier": "B",
+        "n_mech_steps": 6,
+        "conditions": "C1CCNC1, toluene, MS 4A, reflux",
+        "orig_reagent_smiles": [
+          "C1CCNC1"
+        ],
+        "parsed_l5_reagents": "C1CCNC1",
+        "ground_truth": [
+          "c1cc2c(cn1)C1CCC2C1"
+        ],
+        "pred_top1": "C1=C(c2nccnn2)C2CCC1C2",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C094",
+        "tier": "C",
+        "n_mech_steps": 7,
+        "conditions": "1) t-BuOK, t-BuOH, -5 °C to rt; 2) O3, NaHCO3, MeOH-CH2Cl2, -70 °C; 3) Ac2O, Et3N, DMAP, benzene, reflux",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "C.CC(C)(C)[O-].[K+].O=C([O-])O.[Na+].CCN(CC)CC.CC(=O)OC(C)=O.O=[O+][O-].CN(C)c1ccncc1",
+        "ground_truth": [
+          "C=C1C(C)(C)C=CC(=O)C1(C)CC(=O)OC"
+        ],
+        "pred_top1": "C=C(C=O)C1CC(=O)C(C)=C(C)C1(C)C",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C087",
+        "tier": "C",
+        "n_mech_steps": 8,
+        "conditions": "CO, Pd(PPh3)4, K2CO3, n-Bu4NBr, Bicyclopropylidene, MeCN, 70-80 °C",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "CO.C.O=C([O-])[O-].[K+].c1ccc(P(c2ccccc2)c2ccccc2)cc1.c1ccc([P](c2ccccc2)(c2ccccc2)[Pd]([P](c2ccccc2)(c2ccccc2)c2ccccc2)([P](c2ccccc2)(c2ccccc2)c2ccccc2)[P](c2ccccc2)(c2ccccc2)c2ccccc2)cc1.[Pd]",
+        "ground_truth": [
+          "Cc1ccc(S(=O)(=O)N2c3ccccc3C(=O)C23CCC(=O)C32CC2)cc1"
+        ],
+        "pred_top1": "Cc1ccc(S(=O)(=O)n2c3ccccc3c3ccccc32)cc1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C043",
+        "tier": "C",
+        "n_mech_steps": 6,
+        "conditions": "Sml2, HMPA, t-BuOH, THF, 0 °C",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "C",
+        "ground_truth": [
+          "C=C1COC2CC(C)(O)C(=C)CC12"
+        ],
+        "pred_top1": "C#CCOC(CC(C)=O)C1CC1C",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B104",
+        "tier": "B",
+        "n_mech_steps": 4,
+        "conditions": "Me3SiI (2 eq), CCl4, rt",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "CCCCCCCCC=CCCCCCCCC"
+        ],
+        "pred_top1": "CCCCCCCCC(=O)CCCCCCCC",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B070",
+        "tier": "B",
+        "n_mech_steps": 4,
+        "conditions": "NaH, DMF-dioxane, rt",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "[H-].[Na+]",
+        "ground_truth": [
+          "COC(=O)CC(=O)c1ccccc1"
+        ],
+        "pred_top1": "COC(=O)c1c(-c2ccccc2)noc1-c1ccccc1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_A043",
+        "tier": "A",
+        "n_mech_steps": 5,
+        "conditions": "1) (COCl)2, CH2Cl2, -50 °C; 2) CH2Cl2, -50 °C; 3) Et3N, -50 °C to rt",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "C.O=C(Cl)C(=O)Cl.CCN(CC)CC",
+        "ground_truth": [
+          "C[S+](C)Cl"
+        ],
+        "pred_top1": "C[S+](C)OC(=O)C(=O)Cl",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C069",
+        "tier": "C",
+        "n_mech_steps": 7,
+        "conditions": "1) ZnCl2, hv, CO, THF; 2) I2, MeCN, rt",
+        "orig_reagent_smiles": [
+          "CO"
+        ],
+        "parsed_l5_reagents": "CO.[Cl][Zn][Cl].II",
+        "ground_truth": [
+          "COC1(C)CC(I)C2CCCN2C1=O"
+        ],
+        "pred_top1": "c1ccc(CN2CCCC2C2CC2)cc1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_A021",
+        "tier": "A",
+        "n_mech_steps": 5,
+        "conditions": "1) NaH, DMSO, rt; 2) H3O+",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "[OH3+].[H-].[Na+]",
+        "ground_truth": [
+          "CCOC(=O)C1CCCC1=O"
+        ],
+        "pred_top1": "CCOC(=O)C1CCCC1=O",
+        "top1": 1,
+        "top4": 1,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_A075",
+        "tier": "A",
+        "n_mech_steps": 4,
+        "conditions": "C=CC(=O)OC, Pd(OAc)2 (cat), Ph3P (cat), Et3N, 150 °C",
+        "orig_reagent_smiles": [
+          "C=CC(=O)OC"
+        ],
+        "parsed_l5_reagents": "C=CC(=O)OC.C.CCN(CC)CC.CC(=O)[O][Pd][O]C(C)=O.[Pd]",
+        "ground_truth": [
+          "COC(=O)C=Cc1cc(C(C)C)ccc1C(C)C"
+        ],
+        "pred_top1": "COC(=O)C=Cc1cc(C(C)C)ccc1C(C)C",
+        "top1": 1,
+        "top4": 1,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B029_a",
+        "tier": "B",
+        "n_mech_steps": 4,
+        "conditions": "1) HCHO, toluene, 0 °C to rt; 2) 110 °C",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "C",
+        "ground_truth": [
+          "C1CC2CON(C1)C2"
+        ],
+        "pred_top1": "C1CCONC1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C051",
+        "tier": "C",
+        "n_mech_steps": 15,
+        "conditions": "1) O=C1CCC(=O)O1, AcCl, toluene, reflux; 2) NaBH4, H2SO4, EtOH, -30 °C; 3) Me3SiCH2MgCl (2 eq), THF, CeCl3; 4) aq HCl",
+        "orig_reagent_smiles": [
+          "O=C1CCC(=O)O1"
+        ],
+        "parsed_l5_reagents": "O=C1CCC(=O)O1.C.[BH4-].[Na+].O=S(=O)(O)O.CC(=O)Cl.Cl",
+        "ground_truth": [
+          "C=C1CC(CCC)N2C(=O)CCC2C1"
+        ],
+        "pred_top1": "CCCC(CC(=O)OCC)NC(=O)CCC(=O)O",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_A012",
+        "tier": "A",
+        "n_mech_steps": 11,
+        "conditions": "1) DMF, POCl3, 0°C then Δ; 2) H2O",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "O=P(Cl)(Cl)Cl",
+        "ground_truth": [
+          "CN(C)c1ccc(C=O)cc1"
+        ],
+        "pred_top1": "CN(C)c1ccc(P(=O)(Cl)Cl)cc1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B037",
+        "tier": "B",
+        "n_mech_steps": 4,
+        "conditions": "NaOAc, Ac2O, reflux",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "CC(=O)OC(C)=O",
+        "ground_truth": [
+          "CCCCCC(OC(C)=O)Sc1ccccc1"
+        ],
+        "pred_top1": "CCCCCCS(=O)Oc1ccccc1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B090",
+        "tier": "B",
+        "n_mech_steps": 4,
+        "conditions": "2 eq PhN=C=O, Et3N, benzene, rt to 80 °C",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "C.CCN(CC)CC",
+        "ground_truth": [
+          "CC(=O)OC1CC(C)=NO1"
+        ],
+        "pred_top1": "CC(=O)OCC=C(C)[N+](=O)[O-]",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B085",
+        "tier": "B",
+        "n_mech_steps": 8,
+        "conditions": "H2SO4, Ac2O, -20 °C to rt",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "C.O=S(=O)(O)O.CC(=O)OC(C)=O",
+        "ground_truth": [
+          "CC1(C)C2CCC1(CS(=O)(=O)O)C(=O)C2"
+        ],
+        "pred_top1": "CC(=O)C1C(=O)C2(C)CCC1C2(C)C",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C104",
+        "tier": "C",
+        "n_mech_steps": 5,
+        "conditions": "Ac2O (10 eq), NaOAc (2 eq), reflux",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "CC(=O)OC(C)=O",
+        "ground_truth": [
+          "CCOC(=O)c1cc(OC(C)=O)c(-c2ccc(OC)c(OC)c2)c(OC(C)=O)c1"
+        ],
+        "pred_top1": "CCOC(=O)c1cc(OC(C)=O)c2cc(OC)c(OC)cc2c1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C049",
+        "tier": "C",
+        "n_mech_steps": 6,
+        "conditions": "1) LDA, TBSCl, HMPA, THF; 2) O3, CH2Cl2, rt; 3) H2, Pd/C, EtOH, rt",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "CC(C)[N-]C(C)C.[Li+].[H][H].O=[O+][O-].[Pd]",
+        "ground_truth": [
+          "CC1CCC(C(C)(C)O)C1O"
+        ],
+        "pred_top1": "CC(C)=CCCC(C)CC(=O)O",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C097",
+        "tier": "C",
+        "n_mech_steps": 10,
+        "conditions": "1) Br2, CHCl3, rt; 2) AgNO3, MeOH, reflux; 3) TFAA, DMSO, CH2Cl2, -78 °C to rt",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "C.ClC(Cl)Cl.BrBr",
+        "ground_truth": [
+          "COC(=O)C1C2C=CC(C2=O)C1C(=O)OC"
+        ],
+        "pred_top1": "COC(=O)C1C2C=CC(C2)C1C(=O)OC",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_A061",
+        "tier": "A",
+        "n_mech_steps": 6,
+        "conditions": "1) CHBr3, t-BuOK, -15 °C to rt, pentane; 2) MeLi, Et2O, -40 °C",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "C.CC(C)(C)[O-].[K+].[Li][CH3]",
+        "ground_truth": [
+          "C1=CCCCCCCC=1"
+        ],
+        "pred_top1": "CC1C=CCCCCC1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C013",
+        "tier": "C",
+        "n_mech_steps": 6,
+        "conditions": "1) t-BuOOH, VO(acac)2, CH2Cl2, -30 °C; 2) toluene, 110 °C",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "C",
+        "ground_truth": [
+          "COCCOCOCC1C=CC2C(C(=O)C(O)C2(C)C)C1C=O"
+        ],
+        "pred_top1": "COCCOCOCC=CC=CC(C)(C)C(=O)c1ccco1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_A057",
+        "tier": "A",
+        "n_mech_steps": 8,
+        "conditions": "NaOCl, NaOH, H2O, 50 °C",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "C.[Na+].[OH-]",
+        "ground_truth": [
+          "COc1ccc(N)cc1OC"
+        ],
+        "pred_top1": "COc1ccc(C(=O)O)cc1OC",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B126",
+        "tier": "B",
+        "n_mech_steps": 4,
+        "conditions": "rhodium(II) mandelate, CH2Cl2, reflux",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "CC(=O)OC1=CC(C)=C2CCC(=O)C2(C)C=C1"
+        ],
+        "pred_top1": "CC(=O)Oc1ccc(CCC(=O)C(C)(I)[N+]#N)c(C)c1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C048",
+        "tier": "C",
+        "n_mech_steps": 6,
+        "conditions": "1) COC(=O)N=S=O, benzene, 0 °C; 2) PhMgBr, THF, -60 °C; 3) (Me2N)3P, -78 °C",
+        "orig_reagent_smiles": [
+          "COC(=O)N=S=O"
+        ],
+        "parsed_l5_reagents": "COC(=O)N=S=O.C.[Br][Mg][c]1ccccc1",
+        "ground_truth": [
+          "O=C1NC2CC=CC2O1"
+        ],
+        "pred_top1": "COC(=O)NC1C=CC=C1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B094",
+        "tier": "B",
+        "n_mech_steps": 5,
+        "conditions": "1) NaH, THF, rt; 2) C=C[SH2+]([O-])c1ccccc1; 3) decalin, 150 °C",
+        "orig_reagent_smiles": [
+          "C=C[SH2+]([O-])c1ccccc1"
+        ],
+        "parsed_l5_reagents": "C=C[SH2+]([O-])c1ccccc1.C.[H-].[Na+]",
+        "ground_truth": [
+          "C=C1C2CCC(C2)C1(C)CC=O"
+        ],
+        "pred_top1": "C=COCC1=C(C)C2CCC1C2",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_A051",
+        "tier": "A",
+        "n_mech_steps": 6,
+        "conditions": "1) NaH, THF, Δ; 2) CS2; 3) MeI; 4) n-Bu3SnH, AIBN, toluene, reflux",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "CC(C)(C#N)N=NC(C)(C)C#N.[H-].[Na+].CI",
+        "ground_truth": [
+          "O=C(c1ccccc1)N1CCCC2CCCCC21"
+        ],
+        "pred_top1": "COC1CCCC2C1CCCN2C(=O)c1ccccc1",
+        "top1": 0,
+        "top4": 1,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C001",
+        "tier": "C",
+        "n_mech_steps": 4,
+        "conditions": "NaOMe, MeOH, rt",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "C[O-].[Na+]",
+        "ground_truth": [
+          "COC(OC)(c1ccc(C(C)(C)C)cc1)C(C)O"
+        ],
+        "pred_top1": "COC(C)C(=O)c1ccc(C(C)(C)C)cc1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B067",
+        "tier": "B",
+        "n_mech_steps": 6,
+        "conditions": "1) DBU (cat), Cl3CCN, CH2Cl2; 2) TfOH (cat), Cyclohexane, CH2Cl2, rt",
+        "orig_reagent_smiles": [
+          "COC(=O)C(C)CO"
+        ],
+        "parsed_l5_reagents": "COC(=O)C(C)CO.C1CCC2=NCCCN2CC1",
+        "ground_truth": [
+          "COC(=O)C(C)COCc1ccccc1"
+        ],
+        "pred_top1": "COC(=O)C(C)COCc1ccccc1",
+        "top1": 1,
+        "top4": 1,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B082",
+        "tier": "B",
+        "n_mech_steps": 12,
+        "conditions": "1) NaNO2, aq HCl, 0 °C; 2) KOH, EtOH-H2O, 0 °C; 3) aq HCl, EtOH, 65 °C",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "C.O=N[O-].[Na+].[K+].[OH-].Cl",
+        "ground_truth": [
+          "COc1ccc([N+]#N)cc1"
+        ],
+        "pred_top1": "COc1ccc(NN)cc1",
+        "top1": 0,
+        "top4": 1,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B099",
+        "tier": "B",
+        "n_mech_steps": 5,
+        "conditions": "MeP(OEt)2, n-BuLi, THF, -78 °C",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "C.[Li][CH2]CCC",
+        "ground_truth": [
+          "CC1=CC(=O)CC1"
+        ],
+        "pred_top1": "CC(=O)CCC(C)=O",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C080",
+        "tier": "C",
+        "n_mech_steps": 7,
+        "conditions": "1) Et3N, benzene, reflux; 2) hv, CH2Cl2",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "CCN(CC)CC",
+        "ground_truth": [
+          "O=C1C2(CCCCC2)C(=O)C12CCCCC2"
+        ],
+        "pred_top1": "NC(=O)C1CCCCC1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B062",
+        "tier": "B",
+        "n_mech_steps": 6,
+        "conditions": "PCl5, POCl3, 100 °C",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "C.O=P(Cl)(Cl)Cl",
+        "ground_truth": [
+          "N#Cc1cccnc1Cl"
+        ],
+        "pred_top1": "N#Cc1cccnc1Cl",
+        "top1": 1,
+        "top4": 1,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C066",
+        "tier": "C",
+        "n_mech_steps": 8,
+        "conditions": "C=C[Mg]Br, THF, -40 °C",
+        "orig_reagent_smiles": [
+          "C=[CH][Mg][Br]"
+        ],
+        "parsed_l5_reagents": "C=[CH][Mg][Br].C",
+        "ground_truth": [
+          "Cc1cccc2cc[nH]c12"
+        ],
+        "pred_top1": "Cc1cccc2cc[nH]c12",
+        "top1": 1,
+        "top4": 1,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C036",
+        "tier": "C",
+        "n_mech_steps": 5,
+        "conditions": "NBS, MeOH, CH3CN",
+        "orig_reagent_smiles": [
+          "NBS"
+        ],
+        "parsed_l5_reagents": "NBS.O=C1CCC(=O)N1Br",
+        "ground_truth": [
+          "COC1OC(COCc2ccccc2)C(OCc2ccccc2)C(OCc2ccccc2)C1OCc1ccccc1"
+        ],
+        "pred_top1": "OC1OC(COCc2ccccc2)C(OCc2ccccc2)C(OCc2ccccc2)C1OCc1ccccc1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B028",
+        "tier": "B",
+        "n_mech_steps": 5,
+        "conditions": "t-BuOK, t-BuOH, 85 °C",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "C.CC(C)(C)[O-].[K+]",
+        "ground_truth": [
+          "CCSC1OC(CC)(CC)c2ccc(O)cc21"
+        ],
+        "pred_top1": "C#CCOC(CC)(CC)c1cc(CC#C)c(SCC)o1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_A040",
+        "tier": "A",
+        "n_mech_steps": 3,
+        "conditions": "COC(CC(=O)OC)OC, NaH, THF, 0 to 60 °C",
+        "orig_reagent_smiles": [
+          "COC(=O)CC(OC)OC"
+        ],
+        "parsed_l5_reagents": "COC(=O)CC(OC)OC.C.[H-].[Na+]",
+        "ground_truth": [
+          "COC(=O)C(C(=O)OC)c1ccccc1[N+](=O)[O-]"
+        ],
+        "pred_top1": "COC(=O)C(c1ccccc1[N+](=O)[O-])C(OC)OC",
+        "top1": 0,
+        "top4": 1,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C081",
+        "tier": "C",
+        "n_mech_steps": 3,
+        "conditions": "TiCl4, CH2Cl2, -75 to 0 °C",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "C.[Cl][Ti]([Cl])([Cl])[Cl]",
+        "ground_truth": [
+          "C=C(C)C1CC(=O)C2(C)C(C)=C([Si](C)(C)C)CC2C1"
+        ],
+        "pred_top1": "C=C(C)C1CC=C(C)C(=[O+][Ti-]([Cl])([Cl])([Cl])[Cl])C1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B112",
+        "tier": "B",
+        "n_mech_steps": 8,
+        "conditions": "1) O=S(SCCCSS(C1=CC=C(C)C=C1)(=O)=O)(C2=CC=C(C)C=C2)=O, Et3N, MeCN, reflux; 2) aq HCl, 50 °C",
+        "orig_reagent_smiles": [
+          "Cc1ccc(S(=O)(=O)SCCCSS(=O)(=O)c2ccc(C)cc2)cc1"
+        ],
+        "parsed_l5_reagents": "Cc1ccc(S(=O)(=O)SCCCSS(=O)(=O)c2ccc(C)cc2)cc1.C.CCN(CC)CC.Cl",
+        "ground_truth": [
+          "O=C1CCCCC12SCCCS2"
+        ],
+        "pred_top1": "Cc1ccc(S(=O)(=O)SCCCSC2CCCCC2=O)cc1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C085",
+        "tier": "C",
+        "n_mech_steps": 8,
+        "conditions": "1) [Li]C=C, THF, -70 °C to rt; 2) SOCl2, Et2O; 3) Mg, Et2O, rt; 4) 60 °C; 5) H2C=CHCHO, -10 °C to rt",
+        "orig_reagent_smiles": [
+          "[Li][CH]=C"
+        ],
+        "parsed_l5_reagents": "[Li][CH]=C.C.O=S(Cl)Cl",
+        "ground_truth": [
+          "C=CC(O)CC1(C)CCC(C)(C)C1C=C"
+        ],
+        "pred_top1": "C=CC(O)C(C)(C)CC=C(C)C",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_A027",
+        "tier": "A",
+        "n_mech_steps": 7,
+        "conditions": "Br2, EtOH, 10°C",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "BrBr",
+        "ground_truth": [
+          "CCOC(CBr)OCC"
+        ],
+        "pred_top1": "CC(=O)OC(C)Br",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C082",
+        "tier": "C",
+        "n_mech_steps": 5,
+        "conditions": "1) n-BuLi, THF, 0 °C; 2) Ph2PCl, 0 °C; 3) PhCO2H, CH2Cl2, rt",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "C.[Li][CH2]CCC",
+        "ground_truth": [
+          "CCC(C)(OC(=O)c1ccccc1)c1ccccc1"
+        ],
+        "pred_top1": "CCC(C)c1ccccc1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C074",
+        "tier": "C",
+        "n_mech_steps": 8,
+        "conditions": "1) NaOH, THF, rt; 2) Rh2(OAc)4, benzene, reflux; 3) Raney Ni, acetone",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "[Na+].[OH-].[Ni]",
+        "ground_truth": [
+          "O=C1C=C2CCCN2CC1"
+        ],
+        "pred_top1": "C=CC(=O)CSC1=NCCC1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B031",
+        "tier": "B",
+        "n_mech_steps": 10,
+        "conditions": "AcOH, 118 °C",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "C.CC(=O)O",
+        "ground_truth": [
+          "c1ccc2c3c([nH]c2c1)CCCC3"
+        ],
+        "pred_top1": "c1ccc2c3c([nH]c2c1)CCCC3",
+        "top1": 1,
+        "top4": 1,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B056",
+        "tier": "B",
+        "n_mech_steps": 10,
+        "conditions": "1) t-BuOK, EtOH-toluene, 0 °C to rt; 2) aq HCl, rt",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "C.CC(C)(C)[O-].[K+].Cl",
+        "ground_truth": [
+          "[Cl-].[NH3+]C1CCc2sccc2C1=O"
+        ],
+        "pred_top1": "NC1CCCc2sccc21",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_A062",
+        "tier": "A",
+        "n_mech_steps": 4,
+        "conditions": "1) C=CCBr, K2CO3, acetone, reflux; 2) heat",
+        "orig_reagent_smiles": [
+          "C=CCBr"
+        ],
+        "parsed_l5_reagents": "C=CCBr.O=C([O-])[O-].[K+]",
+        "ground_truth": [
+          "C=CCc1cccc(OC)c1O"
+        ],
+        "pred_top1": "C=CCOc1ccccc1OC",
+        "top1": 0,
+        "top4": 1,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C076",
+        "tier": "C",
+        "n_mech_steps": 6,
+        "conditions": "1) LiSnMe3, THF, CC1CO1, BF3-Et2O, -78 °C; 2) Pb(OAc)4, CaCO3, benzene, reflux; 3) H2, (Ph3P)3RhCl",
+        "orig_reagent_smiles": [
+          "CC1CO1"
+        ],
+        "parsed_l5_reagents": "CC1CO1.C.FB(F)F.[H][H]",
+        "ground_truth": [
+          "CC1CCCCCCCC(=O)O1"
+        ],
+        "pred_top1": "O=C1CCCCCC1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B038",
+        "tier": "B",
+        "n_mech_steps": 4,
+        "conditions": "1) AgOAc, Br2, benzene, 0 °C; 2) hv (sunlight)",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "C.BrBr",
+        "ground_truth": [
+          "O=C1CCCCC(Br)CCCC1"
+        ],
+        "pred_top1": "BrC12CCCCC1CCCC2",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C109",
+        "tier": "C",
+        "n_mech_steps": 9,
+        "conditions": "1) mCPBA, CH2Cl2, 0 °C; 2) aq HBF4, CH2Cl2, rt; 3) C=C(C)[Mg]Br, THF, -78 °C to rt; 4) PdCl2(MeCN)2, DME, rt",
+        "orig_reagent_smiles": [
+          "C=[C](C)[Mg][Br]"
+        ],
+        "parsed_l5_reagents": "C.C=[C](C)[Mg][Br].O=C(OO)c1cccc(Cl)c1",
+        "ground_truth": [
+          "CC1=CC2(C)C(=O)CCC2c2cccc(O[Si](C)(C)C(C)(C)C)c21"
+        ],
+        "pred_top1": "C=Cc1c(O[Si](C)(C)C(C)(C)C)cccc1C1CC12CC2",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_A032",
+        "tier": "A",
+        "n_mech_steps": 9,
+        "conditions": "Hg(OTf)2, H2O, MeCN-CH2Cl2, rt",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "CC(=O)Cc1ccccc1"
+        ],
+        "pred_top1": "CC(=O)Cc1ccccc1",
+        "top1": 1,
+        "top4": 1,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B063",
+        "tier": "B",
+        "n_mech_steps": 3,
+        "conditions": "DDQ, CH2Cl2",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "N#CC1=C(C#N)C(=O)C(Cl)=C(Cl)C1=O",
+        "ground_truth": [
+          "C=CC(C)C1CCOC(c2ccc(OC)cc2)O1"
+        ],
+        "pred_top1": "C=CC(C)C(=O)CCOCc1ccc(OC)cc1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B081",
+        "tier": "B",
+        "n_mech_steps": 7,
+        "conditions": "NaNO2, aq HCl, rt",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "O=N[O-].[Na+].Cl",
+        "ground_truth": [
+          "CC(Cl)C(=O)O"
+        ],
+        "pred_top1": "CC(O)C(=O)O",
+        "top1": 0,
+        "top4": 1,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C108",
+        "tier": "C",
+        "n_mech_steps": 9,
+        "conditions": "1) KH (excess), 18-crown-6, THF, rt; 2) ClCO2Me (excess), pyridine, -78 °C to rt; 3) KOH, MeOH-H2O, rt",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "C.c1ccncc1.[K+].[OH-].[H-]",
+        "ground_truth": [
+          "C=CC12CC(=O)CCC1C=CN(C(=O)OC)C2"
+        ],
+        "pred_top1": "C=CC1=CC2(O)CCC1CC2N1CCN=C1N",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B092",
+        "tier": "B",
+        "n_mech_steps": 10,
+        "conditions": "PhCHO, CSA, benzene, reflux",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "CCCN1CC(C(C)=O)CC1c1ccccc1"
+        ],
+        "pred_top1": "C=C=C(C)OC",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B045",
+        "tier": "B",
+        "n_mech_steps": 4,
+        "conditions": "KSCN, dioxane-H2O, 60 °C",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "C",
+        "ground_truth": [
+          "c1ccc(C2CS2)cc1"
+        ],
+        "pred_top1": "O=CCc1ccccc1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B122",
+        "tier": "B",
+        "n_mech_steps": 5,
+        "conditions": "1) CH2N2, Et3N, Et2O, 0 °C; 2) 95 °C",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "C.CCN(CC)CC",
+        "ground_truth": [
+          "C=CC12CCC(CC1=O)C2(C)C"
+        ],
+        "pred_top1": "CC1(C)C2CCC1(CS(N)(=O)=O)C(=O)C2",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B105",
+        "tier": "B",
+        "n_mech_steps": 6,
+        "conditions": "1) Pt[(H2C=CHSiMe2)2O]2, toluene, 60 °C; 2) 30% H2O2, aq KOH, MeOH-THF, rt",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "C.OO.[K+].[OH-].[Pt]",
+        "ground_truth": [
+          "CCCCCCC(O)C(CO)OCOC"
+        ],
+        "pred_top1": "CCCCCCC(O[Si](C)(C)C)C(C)OCOC",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C002",
+        "tier": "C",
+        "n_mech_steps": 7,
+        "conditions": "Et3N, THF, reflux",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "CCN(CC)CC",
+        "ground_truth": [
+          "COc1ccc(C#N)cc1"
+        ],
+        "pred_top1": "COc1ccc(C(=O)NS(=O)(=O)c2ccc([N+](=O)[O-])cc2[N+](=O)[O-])cc1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B041",
+        "tier": "B",
+        "n_mech_steps": 4,
+        "conditions": "PhCHO, CrCl2 (2 eq), THF, 0 °C to rt",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "C",
+        "ground_truth": [
+          "C=CC(C)C(O)c1ccccc1"
+        ],
+        "pred_top1": "CC=CCCC=CC",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_A017",
+        "tier": "A",
+        "n_mech_steps": 7,
+        "conditions": "H2NNH2, K2CO3, triethylene glycol, reflux",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "O=C([O-])[O-].[K+]",
+        "ground_truth": [
+          "CC1=CC2(C)CCCC23C(C)CCC13C"
+        ],
+        "pred_top1": "CC1=CC2(C)CCCC23C(C)CC(O)C13C",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B080",
+        "tier": "B",
+        "n_mech_steps": 8,
+        "conditions": "1) Ph3P=CHCO2Et, benzene, reflux; 2) (EtO)3P, 170 °C",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "C",
+        "ground_truth": [
+          "CCOC(=O)c1cc2ccccc2[nH]1"
+        ],
+        "pred_top1": "Nc1ccccc1C=O",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B017",
+        "tier": "B",
+        "n_mech_steps": 4,
+        "conditions": "n-Bu3SnH, AIBN (cat), benzene, reflux",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "CC(C)(C#N)N=NC(C)(C)C#N",
+        "ground_truth": [
+          "C=C1CCC2CC3CC(C)(C)CC3C12C"
+        ],
+        "pred_top1": "C#CCCC1CC(CC(C)(C)C)C=C1C",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B039",
+        "tier": "B",
+        "n_mech_steps": 5,
+        "conditions": "Pb(OAc)4, Cu(OAc)2, benzene, reflux",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "[Cu]",
+        "ground_truth": [
+          "C1=CCCCC1"
+        ],
+        "pred_top1": "O=CC1CCCCC1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B003",
+        "tier": "B",
+        "n_mech_steps": 8,
+        "conditions": "NH2NH2, AcOH (cat), EtOH, rt",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "NN.CC(=O)O",
+        "ground_truth": [
+          "OC1C=CCCC1"
+        ],
+        "pred_top1": "O=C1CCCc2[nH]ncc21",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_A066",
+        "tier": "A",
+        "n_mech_steps": 3,
+        "conditions": "630 °C, 12 mmHg",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "C",
+        "ground_truth": [
+          "O=C1Cc2ccccc21"
+        ],
+        "pred_top1": "Cc1ccccc1C(=O)c1ccccc1C",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B071",
+        "tier": "B",
+        "n_mech_steps": 6,
+        "conditions": "n-Bu3SnH, AIBN, benzene, reflux",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "CC(C)(C#N)N=NC(C)(C)C#N",
+        "ground_truth": [
+          "CC1CCC2(O)CCCC12"
+        ],
+        "pred_top1": "CCCCC12CCC3OC(n4ccnc4)(O1)SC32",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B049",
+        "tier": "B",
+        "n_mech_steps": 9,
+        "conditions": "1) CBr4 (1 eq), Ph3P (2 eq), CH2Cl2, 0 °C; 2) n-BuLi (2 eq), THF, -78 °C to rt; 3) H2O",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "C.[Li][CH2]CCC",
+        "ground_truth": [
+          "C#CCCCCCCC"
+        ],
+        "pred_top1": "CCCCCCCC(O)CCCCCCC",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C011",
+        "tier": "C",
+        "n_mech_steps": 4,
+        "conditions": "1,4-cyclohexadiene, PhCl, 190 °C",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "C",
+        "ground_truth": [
+          "COC(=O)CC1CCc2ccc3ccccc3c21"
+        ],
+        "pred_top1": "C#Cc1ccccc1CCCCCC(=O)OC",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B077",
+        "tier": "B",
+        "n_mech_steps": 11,
+        "conditions": "1) Cl3CCO2H, Cl3CCO2Na, DMF, rt; 2) Ac2O, rt; 3) Zn, AcOH, 60 °C; 4) MeLi, THF, -10 °C; 5) H3O+",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "C.[Li][CH3].CC(=O)O.[OH3+].CC(=O)OC(C)=O.[Zn]",
+        "ground_truth": [
+          "C#CC1CC1"
+        ],
+        "pred_top1": "CC(=O)OC(C)C(OC(C)=O)C1CC1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B095",
+        "tier": "B",
+        "n_mech_steps": 8,
+        "conditions": "1) 1,3-dithiane, 20 °C; 2) n-BuLi, THF, -78 °C; 3) HgCl2, MeCN-H2O, reflux",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "C.[Li][CH2]CCC",
+        "ground_truth": [
+          "C=C1CCCCC1C=O"
+        ],
+        "pred_top1": "CCCCC1=CCCCC1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B019",
+        "tier": "B",
+        "n_mech_steps": 9,
+        "conditions": "1) CC(Cl)OC(=O)Cl, CH2Cl2, -7 °C; 2) MeOH, reflux",
+        "orig_reagent_smiles": [
+          "CC(Cl)OC(=O)Cl"
+        ],
+        "parsed_l5_reagents": "CC(Cl)OC(=O)Cl.C",
+        "ground_truth": [
+          "[Cl-].c1ccc2c(c1)C[NH2+]C2"
+        ],
+        "pred_top1": "c1ccc2c(c1)CNC2",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C024",
+        "tier": "C",
+        "n_mech_steps": 6,
+        "conditions": "1) PhSeBr; i-Pr2NEt, MeCN, 0 °C; 2) NaIO4, NaHCO3, MeOH-H2O, rt; 3) hexylamine, MgSO4, toluene, reflux",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "C.O=C([O-])O.[Na+]",
+        "ground_truth": [
+          "CC1CCCC=CCCC(=O)O1"
+        ],
+        "pred_top1": "C=CC(O)CCCC(C)O",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B007",
+        "tier": "B",
+        "n_mech_steps": 7,
+        "conditions": "1) KOAc, Ac2O, reflux; 2) aq HCl, reflux",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "CC(=O)OC(C)=O.Cl",
+        "ground_truth": [
+          "O=C(O)C=Cc1ccco1"
+        ],
+        "pred_top1": "O=C(O)C=Cc1ccco1",
+        "top1": 1,
+        "top4": 1,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B051",
+        "tier": "B",
+        "n_mech_steps": 10,
+        "conditions": "AcOH, MeOH-H2O, 35 °C",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "C.CC(=O)O",
+        "ground_truth": [
+          "COC(=O)C1Cc2cc(O)c(O)cc2C(Cc2ccc(OC)c(OC)c2)N1"
+        ],
+        "pred_top1": "COC(=O)C(Cc1ccc(O)c(O)c1)NC(=O)C1OC1c1ccc(OC)c(OC)c1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C062",
+        "tier": "C",
+        "n_mech_steps": 10,
+        "conditions": "1) C[Si](C)(C)C=CCO, TsOH, benzene; 2) decalin, 175 °C; 3) EtAlCl2, CH2Cl2, -78 °C",
+        "orig_reagent_smiles": [
+          "C[Si](C)(C)C=CCO"
+        ],
+        "parsed_l5_reagents": "C[Si](C)(C)C=CCO.C.Cc1ccc(S(=O)(=O)O)cc1",
+        "ground_truth": [
+          "O=C1CCCCC12C=CCC2O"
+        ],
+        "pred_top1": "C[Si](C)(C)C=CCOC=C1CCCCC1=O",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C106",
+        "tier": "C",
+        "n_mech_steps": 6,
+        "conditions": "toluene, 110 °C",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "C",
+        "ground_truth": [
+          "OCC1=C2C3COCC3C(c3ccccc3)C2CC1"
+        ],
+        "pred_top1": "OCC=CCCC1(C=NN2CC2c2ccccc2)CO1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B040",
+        "tier": "B",
+        "n_mech_steps": 3,
+        "conditions": "COC(=O)CC(=O)OC, Pd(PPh3)4, THF",
+        "orig_reagent_smiles": [
+          "COC(=O)CC(=O)OC"
+        ],
+        "parsed_l5_reagents": "COC(=O)CC(=O)OC.c1ccc(P(c2ccccc2)c2ccccc2)cc1.c1ccc([P](c2ccccc2)(c2ccccc2)[Pd]([P](c2ccccc2)(c2ccccc2)c2ccccc2)([P](c2ccccc2)(c2ccccc2)c2ccccc2)[P](c2ccccc2)(c2ccccc2)c2ccccc2)cc1.[Pd]",
+        "ground_truth": [
+          "COC(=O)C(C(=O)OC)C1C=CC(O)C1"
+        ],
+        "pred_top1": "COC(=O)C(C(=O)OC)C1C=CCC1O",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B118",
+        "tier": "B",
+        "n_mech_steps": 4,
+        "conditions": "n-Bu3SnCl (cat), NaBH3CN, AIBN, t-BuNC, t-BuOH, reflux",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "[BH3-]C#N.[Na+].CC(C)(C#N)N=NC(C)(C)C#N",
+        "ground_truth": [
+          "CCOC1CC2C(C#N)CCC2O1"
+        ],
+        "pred_top1": "CCOC(CI)OC1CCCC1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C003",
+        "tier": "C",
+        "n_mech_steps": 4,
+        "conditions": "TiCl4, CH2Cl2, -78 °C",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "C.[Cl][Ti]([Cl])([Cl])[Cl]",
+        "ground_truth": [
+          "CCC1C(=O)C2(C)C(CCC3(C)c4ccccc4CCC32)C1C"
+        ],
+        "pred_top1": "CC=C(CC)C(=O)C(C)CCCC(C)=CCCc1ccccc1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B060",
+        "tier": "B",
+        "n_mech_steps": 5,
+        "conditions": "Ac2O, reflux",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "CC(=O)OC(C)=O",
+        "ground_truth": [
+          "C=C1CCCN(C)C1=O"
+        ],
+        "pred_top1": "CN1CCCC(CO)C1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B012",
+        "tier": "B",
+        "n_mech_steps": 4,
+        "conditions": "NaNH2, liq NH3, -78 °C",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "C.[NH2-].[Na+].N",
+        "ground_truth": [
+          "N#CC1Cc2ccccc21"
+        ],
+        "pred_top1": "NCCCc1ccccc1Cl",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B120",
+        "tier": "B",
+        "n_mech_steps": 5,
+        "conditions": "C1=CCCC=C1, NMO, Et3N, CH2Cl2, rt",
+        "orig_reagent_smiles": [
+          "C1=CCCC=C1"
+        ],
+        "parsed_l5_reagents": "C1=CCCC=C1.CCN(CC)CC",
+        "ground_truth": [
+          "O=C(c1ccccc1)N1OC2C=CC1CC2"
+        ],
+        "pred_top1": "c1ccc(-c2cc3ccccc3o2)cc1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_A064",
+        "tier": "A",
+        "n_mech_steps": 2,
+        "conditions": "200 °C",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "C",
+        "ground_truth": [
+          "COC(=O)c1ccccc1C(=O)OC"
+        ],
+        "pred_top1": "COC(=O)c1c(C(=O)OC)c2ccccc2oc1=O",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C060",
+        "tier": "C",
+        "n_mech_steps": 5,
+        "conditions": "Pd2(dba)3-CHCl3 (2.5 mol%), DPPE, MECOCH2CO2Me, THF, rt, silica gel",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "ClC(Cl)Cl.[Pd]",
+        "ground_truth": [
+          "COC(=O)c1c(C)oc(C)c1C"
+        ],
+        "pred_top1": "CC1(C=CC2(C)CO2)CO1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B061",
+        "tier": "B",
+        "n_mech_steps": 4,
+        "conditions": "CCOP(=O)(C#N)OCC, Et3N, DMF, rt",
+        "orig_reagent_smiles": [
+          "CCOP(=O)(C#N)OCC"
+        ],
+        "parsed_l5_reagents": "CCOP(=O)(C#N)OCC.CCN(CC)CC",
+        "ground_truth": [
+          "CC(C)CCCCCCCCCCCC(O)CC(=O)NCC(=O)OC(C)(C)C"
+        ],
+        "pred_top1": "CC(C)CCCCCCCCCCCC(O)CC(=O)NCC(=O)OC(C)(C)C",
+        "top1": 1,
+        "top4": 1,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C067",
+        "tier": "C",
+        "n_mech_steps": 4,
+        "conditions": "TiCl4-(THF)2 (cat), i-Pr2NEt, CH2Cl2, rt",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "[Cl][Ti]([Cl])([Cl])[Cl]",
+        "ground_truth": [
+          "C=CC(C)C(C)C(=O)N1CCOCC1"
+        ],
+        "pred_top1": "CC=CC[N+]1(C(=O)CC)CCOCC1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C101",
+        "tier": "C",
+        "n_mech_steps": 4,
+        "conditions": "hv, toluene",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "C=C(C=Cc1ccc2sccc2c1)OC"
+        ],
+        "pred_top1": "COc1ccc(CCc2cccs2)cc1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_A034",
+        "tier": "A",
+        "n_mech_steps": 7,
+        "conditions": "POCl3, toluene, reflux",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "O=P(Cl)(Cl)Cl",
+        "ground_truth": [
+          "COc1cc2c(cc1OC)C(C)=NCC2"
+        ],
+        "pred_top1": "COc1cc2c(cc1OC)C(C)=NCC2",
+        "top1": 1,
+        "top4": 1,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B103",
+        "tier": "B",
+        "n_mech_steps": 7,
+        "conditions": "1) S=C(n1ccnc1)n1ccnc1, toluene, reflux; 2) (MeO)3P, reflux",
+        "orig_reagent_smiles": [
+          "S=C(n1ccnc1)n1ccnc1"
+        ],
+        "parsed_l5_reagents": "S=C(n1ccnc1)n1ccnc1",
+        "ground_truth": [
+          "C(=Cc1ccccc1)c1ccccc1"
+        ],
+        "pred_top1": "S=C1OC(c2ccccc2)C(c2ccccc2)O1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C008",
+        "tier": "C",
+        "n_mech_steps": 5,
+        "conditions": "toluene, 110 °C",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "C",
+        "ground_truth": [
+          "COc1cc(C)cc(C2OCCCO2)c1-c1cc(OC)c2c(OCc3ccccc3)cccc2c1O"
+        ],
+        "pred_top1": "COc1cc(C)cc(C2OCCCO2)c1C(C)C1(O)c2cccc(OCc3ccccc3)c2C1(OC)OC",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B101",
+        "tier": "B",
+        "n_mech_steps": 5,
+        "conditions": "Ph3P, toluene, reflux",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "c1ccc(C2NC2c2ccccc2)cc1"
+        ],
+        "pred_top1": "NC(c1ccccc1)C(O)c1ccccc1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C025",
+        "tier": "C",
+        "n_mech_steps": 7,
+        "conditions": "HgCl2, H2O-acetone, reflux",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "CC(=O)OC1C(=O)CC(O)C(OCc2ccccc2)C1OCc1ccccc1"
+        ],
+        "pred_top1": "COC1OC(=O)C(OCc2ccccc2)C(OCc2ccccc2)C1OCc1ccccc1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_A015",
+        "tier": "A",
+        "n_mech_steps": 10,
+        "conditions": "1) PCl5, Et2O, 5°C; 2) H2O",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "N#CCCCCCCC=O"
+        ],
+        "pred_top1": "COC1CCCCCCC(N)C1=O",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      }
+    ],
+    "qwen3_lora_with_cond": [
+      {
+        "id": "BLIND_C_C031",
+        "tier": "C",
+        "n_mech_steps": 6,
+        "conditions": "CC(C)N=C=NC(C)C, benzene, reflux, C1=CCCC=CCC1",
+        "orig_reagent_smiles": [
+          "CC(C)N=C=NC(C)C",
+          "C1=CCCC=CCC1"
+        ],
+        "parsed_l5_reagents": "CC(C)N=C=NC(C)C.C1=CCCC=CCC1.CCN=C=NC(C)C.c1ccncc1",
+        "ground_truth": [
+          "c1ccc(C23SC4(c5ccccc5)C5CCC4C2CCC53)cc1"
+        ],
+        "pred_top1": "NC(=O)C(SC(=O)c1ccccc1)c1ccccc1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C095",
+        "tier": "C",
+        "n_mech_steps": 5,
+        "conditions": "TMSOTf, toluene, rt",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "CC(=O)OC(F)(F)F.Cc1ccccc1",
+        "ground_truth": [
+          "CC1=C2C(C1)C(O[Si](C)(C)C)CC1(C)CCC(C)(C)C21"
+        ],
+        "pred_top1": "CC1(OC(F)(F)F)OC2CC3(C)CCC(C)(C)C3C3CC3(C)C2O1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C023",
+        "tier": "C",
+        "n_mech_steps": 9,
+        "conditions": "1) LiI, EtOAc, reflux; 2) Ac2O, 70 to 125 °C",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "[Li+].[I-].CCOC(C)=O.CC(O)C(O)C(=O)O",
+        "ground_truth": [
+          "CC1CC(=O)c2cc3n(c2C1)CCC3"
+        ],
+        "pred_top1": "C#CC(=O)CC(C)CC(=O)N1CCCC1C(=O)O",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B109",
+        "tier": "B",
+        "n_mech_steps": 4,
+        "conditions": "Cl[Ru](Cl)(=Cc1ccccc1)(P(C1CCCCC1)(C1CCCCC1)C1CCCCC1)(P(C1CCCCC1)(C1CCCCC1)C1CCCCC1), CH2Cl2, reflux",
+        "orig_reagent_smiles": [
+          "[Cl][Ru]([Cl])(=[CH]c1ccccc1)([PH](C1CCCCC1)(C1CCCCC1)C1CCCCC1)[PH](C1CCCCC1)(C1CCCCC1)C1CCCCC1"
+        ],
+        "parsed_l5_reagents": "[Cl][Ru]([Cl])(=[CH]c1ccccc1)([PH](C1CCCCC1)(C1CCCCC1)C1CCCCC1)[PH](C1CCCCC1)(C1CCCCC1)C1CCCCC1.[Cl-].[Ru]",
+        "ground_truth": [
+          "C=C(C(=O)OC)C1=CCCCC2C(=O)CCC12"
+        ],
+        "pred_top1": "COC(=O)C#CC1CCC(=O)C1CCCC=CCCCC1C(=O)CCC1C#CC(=O)OC",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_A073",
+        "tier": "A",
+        "n_mech_steps": 5,
+        "conditions": "1) NaH, THF, PhSeCl, 0 °C; 2) aq H2O2, CH2Cl2, rt",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "[H-].[Na+]",
+        "ground_truth": [
+          "CC(=O)C1=CCCCC1=O"
+        ],
+        "pred_top1": "CC(=O)C1=C([O-])CCCC1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B058",
+        "tier": "B",
+        "n_mech_steps": 9,
+        "conditions": "1) I2, MeCN-H2O, rt; 2) KOH, DMF, 60 °C; 3) MeI, rt",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "[I-].[I+].CC#N.O",
+        "ground_truth": [
+          "COC(=O)C1CC2OC1C1OC21"
+        ],
+        "pred_top1": "COC(=O)C1CC2CCC1O2",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_A037",
+        "tier": "A",
+        "n_mech_steps": 8,
+        "conditions": "1) HCl, NaNO2, H2O, 0 °C; 2) PhNMe2, 0 °C",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "Cl.O=N[O-].O.[Na+]",
+        "ground_truth": [
+          "CN(C)c1ccc(N=Nc2ccccc2C(=O)O)cc1"
+        ],
+        "pred_top1": "O=C(O)c1ccccc1Cl",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B086",
+        "tier": "B",
+        "n_mech_steps": 3,
+        "conditions": "1) B2H6, THF; 2) aq NaOH, reflux",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "[BH4-].[Na+].O",
+        "ground_truth": [
+          "CC1=CCCCC=CCCC1"
+        ],
+        "pred_top1": "CC12CCCC=C1CCCC2",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C084",
+        "tier": "C",
+        "n_mech_steps": 7,
+        "conditions": "1) [C-]#[N+]Cc1ccccc1, C#CC(=O)O, MeOH, toluene; 2) reflux",
+        "orig_reagent_smiles": [
+          "[C-]#[N+]Cc1ccccc1",
+          "C#CC(=O)O"
+        ],
+        "parsed_l5_reagents": "C#CC(=O)O.[C-]#[N+]Cc1ccccc1.O=C(O)OO.CO.Cc1ccccc1",
+        "ground_truth": [
+          "O=C(NCc1ccccc1)C1c2ccc(NS(=O)(=O)c3ccccc3[N+](=O)[O-])cc2C(=O)N1Cc1ccccc1"
+        ],
+        "pred_top1": "O=C(O)c1cc(-c2cccn2S(=O)(=O)c2ccccc2[N+](=O)[O-])n(Cc2ccccc2)c1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B107",
+        "tier": "B",
+        "n_mech_steps": 7,
+        "conditions": "SmI2 (4 eq), THF-HMPA, 0 °C to rt",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "[S][S].CCOCC(C)=O.O=C(O)C(=O)O",
+        "ground_truth": [
+          "CC1COCC2(C)CCCC12O"
+        ],
+        "pred_top1": "COC(=O)C(C)(CO)CCCI",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B089",
+        "tier": "B",
+        "n_mech_steps": 6,
+        "conditions": "aq NaOCl, Et3N, CH2Cl2, 0 °C",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "O=C(Cl)Cl.CCN(CC)CC.ClCCl.O",
+        "ground_truth": [
+          "c1ccc(C2=NOC(c3ccccc3)C2)cc1"
+        ],
+        "pred_top1": "c1ccc(C2=NOC(c3ccccc3)C2)cc1",
+        "top1": 1,
+        "top4": 1,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B125",
+        "tier": "B",
+        "n_mech_steps": 6,
+        "conditions": "1) ClCH2COPh, K2CO3, THF, rt; 2) hv, cyclopentadiene, CH2Cl2, rt",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "O=C(Cl)Cl.O=C([O-])[O-].[K+]",
+        "ground_truth": [
+          "C1=CC2CC1SC2c1ccccc1"
+        ],
+        "pred_top1": "O=C(Cl)SCc1ccccc1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B005",
+        "tier": "B",
+        "n_mech_steps": 5,
+        "conditions": "NaCN (cat), DMF, 35 °C",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "[Na+]",
+        "ground_truth": [
+          "N#CCCC(=O)c1cccnc1"
+        ],
+        "pred_top1": "N#CCCC(=O)c1cccnc1",
+        "top1": 1,
+        "top4": 1,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C050",
+        "tier": "C",
+        "n_mech_steps": 7,
+        "conditions": "1) P(C1=CC=CC=C1)(C1=CC=CC=C1)(C1=CC=CC=C1)C#CN, EDCI, CH2Cl2, rt; 2) benzene, PhMgBr, THF, -60 °C",
+        "orig_reagent_smiles": [
+          "NC#C[PH](c1ccccc1)(c1ccccc1)c1ccccc1",
+          "COc1ccc(CCN)cc1Br"
+        ],
+        "parsed_l5_reagents": "NC#C[PH](c1ccccc1)(c1ccccc1)c1ccccc1.COc1ccc(CCN)cc1Br.CC(=O)N(C(C)=O)C(C)=O.CC(=O)O.ClCCl.c1ccncc1",
+        "ground_truth": [
+          "COc1ccc(CCNC(=O)C(=O)Cc2cc(Br)c(OC)c(Br)c2)cc1Br"
+        ],
+        "pred_top1": "COc1ccc(CCNC(=O)Cc2cc(Br)c(OC)c(Br)c2)cc1Br",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_A058",
+        "tier": "A",
+        "n_mech_steps": 6,
+        "conditions": "1) ClCO2Et, Et3N, acetone, 0 °C; 2) NaN3, H2O, toluene, reflux",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "O=C(Cl)C(Cl)Cl.CCN(CC)CC.CC(C)=O.[O-].[H+]",
+        "ground_truth": [
+          "O=C=NC1(c2ccccc2)CCCC1"
+        ],
+        "pred_top1": "O=C(Cl)C1(c2ccccc2)CCCC1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C072",
+        "tier": "C",
+        "n_mech_steps": 6,
+        "conditions": "1) H2C=CHCN, MeOH; 2) H2C=CHCH2Br, NaH, THF; 3) mCPBA, CH2Cl2; 4) MeOH, heat; 5) H2, Pd/C, MeOH",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "CC#N.CO.CC(C)Br.[H-].[Na+]",
+        "ground_truth": [
+          "CC1COCC2CCCN12"
+        ],
+        "pred_top1": "CC(C)OCC1CCCN1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C090",
+        "tier": "C",
+        "n_mech_steps": 5,
+        "conditions": "(HCHO)n, Na2SO4, MeCN, reflux",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "CC(=O)O.O=S(=O)(O)O.CC#N",
+        "ground_truth": [
+          "CC=C1CN2CCC3(c4ccccc4N4CN(C)C(=O)N(C)C4)C(=O)CC1CC23"
+        ],
+        "pred_top1": "C=C(c1ccccc1N1CN(C)C(=O)N(C)C1)C1(O)CC2CC1N(C(C)=N)CC2=CC",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_A053",
+        "tier": "A",
+        "n_mech_steps": 11,
+        "conditions": "1) HCHO, HCO2H, H2O, reflux; 2) aq H2O2, MeOH, heat 160 °C",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "O=C(O)O.O",
+        "ground_truth": [
+          "C=C1CCCC1"
+        ],
+        "pred_top1": "O=C(O)NCC1CCCC1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C016",
+        "tier": "C",
+        "n_mech_steps": 8,
+        "conditions": "1) TMSCHN2, n-BuLi, DME-hexane; 2) silica gel",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "CCN(C(C)C)C(C)C.[Li][CH2]CCC.CCOCC.CC(=O)C(=O)O",
+        "ground_truth": [
+          "Cc1cc(CCO)oc1C"
+        ],
+        "pred_top1": "CC(O)(CC(=O)C1(C)OCCCO1)C(=O)O",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C044",
+        "tier": "C",
+        "n_mech_steps": 9,
+        "conditions": "1) NaOMe, MeOH, reflux; 2) Meldrum's acid, EDDA (cat), Na2SO4, MeCN, 20 °C; 3) reflux",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "C[O-].O.CC(=O)NC(=O)O.O=C(O)C(=O)O",
+        "ground_truth": [
+          "COc1ccc2c(c1)CCC1C2CCC2(C)C3CC(=O)OC(C3)CC12"
+        ],
+        "pred_top1": "COCC1CC2C3CCc4cc(OC)ccc4C3CCC2(C)C1OC(C)=O",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C063",
+        "tier": "C",
+        "n_mech_steps": 8,
+        "conditions": "1) NBS, BaCO3, CHCl3, reflux; 2) activated Zn, i-PrOH-H2O, reflux",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "[Ba+].ClC(Cl)Cl.O=C(Cl)C(=O)Cl",
+        "ground_truth": [
+          "C=CC(OC(=O)c1ccccc1)C1(C)CCCC(=O)C1O"
+        ],
+        "pred_top1": "COC1OC2COC(c3ccccc3)OC2C2(C)CCCC12Cl",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C083",
+        "tier": "C",
+        "n_mech_steps": 8,
+        "conditions": "1) KHDMS, Et2O, -78 °C; 2) O3, CH2Cl2; 3) Ph3P; 4) TsOH, benzene",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "C.Cc1ccc(S(=O)(=O)O)cc1.O=[O+][O-]",
+        "ground_truth": [
+          "COc1ccc(C2(CCOCc3ccccc3)C=CC(=O)CC2)cc1OC"
+        ],
+        "pred_top1": "COc1ccc(C(CCOCc2ccccc2)CCC(C)=O)cc1OC",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C086",
+        "tier": "C",
+        "n_mech_steps": 6,
+        "conditions": "t-BuOK, THF, rt, reflux",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "CC(C)(C)[O-].[K+]",
+        "ground_truth": [
+          "CCOC1=CCCC(P(=O)(c2ccccc2)c2ccccc2)C(c2ccccc2)C1"
+        ],
+        "pred_top1": "CCOC(=O)CC(c1ccccc1)C1CCC[PH]1(c1ccccc1)c1ccccc1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B047",
+        "tier": "B",
+        "n_mech_steps": 10,
+        "conditions": "1) Me2NCH(OMe)2, pyrrolidine, DMF, 110 °C; 2) Raney Ni, NH2NH2, THF-MeOH, rt to 50 °C",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "CCN(C(C)C)C(C)C.C1CCOC1.CN(C)C=O.[H][H]",
+        "ground_truth": [
+          "c1ccc(COc2cccc3[nH]ccc23)cc1"
+        ],
+        "pred_top1": "Cc1c(N)cccc1OCc1ccccc1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B020",
+        "tier": "B",
+        "n_mech_steps": 4,
+        "conditions": "1) Me3SiI, CH2Cl2, reflux; 2) MeOH, rt",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "CC(C)(C)I.ClCCl.CO",
+        "ground_truth": [
+          "CCCCCC1CCCC(CC(=O)OC)N1"
+        ],
+        "pred_top1": "CCCCCC1CCCC(CC(=O)OC)N1",
+        "top1": 1,
+        "top4": 1,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B010",
+        "tier": "B",
+        "n_mech_steps": 2,
+        "conditions": "[CH2-][N+]#N, Et2O, rt",
+        "orig_reagent_smiles": [
+          "[CH2-][N+]#N"
+        ],
+        "parsed_l5_reagents": "[CH2-][N+]#N.CCN(CC)CC.CCOCC",
+        "ground_truth": [
+          "COC(=O)CC(C)c1ccccc1"
+        ],
+        "pred_top1": "CC(CC(=O)OC(C)(C)C)c1ccccc1",
+        "top1": 0,
+        "top4": 1,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_A001",
+        "tier": "A",
+        "n_mech_steps": 4,
+        "conditions": "1) NaOH, H2O, reflux; 2) aq HCl",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "[Na+].[OH-].O",
+        "ground_truth": [
+          "O=C(O)c1cccc([N+](=O)[O-])c1"
+        ],
+        "pred_top1": "O=C(O)c1cccc([N+](=O)[O-])c1",
+        "top1": 1,
+        "top4": 1,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B027_a",
+        "tier": "B",
+        "n_mech_steps": 3,
+        "conditions": "230 °C, 102 mmHg",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "O=C1CCC2CC3C=CC2C1C3"
+        ],
+        "pred_top1": "C=CCCC(=O)C1CC2C=CC1O2",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B088",
+        "tier": "B",
+        "n_mech_steps": 6,
+        "conditions": "C1CCNC1, toluene, MS 4A, reflux",
+        "orig_reagent_smiles": [
+          "C1CCNC1"
+        ],
+        "parsed_l5_reagents": "C1CCNC1.CCN(CC)CC.Cc1ccccc1.O=S(=O)(O)O",
+        "ground_truth": [
+          "c1cc2c(cn1)C1CCC2C1"
+        ],
+        "pred_top1": "C1=C(N2CCCC2)CC2CCC1C2",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C094",
+        "tier": "C",
+        "n_mech_steps": 7,
+        "conditions": "1) t-BuOK, t-BuOH, -5 °C to rt; 2) O3, NaHCO3, MeOH-CH2Cl2, -70 °C; 3) Ac2O, Et3N, DMAP, benzene, reflux",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "CC(C)(C)[O-].[K+]",
+        "ground_truth": [
+          "C=C1C(C)(C)C=CC(=O)C1(C)CC(=O)OC"
+        ],
+        "pred_top1": "C=C1CC2CC(=O)C(C)=C(C)C2(C)C1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C087",
+        "tier": "C",
+        "n_mech_steps": 8,
+        "conditions": "CO, Pd(PPh3)4, K2CO3, n-Bu4NBr, Bicyclopropylidene, MeCN, 70-80 °C",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "CC(=O)O.[K+].[O-].[Br-].CC1CCC2CCCCCC2C1.CC#N",
+        "ground_truth": [
+          "Cc1ccc(S(=O)(=O)N2c3ccccc3C(=O)C23CCC(=O)C32CC2)cc1"
+        ],
+        "pred_top1": "Cc1ccc(S(=O)(=O)N(c2ccccc2)c2ccccc2I)cc1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C043",
+        "tier": "C",
+        "n_mech_steps": 6,
+        "conditions": "Sml2, HMPA, t-BuOH, THF, 0 °C",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "O=S(=O)(O)O.CC(C)(C)O.CCOCC.C1CCOC1",
+        "ground_truth": [
+          "C=C1COC2CC(C)(O)C(=C)CC12"
+        ],
+        "pred_top1": "C#CCOC(CC(C)=O)C1CC1=O",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B104",
+        "tier": "B",
+        "n_mech_steps": 4,
+        "conditions": "Me3SiI (2 eq), CCl4, rt",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "CC(C)(C)I.ClC(Cl)(Cl)Cl",
+        "ground_truth": [
+          "CCCCCCCCC=CCCCCCCCC"
+        ],
+        "pred_top1": "CCCCCCCCC(=O)CCCCCCCC",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B070",
+        "tier": "B",
+        "n_mech_steps": 4,
+        "conditions": "NaH, DMF-dioxane, rt",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "[H-].[Na+]",
+        "ground_truth": [
+          "COC(=O)CC(=O)c1ccccc1"
+        ],
+        "pred_top1": "COC(=O)c1c(-c2ccccc2)noc1-c1ccccc1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_A043",
+        "tier": "A",
+        "n_mech_steps": 5,
+        "conditions": "1) (COCl)2, CH2Cl2, -50 °C; 2) CH2Cl2, -50 °C; 3) Et3N, -50 °C to rt",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "O=C(Cl)C(=O)Cl.ClCCl.CCN(CC)CC",
+        "ground_truth": [
+          "C[S+](C)Cl"
+        ],
+        "pred_top1": "C[S+](C)OC(=O)C(=O)Cl",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C069",
+        "tier": "C",
+        "n_mech_steps": 7,
+        "conditions": "1) ZnCl2, hv, CO, THF; 2) I2, MeCN, rt",
+        "orig_reagent_smiles": [
+          "CO"
+        ],
+        "parsed_l5_reagents": "CO.[Cl-].[Zn+].O=C(Cl)Cl.C1CCOC1",
+        "ground_truth": [
+          "COC1(C)CC(I)C2CCCN2C1=O"
+        ],
+        "pred_top1": "C=CC1CCCN1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_A021",
+        "tier": "A",
+        "n_mech_steps": 5,
+        "conditions": "1) NaH, DMSO, rt; 2) H3O+",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "[H-].[Na+].CS(C)=O.O",
+        "ground_truth": [
+          "CCOC(=O)C1CCCC1=O"
+        ],
+        "pred_top1": "CCOC(=O)C1CCCC1=O",
+        "top1": 1,
+        "top4": 1,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_A075",
+        "tier": "A",
+        "n_mech_steps": 4,
+        "conditions": "C=CC(=O)OC, Pd(OAc)2 (cat), Ph3P (cat), Et3N, 150 °C",
+        "orig_reagent_smiles": [
+          "C=CC(=O)OC"
+        ],
+        "parsed_l5_reagents": "C=CC(=O)OC.CC(=O)O.O=C(O)C(=O)O.CCN(CC)CC.[Pd].CC(=O)C(=O)O.c1ccc(P(c2ccccc2)c2ccccc2)cc1",
+        "ground_truth": [
+          "COC(=O)C=Cc1cc(C(C)C)ccc1C(C)C"
+        ],
+        "pred_top1": "COC(=O)C=Cc1cc(C(C)C)ccc1C(C)C",
+        "top1": 1,
+        "top4": 1,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B029_a",
+        "tier": "B",
+        "n_mech_steps": 4,
+        "conditions": "1) HCHO, toluene, 0 °C to rt; 2) 110 °C",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "O=C(O)O.Cc1ccccc1",
+        "ground_truth": [
+          "C1CC2CON(C1)C2"
+        ],
+        "pred_top1": "C=CCCCN(O)C(=O)O",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C051",
+        "tier": "C",
+        "n_mech_steps": 15,
+        "conditions": "1) O=C1CCC(=O)O1, AcCl, toluene, reflux; 2) NaBH4, H2SO4, EtOH, -30 °C; 3) Me3SiCH2MgCl (2 eq), THF, CeCl3; 4) aq HCl",
+        "orig_reagent_smiles": [
+          "O=C1CCC(=O)O1"
+        ],
+        "parsed_l5_reagents": "O=C1CCC(=O)O1.O=C(Cl)Cl.Cc1ccccc1.[Na+].[OH-].CCO.O=S(=O)(O)O.[BH4-].[Cl-]",
+        "ground_truth": [
+          "C=C1CC(CCC)N2C(=O)CCC2C1"
+        ],
+        "pred_top1": "CCCC(CC(=O)OCC)N1C(=O)CCC1=O",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_A012",
+        "tier": "A",
+        "n_mech_steps": 11,
+        "conditions": "1) DMF, POCl3, 0°C then Δ; 2) H2O",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "CN(C)C=O.O=C(Cl)C(=O)Cl",
+        "ground_truth": [
+          "CN(C)c1ccc(C=O)cc1"
+        ],
+        "pred_top1": "CN(C)c1ccc(C=O)cc1",
+        "top1": 1,
+        "top4": 1,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B037",
+        "tier": "B",
+        "n_mech_steps": 4,
+        "conditions": "NaOAc, Ac2O, reflux",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "CC(=O)OC(C)=O.O=C(O)C(=O)O",
+        "ground_truth": [
+          "CCCCCC(OC(C)=O)Sc1ccccc1"
+        ],
+        "pred_top1": "CCCCCCS(=O)Oc1ccccc1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B090",
+        "tier": "B",
+        "n_mech_steps": 4,
+        "conditions": "2 eq PhN=C=O, Et3N, benzene, rt to 80 °C",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "CC(C)N1C(=O)CCC1=O.CCN(CC)CC.Cc1ccccc1",
+        "ground_truth": [
+          "CC(=O)OC1CC(C)=NO1"
+        ],
+        "pred_top1": "CC(=O)OCC=C(C)[N+](=O)[O-]",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B085",
+        "tier": "B",
+        "n_mech_steps": 8,
+        "conditions": "H2SO4, Ac2O, -20 °C to rt",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "O=S(=O)(O)O.CCOC(C)=O",
+        "ground_truth": [
+          "CC1(C)C2CCC1(CS(=O)(=O)O)C(=O)C2"
+        ],
+        "pred_top1": "CC1(C)C2CCC(C2)C1(C)O",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C104",
+        "tier": "C",
+        "n_mech_steps": 5,
+        "conditions": "Ac2O (10 eq), NaOAc (2 eq), reflux",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "CC(=O)OC(C)=O.CC(=O)O.[Na+]",
+        "ground_truth": [
+          "CCOC(=O)c1cc(OC(C)=O)c(-c2ccc(OC)c(OC)c2)c(OC(C)=O)c1"
+        ],
+        "pred_top1": "COc1ccc(C#CC=C2CC(=O)OC2=O)cc1OC",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C049",
+        "tier": "C",
+        "n_mech_steps": 6,
+        "conditions": "1) LDA, TBSCl, HMPA, THF; 2) O3, CH2Cl2, rt; 3) H2, Pd/C, EtOH, rt",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "CC(C)N=NC(C)(C)C#N.CC(=O)OC(C)(C)C.C1COCCO1.C1CCOC1.[Pd]",
+        "ground_truth": [
+          "CC1CCC(C(C)(C)O)C1O"
+        ],
+        "pred_top1": "CC(C)=CCCC(C)CCO",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C097",
+        "tier": "C",
+        "n_mech_steps": 10,
+        "conditions": "1) Br2, CHCl3, rt; 2) AgNO3, MeOH, reflux; 3) TFAA, DMSO, CH2Cl2, -78 °C to rt",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "Br.Cl.O=C(Cl)Cl.O=C([O-])[O-].[Ag+].CO.O=C(O)C(F)(F)F",
+        "ground_truth": [
+          "COC(=O)C1C2C=CC(C2=O)C1C(=O)OC"
+        ],
+        "pred_top1": "COC(=O)C1C2C=CC(C2)C1C(=O)OC",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_A061",
+        "tier": "A",
+        "n_mech_steps": 6,
+        "conditions": "1) CHBr3, t-BuOK, -15 °C to rt, pentane; 2) MeLi, Et2O, -40 °C",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "O=C(Cl)Cl.CC(C)(C)[O-].[K+]",
+        "ground_truth": [
+          "C1=CCCCCCCC=1"
+        ],
+        "pred_top1": "CC(C)(C)OC(=O)C1=CCCCCCC1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C013",
+        "tier": "C",
+        "n_mech_steps": 6,
+        "conditions": "1) t-BuOOH, VO(acac)2, CH2Cl2, -30 °C; 2) toluene, 110 °C",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "CC(C)(C)OOC(C)(C)C.O=C(O)c1cccc(Cl)c1.ClCCl.O=C1CCC(=O)OC1",
+        "ground_truth": [
+          "COCCOCOCC1C=CC2C(C(=O)C(O)C2(C)C)C1C=O"
+        ],
+        "pred_top1": "COCCOCOCC=CC=CC(C)(C)C(OC1CCC(=O)OC1)c1ccco1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_A057",
+        "tier": "A",
+        "n_mech_steps": 8,
+        "conditions": "NaOCl, NaOH, H2O, 50 °C",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "O=C(Cl)Cl.[Na+].[OH-]",
+        "ground_truth": [
+          "COc1ccc(N)cc1OC"
+        ],
+        "pred_top1": "COc1ccc(C(=O)N=C=O)cc1OC",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B126",
+        "tier": "B",
+        "n_mech_steps": 4,
+        "conditions": "rhodium(II) mandelate, CH2Cl2, reflux",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "O=C(O)C(=O)O.ClCCl",
+        "ground_truth": [
+          "CC(=O)OC1=CC(C)=C2CCC(=O)C2(C)C=C1"
+        ],
+        "pred_top1": "CC(=O)Oc1ccc(CCC(=O)C(C)O)c(C)c1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C048",
+        "tier": "C",
+        "n_mech_steps": 6,
+        "conditions": "1) COC(=O)N=S=O, benzene, 0 °C; 2) PhMgBr, THF, -60 °C; 3) (Me2N)3P, -78 °C",
+        "orig_reagent_smiles": [
+          "COC(=O)N=S=O"
+        ],
+        "parsed_l5_reagents": "COC(=O)N=S=O.O=S(=O)(O)O.c1ccncc1.CC(=O)O.[Mg+].[Br-]",
+        "ground_truth": [
+          "O=C1NC2CC=CC2O1"
+        ],
+        "pred_top1": "COC(=O)NC1C=CC=C1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B094",
+        "tier": "B",
+        "n_mech_steps": 5,
+        "conditions": "1) NaH, THF, rt; 2) C=C[SH2+]([O-])c1ccccc1; 3) decalin, 150 °C",
+        "orig_reagent_smiles": [
+          "C=C[SH2+]([O-])c1ccccc1"
+        ],
+        "parsed_l5_reagents": "C=C[SH2+]([O-])c1ccccc1.[H-].[Na+]",
+        "ground_truth": [
+          "C=C1C2CCC(C2)C1(C)CC=O"
+        ],
+        "pred_top1": "C=COCC1=C(C)C2CCC1C2",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_A051",
+        "tier": "A",
+        "n_mech_steps": 6,
+        "conditions": "1) NaH, THF, Δ; 2) CS2; 3) MeI; 4) n-Bu3SnH, AIBN, toluene, reflux",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "[H-].[Na+]",
+        "ground_truth": [
+          "O=C(c1ccccc1)N1CCCC2CCCCC21"
+        ],
+        "pred_top1": "O=C1CCCC2C1CCCN2C(=O)c1ccccc1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C001",
+        "tier": "C",
+        "n_mech_steps": 4,
+        "conditions": "NaOMe, MeOH, rt",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "C[O-].O",
+        "ground_truth": [
+          "COC(OC)(c1ccc(C(C)(C)C)cc1)C(C)O"
+        ],
+        "pred_top1": "COC(C)C(=O)c1ccc(C(C)(C)C)cc1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B067",
+        "tier": "B",
+        "n_mech_steps": 6,
+        "conditions": "1) DBU (cat), Cl3CCN, CH2Cl2; 2) TfOH (cat), Cyclohexane, CH2Cl2, rt",
+        "orig_reagent_smiles": [
+          "COC(=O)C(C)CO"
+        ],
+        "parsed_l5_reagents": "COC(=O)C(C)CO.C1CCC2=NCCCN2CC1.O=C(O)C(F)(F)F.ClCCl",
+        "ground_truth": [
+          "COC(=O)C(C)COCc1ccccc1"
+        ],
+        "pred_top1": "COC(=O)C(C)COCc1ccccc1",
+        "top1": 1,
+        "top4": 1,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B082",
+        "tier": "B",
+        "n_mech_steps": 12,
+        "conditions": "1) NaNO2, aq HCl, 0 °C; 2) KOH, EtOH-H2O, 0 °C; 3) aq HCl, EtOH, 65 °C",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "O=N[O-].Cl.[K+]",
+        "ground_truth": [
+          "COc1ccc([N+]#N)cc1"
+        ],
+        "pred_top1": "COc1ccc(NN)cc1",
+        "top1": 0,
+        "top4": 1,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B099",
+        "tier": "B",
+        "n_mech_steps": 5,
+        "conditions": "MeP(OEt)2, n-BuLi, THF, -78 °C",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "CC(=O)OC(C)(C)C#N.[Li][CH2]CCC.C1CCOC1",
+        "ground_truth": [
+          "CC1=CC(=O)CC1"
+        ],
+        "pred_top1": "C=C1CCC(=O)C1C(=O)OC(C)(C)C#N",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C080",
+        "tier": "C",
+        "n_mech_steps": 7,
+        "conditions": "1) Et3N, benzene, reflux; 2) hv, CH2Cl2",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "CCN(CC)CC.c1ccncc1",
+        "ground_truth": [
+          "O=C1C2(CCCCC2)C(=O)C12CCCCC2"
+        ],
+        "pred_top1": "NC(=O)C1CCCCC1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B062",
+        "tier": "B",
+        "n_mech_steps": 6,
+        "conditions": "PCl5, POCl3, 100 °C",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "O=P(Cl)(Cl)Cl",
+        "ground_truth": [
+          "N#Cc1cccnc1Cl"
+        ],
+        "pred_top1": "N#Cc1cccnc1Cl",
+        "top1": 1,
+        "top4": 1,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C066",
+        "tier": "C",
+        "n_mech_steps": 8,
+        "conditions": "C=C[Mg]Br, THF, -40 °C",
+        "orig_reagent_smiles": [
+          "C=[CH][Mg][Br]"
+        ],
+        "parsed_l5_reagents": "C=[CH][Mg][Br].CC(=O)O.[Mg].[Br-]",
+        "ground_truth": [
+          "Cc1cccc2cc[nH]c12"
+        ],
+        "pred_top1": "Cc1cccc2cc[nH]c12",
+        "top1": 1,
+        "top4": 1,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C036",
+        "tier": "C",
+        "n_mech_steps": 5,
+        "conditions": "NBS, MeOH, CH3CN",
+        "orig_reagent_smiles": [
+          "NBS"
+        ],
+        "parsed_l5_reagents": "NBS.O=C1CCC(=O)N1Br.CO.CC#N",
+        "ground_truth": [
+          "COC1OC(COCc2ccccc2)C(OCc2ccccc2)C(OCc2ccccc2)C1OCc1ccccc1"
+        ],
+        "pred_top1": "OC1OC(COCc2ccccc2)C(OCc2ccccc2)C(OCc2ccccc2)C1OCc1ccccc1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B028",
+        "tier": "B",
+        "n_mech_steps": 5,
+        "conditions": "t-BuOK, t-BuOH, 85 °C",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "CC(C)(C)[O-].[K+]",
+        "ground_truth": [
+          "CCSC1OC(CC)(CC)c2ccc(O)cc21"
+        ],
+        "pred_top1": "C#CCOC(CC)(CC)c1cc(CC#C)c(SCC)o1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_A040",
+        "tier": "A",
+        "n_mech_steps": 3,
+        "conditions": "COC(CC(=O)OC)OC, NaH, THF, 0 to 60 °C",
+        "orig_reagent_smiles": [
+          "COC(=O)CC(OC)OC"
+        ],
+        "parsed_l5_reagents": "COC(=O)CC(OC)OC.CCOC(C)=O.[H-].[Na+]",
+        "ground_truth": [
+          "COC(=O)C(C(=O)OC)c1ccccc1[N+](=O)[O-]"
+        ],
+        "pred_top1": "COC(=O)C(c1ccccc1[N+](=O)[O-])C(OC)OC",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C081",
+        "tier": "C",
+        "n_mech_steps": 3,
+        "conditions": "TiCl4, CH2Cl2, -75 to 0 °C",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "[Cl][Ti]([Cl])([Cl])[Cl].ClCCl.[OH-]",
+        "ground_truth": [
+          "C=C(C)C1CC(=O)C2(C)C(C)=C([Si](C)(C)C)CC2C1"
+        ],
+        "pred_top1": "C=C(C)C1CC=C(C)C(=O)C1CC=C(C)[Si](C)(C)C",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B112",
+        "tier": "B",
+        "n_mech_steps": 8,
+        "conditions": "1) O=S(SCCCSS(C1=CC=C(C)C=C1)(=O)=O)(C2=CC=C(C)C=C2)=O, Et3N, MeCN, reflux; 2) aq HCl, 50 °C",
+        "orig_reagent_smiles": [
+          "Cc1ccc(S(=O)(=O)SCCCSS(=O)(=O)c2ccc(C)cc2)cc1"
+        ],
+        "parsed_l5_reagents": "Cc1ccc(S(=O)(=O)SCCCSS(=O)(=O)c2ccc(C)cc2)cc1.O=S(=O)(O)O.CCN(CC)CC.CC#N",
+        "ground_truth": [
+          "O=C1CCCCC12SCCCS2"
+        ],
+        "pred_top1": "Cc1ccc(S(=O)(=O)SCCCSC2CCCCC2=O)cc1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C085",
+        "tier": "C",
+        "n_mech_steps": 8,
+        "conditions": "1) [Li]C=C, THF, -70 °C to rt; 2) SOCl2, Et2O; 3) Mg, Et2O, rt; 4) 60 °C; 5) H2C=CHCHO, -10 °C to rt",
+        "orig_reagent_smiles": [
+          "[Li][CH]=C"
+        ],
+        "parsed_l5_reagents": "[Li][CH]=C.[Li+].O=S(Cl)Cl.CCOCC.[Mg+]",
+        "ground_truth": [
+          "C=CC(O)CC1(C)CCC(C)(C)C1C=C"
+        ],
+        "pred_top1": "C=CC(O)C(C)(C)CCC(=C)C",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_A027",
+        "tier": "A",
+        "n_mech_steps": 7,
+        "conditions": "Br2, EtOH, 10°C",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "Br.CCO",
+        "ground_truth": [
+          "CCOC(CBr)OCC"
+        ],
+        "pred_top1": "CCOC(C)=O",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C082",
+        "tier": "C",
+        "n_mech_steps": 5,
+        "conditions": "1) n-BuLi, THF, 0 °C; 2) Ph2PCl, 0 °C; 3) PhCO2H, CH2Cl2, rt",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "[Li][CH2]CCC.C1CCOC1.O=C(Cl)Cl",
+        "ground_truth": [
+          "CCC(C)(OC(=O)c1ccccc1)c1ccccc1"
+        ],
+        "pred_top1": "CCC(C)(OC(=O)Cl)c1ccccc1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C074",
+        "tier": "C",
+        "n_mech_steps": 8,
+        "conditions": "1) NaOH, THF, rt; 2) Rh2(OAc)4, benzene, reflux; 3) Raney Ni, acetone",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "[Na+].[OH-].C1CCOC1.O=C(O)C(F)(F)F.O=[O]->[Pt](=[O])<-[O]=O",
+        "ground_truth": [
+          "O=C1C=C2CCCN2CC1"
+        ],
+        "pred_top1": "O=C1CCSC2CCCN12",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B031",
+        "tier": "B",
+        "n_mech_steps": 10,
+        "conditions": "AcOH, 118 °C",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "CC(=O)O",
+        "ground_truth": [
+          "c1ccc2c3c([nH]c2c1)CCCC3"
+        ],
+        "pred_top1": "c1ccc2c3c([nH]c2c1)CCCC3",
+        "top1": 1,
+        "top4": 1,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B056",
+        "tier": "B",
+        "n_mech_steps": 10,
+        "conditions": "1) t-BuOK, EtOH-toluene, 0 °C to rt; 2) aq HCl, rt",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "CC(C)(C)[O-].[K+]",
+        "ground_truth": [
+          "[Cl-].[NH3+]C1CCc2sccc2C1=O"
+        ],
+        "pred_top1": "NC1CCCc2sccc21",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_A062",
+        "tier": "A",
+        "n_mech_steps": 4,
+        "conditions": "1) C=CCBr, K2CO3, acetone, reflux; 2) heat",
+        "orig_reagent_smiles": [
+          "C=CCBr"
+        ],
+        "parsed_l5_reagents": "C=CCBr.BrCCBr.O=C([O-])[O-].[K+]",
+        "ground_truth": [
+          "C=CCc1cccc(OC)c1O"
+        ],
+        "pred_top1": "C=CCOc1ccccc1OC",
+        "top1": 0,
+        "top4": 1,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C076",
+        "tier": "C",
+        "n_mech_steps": 6,
+        "conditions": "1) LiSnMe3, THF, CC1CO1, BF3-Et2O, -78 °C; 2) Pb(OAc)4, CaCO3, benzene, reflux; 3) H2, (Ph3P)3RhCl",
+        "orig_reagent_smiles": [
+          "CC1CO1"
+        ],
+        "parsed_l5_reagents": "CC1CO1.C.FB(F)F.[H][H]",
+        "ground_truth": [
+          "CC1CCCCCCCC(=O)O1"
+        ],
+        "pred_top1": "O=C1CCCCCC1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B038",
+        "tier": "B",
+        "n_mech_steps": 4,
+        "conditions": "1) AgOAc, Br2, benzene, 0 °C; 2) hv (sunlight)",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "O=C(OO)C(F)(F)F.c1ccncc1",
+        "ground_truth": [
+          "O=C1CCCCC(Br)CCCC1"
+        ],
+        "pred_top1": "O=C1CCCCC1CCCCc1ccccn1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C109",
+        "tier": "C",
+        "n_mech_steps": 9,
+        "conditions": "1) mCPBA, CH2Cl2, 0 °C; 2) aq HBF4, CH2Cl2, rt; 3) C=C(C)[Mg]Br, THF, -78 °C to rt; 4) PdCl2(MeCN)2, DME, rt",
+        "orig_reagent_smiles": [
+          "C=[C](C)[Mg][Br]"
+        ],
+        "parsed_l5_reagents": "C=[C](C)[Mg][Br].O=C(OO)c1cccc(Cl)c1.ClCCl.[H-]",
+        "ground_truth": [
+          "CC1=CC2(C)C(=O)CCC2c2cccc(O[Si](C)(C)C(C)(C)C)c21"
+        ],
+        "pred_top1": "C=Cc1c(O[Si](C)(C)C(C)(C)C)cccc1C1CC12CC2",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_A032",
+        "tier": "A",
+        "n_mech_steps": 9,
+        "conditions": "Hg(OTf)2, H2O, MeCN-CH2Cl2, rt",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "O=C(O)C(F)(F)F.O",
+        "ground_truth": [
+          "CC(=O)Cc1ccccc1"
+        ],
+        "pred_top1": "CC(=O)Cc1ccccc1",
+        "top1": 1,
+        "top4": 1,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B063",
+        "tier": "B",
+        "n_mech_steps": 3,
+        "conditions": "DDQ, CH2Cl2",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "O=C(O)C(=O)OO.ClCCl",
+        "ground_truth": [
+          "C=CC(C)C1CCOC(c2ccc(OC)cc2)O1"
+        ],
+        "pred_top1": "COc1ccc(COCCC(O)C(C)C2CO2)cc1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B081",
+        "tier": "B",
+        "n_mech_steps": 7,
+        "conditions": "NaNO2, aq HCl, rt",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "O=N[O-].[Cl+].O",
+        "ground_truth": [
+          "CC(Cl)C(=O)O"
+        ],
+        "pred_top1": "CC(O)C(=O)O",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C108",
+        "tier": "C",
+        "n_mech_steps": 9,
+        "conditions": "1) KH (excess), 18-crown-6, THF, rt; 2) ClCO2Me (excess), pyridine, -78 °C to rt; 3) KOH, MeOH-H2O, rt",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "[K-].[H+].O=C(O)C(=O)O.c1ccncc1",
+        "ground_truth": [
+          "C=CC12CC(=O)CCC1C=CN(C(=O)OC)C2"
+        ],
+        "pred_top1": "C=CC1=CC2=CCC1CC2NCC#N",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B092",
+        "tier": "B",
+        "n_mech_steps": 10,
+        "conditions": "PhCHO, CSA, benzene, reflux",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "O=C(O)C1CCCCC1.Cc1ccccc1.CC(C)N1C(=O)CCC1=O",
+        "ground_truth": [
+          "CCCN1CC(C(C)=O)CC1c1ccccc1"
+        ],
+        "pred_top1": "C=CC(C)(CN(CCC)C(=O)C1CCCCC1)OC",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B045",
+        "tier": "B",
+        "n_mech_steps": 4,
+        "conditions": "KSCN, dioxane-H2O, 60 °C",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "O=C([O-])[O-].[K+]",
+        "ground_truth": [
+          "c1ccc(C2CS2)cc1"
+        ],
+        "pred_top1": "OCC(O)c1ccccc1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B122",
+        "tier": "B",
+        "n_mech_steps": 5,
+        "conditions": "1) CH2N2, Et3N, Et2O, 0 °C; 2) 95 °C",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "N=C=NN.CCN(CC)CC.CCOCC.O",
+        "ground_truth": [
+          "C=CC12CCC(CC1=O)C2(C)C"
+        ],
+        "pred_top1": "CC1(C)C2CCC1(CS(=O)(=O)NN=C=N)C(=O)C2",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B105",
+        "tier": "B",
+        "n_mech_steps": 6,
+        "conditions": "1) Pt[(H2C=CHSiMe2)2O]2, toluene, 60 °C; 2) 30% H2O2, aq KOH, MeOH-THF, rt",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "O=O.[K+].[OH-].[Pt]",
+        "ground_truth": [
+          "CCCCCCC(O)C(CO)OCOC"
+        ],
+        "pred_top1": "CCCCCCC(O[Si](C)(C)C)C(C)OCOC",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C002",
+        "tier": "C",
+        "n_mech_steps": 7,
+        "conditions": "Et3N, THF, reflux",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "CCN(CC)CC.C1CCOC1",
+        "ground_truth": [
+          "COc1ccc(C#N)cc1"
+        ],
+        "pred_top1": "COc1ccc(C(=O)NS(=O)(=O)c2ccc([N+](=O)[O-])cc2[N+](=O)[O-])cc1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B041",
+        "tier": "B",
+        "n_mech_steps": 4,
+        "conditions": "PhCHO, CrCl2 (2 eq), THF, 0 °C to rt",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "O=C1CCCOC1.C1CCOC1",
+        "ground_truth": [
+          "C=CC(C)C(O)c1ccccc1"
+        ],
+        "pred_top1": "CC=CCC1(O)CCCOC1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_A017",
+        "tier": "A",
+        "n_mech_steps": 7,
+        "conditions": "H2NNH2, K2CO3, triethylene glycol, reflux",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "NN.O=C([O-])[O-].[K+]",
+        "ground_truth": [
+          "CC1=CC2(C)CCCC23C(C)CCC13C"
+        ],
+        "pred_top1": "CC1=CC2(C)CCCC23C(C)C=C(O)C13C",
+        "top1": 0,
+        "top4": 1,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B080",
+        "tier": "B",
+        "n_mech_steps": 8,
+        "conditions": "1) Ph3P=CHCO2Et, benzene, reflux; 2) (EtO)3P, 170 °C",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "CC(C)[P](O)(C(C)C)C(C)(C)C.Cc1ccccc1",
+        "ground_truth": [
+          "CCOC(=O)c1cc2ccccc2[nH]1"
+        ],
+        "pred_top1": "O=[N+]([O-])c1ccccc1C=Cc1ccccc1[N+](=O)[O-]",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B017",
+        "tier": "B",
+        "n_mech_steps": 4,
+        "conditions": "n-Bu3SnH, AIBN (cat), benzene, reflux",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "[CH3][SnH]([CH3])[C](C)(C)C.CC(C)N=NC(C)(C)C.Cc1ccccc1",
+        "ground_truth": [
+          "C=C1CCC2CC3CC(C)(C)CC3C12C"
+        ],
+        "pred_top1": "C#CCCC1CC(CC(C)(C)C)C=C1C",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B039",
+        "tier": "B",
+        "n_mech_steps": 5,
+        "conditions": "Pb(OAc)4, Cu(OAc)2, benzene, reflux",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "CC(=O)C(=O)O.O=C([O-])[O-].[Cu].O=O",
+        "ground_truth": [
+          "C1=CCCCC1"
+        ],
+        "pred_top1": "O=C(O)C1(O)CCCCC1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B003",
+        "tier": "B",
+        "n_mech_steps": 8,
+        "conditions": "NH2NH2, AcOH (cat), EtOH, rt",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "NN.CC(=O)O.CCO",
+        "ground_truth": [
+          "OC1C=CCCC1"
+        ],
+        "pred_top1": "OC1CCCc2[nH]ncc21",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_A066",
+        "tier": "A",
+        "n_mech_steps": 3,
+        "conditions": "630 °C, 12 mmHg",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "O=C1Cc2ccccc21"
+        ],
+        "pred_top1": "Cc1ccccc1C(=O)c1ccccc1C",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B071",
+        "tier": "B",
+        "n_mech_steps": 6,
+        "conditions": "n-Bu3SnH, AIBN, benzene, reflux",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "[CH3][SnH]([CH3])[C](C)(C)C.CC(C)N=NC(C)C#N.Cc1ccccc1",
+        "ground_truth": [
+          "CC1CCC2(O)CCCC12"
+        ],
+        "pred_top1": "CCCCC12CCC(O)C1O2",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B049",
+        "tier": "B",
+        "n_mech_steps": 9,
+        "conditions": "1) CBr4 (1 eq), Ph3P (2 eq), CH2Cl2, 0 °C; 2) n-BuLi (2 eq), THF, -78 °C to rt; 3) H2O",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "BrBr.c1ccc(P(c2ccccc2)c2ccccc2)cc1.ClCCl.O",
+        "ground_truth": [
+          "C#CCCCCCCC"
+        ],
+        "pred_top1": "CCCCCCCC=CBr",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C011",
+        "tier": "C",
+        "n_mech_steps": 4,
+        "conditions": "1,4-cyclohexadiene, PhCl, 190 °C",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "c1ccc2c(c1)CCCCC2.ClCCl.O=C(O)C(=O)O",
+        "ground_truth": [
+          "COC(=O)CC1CCc2ccc3ccccc3c21"
+        ],
+        "pred_top1": "C#Cc1ccccc1C#CCCC=CC(=O)O",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B077",
+        "tier": "B",
+        "n_mech_steps": 11,
+        "conditions": "1) Cl3CCO2H, Cl3CCO2Na, DMF, rt; 2) Ac2O, rt; 3) Zn, AcOH, 60 °C; 4) MeLi, THF, -10 °C; 5) H3O+",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "CC(C)(C)Cl.CC(C)C(=O)O.CC(=O)O.O",
+        "ground_truth": [
+          "C#CC1CC1"
+        ],
+        "pred_top1": "CC(C)(C)OC(=O)C(C)(C)C(O)C1CC1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B095",
+        "tier": "B",
+        "n_mech_steps": 8,
+        "conditions": "1) 1,3-dithiane, 20 °C; 2) n-BuLi, THF, -78 °C; 3) HgCl2, MeCN-H2O, reflux",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "CC(C)(C)C(C)(C)C.C1CCOC1.O=C(Cl)Cl.CC#N.O",
+        "ground_truth": [
+          "C=C1CCCCC1C=O"
+        ],
+        "pred_top1": "O=C(Cl)C1CCC=C(CBr)C1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B019",
+        "tier": "B",
+        "n_mech_steps": 9,
+        "conditions": "1) CC(Cl)OC(=O)Cl, CH2Cl2, -7 °C; 2) MeOH, reflux",
+        "orig_reagent_smiles": [
+          "CC(Cl)OC(=O)Cl"
+        ],
+        "parsed_l5_reagents": "CC(Cl)OC(=O)Cl.O=C(Cl)Cl.ClCCl.CO",
+        "ground_truth": [
+          "[Cl-].c1ccc2c(c1)C[NH2+]C2"
+        ],
+        "pred_top1": "c1ccc2c(c1)CNC2",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C024",
+        "tier": "C",
+        "n_mech_steps": 6,
+        "conditions": "1) PhSeBr; i-Pr2NEt, MeCN, 0 °C; 2) NaIO4, NaHCO3, MeOH-H2O, rt; 3) hexylamine, MgSO4, toluene, reflux",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "Cc1ccc(S(=O)(=O)O)cc1.CC(C)N(C(C)C)C(C)(C)C.CC(=O)N(C)C.O=C([O-])[O-].[Na+]",
+        "ground_truth": [
+          "CC1CCCC=CCCC(=O)O1"
+        ],
+        "pred_top1": "C=COC(C)CCCC(=O)C=C",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B007",
+        "tier": "B",
+        "n_mech_steps": 7,
+        "conditions": "1) KOAc, Ac2O, reflux; 2) aq HCl, reflux",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "O=C([O-])[O-].[K+]",
+        "ground_truth": [
+          "O=C(O)C=Cc1ccco1"
+        ],
+        "pred_top1": "O=C(O)c1ccco1",
+        "top1": 0,
+        "top4": 1,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B051",
+        "tier": "B",
+        "n_mech_steps": 10,
+        "conditions": "AcOH, MeOH-H2O, 35 °C",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "CC(=O)O.CO.O",
+        "ground_truth": [
+          "COC(=O)C1Cc2cc(O)c(O)cc2C(Cc2ccc(OC)c(OC)c2)N1"
+        ],
+        "pred_top1": "COC(=O)C(Cc1ccc(O)c(O)c1)NC(C(=O)O)C(O)c1ccc(OC)c(OC)c1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C062",
+        "tier": "C",
+        "n_mech_steps": 10,
+        "conditions": "1) C[Si](C)(C)C=CCO, TsOH, benzene; 2) decalin, 175 °C; 3) EtAlCl2, CH2Cl2, -78 °C",
+        "orig_reagent_smiles": [
+          "C[Si](C)(C)C=CCO"
+        ],
+        "parsed_l5_reagents": "C[Si](C)(C)C=CCO.CC(C)[Si](C=CCO)C(C)(C)C.Cc1ccc(S(=O)(=O)O)cc1.c1ccncc1",
+        "ground_truth": [
+          "O=C1CCCCC12C=CCC2O"
+        ],
+        "pred_top1": "C[Si](C)(C)C=CCOC=C1CCCCC1=O",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C106",
+        "tier": "C",
+        "n_mech_steps": 6,
+        "conditions": "toluene, 110 °C",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "Cc1ccccc1",
+        "ground_truth": [
+          "OCC1=C2C3COCC3C(c3ccccc3)C2CC1"
+        ],
+        "pred_top1": "C(=CCOCC=Cc1ccccc1)CCC1(c2n[nH]cc2-c2ccccc2)CO1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B040",
+        "tier": "B",
+        "n_mech_steps": 3,
+        "conditions": "COC(=O)CC(=O)OC, Pd(PPh3)4, THF",
+        "orig_reagent_smiles": [
+          "COC(=O)CC(=O)OC"
+        ],
+        "parsed_l5_reagents": "COC(=O)CC(=O)OC.O=C(O)COC(=O)O.O=[O]->[Pd](<-[O]=O)<-[O]=O.C1CCOC1",
+        "ground_truth": [
+          "COC(=O)C(C(=O)OC)C1C=CC(O)C1"
+        ],
+        "pred_top1": "COC(=O)C(C(=O)OC)C1C=CCC1O",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B118",
+        "tier": "B",
+        "n_mech_steps": 4,
+        "conditions": "n-Bu3SnCl (cat), NaBH3CN, AIBN, t-BuNC, t-BuOH, reflux",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "[BH3-]C#N.[Na+].CC(C)(C#N)N=NC(C)(C)C#N",
+        "ground_truth": [
+          "CCOC1CC2C(C#N)CCC2O1"
+        ],
+        "pred_top1": "CCOC(CI)OC1CCCC1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C003",
+        "tier": "C",
+        "n_mech_steps": 4,
+        "conditions": "TiCl4, CH2Cl2, -78 °C",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "[Cl][Ti]([Cl])([Cl])[Cl].ClCCl.[OH-]",
+        "ground_truth": [
+          "CCC1C(=O)C2(C)C(CCC3(C)c4ccccc4CCC32)C1C"
+        ],
+        "pred_top1": "CC=C(CC)C(=O)C(C)CCCC(C)=CCCc1ccccc1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B060",
+        "tier": "B",
+        "n_mech_steps": 5,
+        "conditions": "Ac2O, reflux",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "CC(=O)OC(C)=O",
+        "ground_truth": [
+          "C=C1CCCN(C)C1=O"
+        ],
+        "pred_top1": "CN1CCCC(CO)C1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B012",
+        "tier": "B",
+        "n_mech_steps": 4,
+        "conditions": "NaNH2, liq NH3, -78 °C",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "[N-].[NH4+]",
+        "ground_truth": [
+          "N#CC1Cc2ccccc21"
+        ],
+        "pred_top1": "NCCCc1ccccc1Cl",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B120",
+        "tier": "B",
+        "n_mech_steps": 5,
+        "conditions": "C1=CCCC=C1, NMO, Et3N, CH2Cl2, rt",
+        "orig_reagent_smiles": [
+          "C1=CCCC=C1"
+        ],
+        "parsed_l5_reagents": "C1=CCCC=C1.C1=CCCCC1.CCN(C(C)C)C(C)C.ClCCl",
+        "ground_truth": [
+          "O=C(c1ccccc1)N1OC2C=CC1CC2"
+        ],
+        "pred_top1": "c1ccc(-c2noc3c2CCCC3)cc1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_A064",
+        "tier": "A",
+        "n_mech_steps": 2,
+        "conditions": "200 °C",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "COC(=O)c1ccccc1C(=O)OC"
+        ],
+        "pred_top1": "COC(=O)c1c(C(=O)OC)c2ccccc2oc1=O",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C060",
+        "tier": "C",
+        "n_mech_steps": 5,
+        "conditions": "Pd2(dba)3-CHCl3 (2.5 mol%), DPPE, MECOCH2CO2Me, THF, rt, silica gel",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "CC(=O)C(=O)O.CC1CCCCC1.O=[O]->[Pd](<-[O]=O)<-[O]=O",
+        "ground_truth": [
+          "COC(=O)c1c(C)oc(C)c1C"
+        ],
+        "pred_top1": "CC(=O)C#CC1(C)CO1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B061",
+        "tier": "B",
+        "n_mech_steps": 4,
+        "conditions": "CCOP(=O)(C#N)OCC, Et3N, DMF, rt",
+        "orig_reagent_smiles": [
+          "CCOP(=O)(C#N)OCC"
+        ],
+        "parsed_l5_reagents": "CCOP(=O)(C#N)OCC.CCN(CC)CC.CN(C)C=O",
+        "ground_truth": [
+          "CC(C)CCCCCCCCCCCC(O)CC(=O)NCC(=O)OC(C)(C)C"
+        ],
+        "pred_top1": "CC(C)CCCCCCCCCCCC(O)CC(=O)NCC(=O)OC(C)(C)C",
+        "top1": 1,
+        "top4": 1,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C067",
+        "tier": "C",
+        "n_mech_steps": 4,
+        "conditions": "TiCl4-(THF)2 (cat), i-Pr2NEt, CH2Cl2, rt",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "[O-]Cl.[Cl-].CC(C)N(C(C)C)C(C)(C)C.ClCCl",
+        "ground_truth": [
+          "C=CC(C)C(C)C(=O)N1CCOCC1"
+        ],
+        "pred_top1": "CCC(=O)C(Cl)C=CCN1CCOCC1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C101",
+        "tier": "C",
+        "n_mech_steps": 4,
+        "conditions": "hv, toluene",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "",
+        "ground_truth": [
+          "C=C(C=Cc1ccc2sccc2c1)OC"
+        ],
+        "pred_top1": "COc1ccc(CCc2cccs2)cc1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_A034",
+        "tier": "A",
+        "n_mech_steps": 7,
+        "conditions": "POCl3, toluene, reflux",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "O=C(Cl)Cl.Cc1ccccc1",
+        "ground_truth": [
+          "COc1cc2c(cc1OC)C(C)=NCC2"
+        ],
+        "pred_top1": "COc1cc2c(cc1OC)C(=O)NCC2",
+        "top1": 0,
+        "top4": 1,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B103",
+        "tier": "B",
+        "n_mech_steps": 7,
+        "conditions": "1) S=C(n1ccnc1)n1ccnc1, toluene, reflux; 2) (MeO)3P, reflux",
+        "orig_reagent_smiles": [
+          "S=C(n1ccnc1)n1ccnc1"
+        ],
+        "parsed_l5_reagents": "S=C(n1ccnc1)n1ccnc1.CC(C)N1C(=O)CCC1=O.Cc1ccccc1",
+        "ground_truth": [
+          "C(=Cc1ccccc1)c1ccccc1"
+        ],
+        "pred_top1": "S=C1OC(c2ccccc2)C(c2ccccc2)O1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C008",
+        "tier": "C",
+        "n_mech_steps": 5,
+        "conditions": "toluene, 110 °C",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "Cc1ccccc1",
+        "ground_truth": [
+          "COc1cc(C)cc(C2OCCCO2)c1-c1cc(OC)c2c(OCc3ccccc3)cccc2c1O"
+        ],
+        "pred_top1": "C=C(c1c(C)cc(C)cc1OC)C1(O)c2cccc(OCc3ccccc3)c2C1(OC)OC",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_B101",
+        "tier": "B",
+        "n_mech_steps": 5,
+        "conditions": "Ph3P, toluene, reflux",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "c1ccc(P(c2ccccc2)c2ccccc2)cc1.Cc1ccccc1",
+        "ground_truth": [
+          "c1ccc(C2NC2c2ccccc2)cc1"
+        ],
+        "pred_top1": "NC(c1ccccc1)C(O)c1ccccc1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_C025",
+        "tier": "C",
+        "n_mech_steps": 7,
+        "conditions": "HgCl2, H2O-acetone, reflux",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "O=C(Cl)Cl.CC(C)=O.O",
+        "ground_truth": [
+          "CC(=O)OC1C(=O)CC(O)C(OCc2ccccc2)C1OCc1ccccc1"
+        ],
+        "pred_top1": "C=C1OC(OCc2ccccc2)C(OCc2ccccc2)C(OCc2ccccc2)C1=O",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      },
+      {
+        "id": "BLIND_C_A015",
+        "tier": "A",
+        "n_mech_steps": 10,
+        "conditions": "1) PCl5, Et2O, 5°C; 2) H2O",
+        "orig_reagent_smiles": [],
+        "parsed_l5_reagents": "CCOCC.O",
+        "ground_truth": [
+          "N#CCCCCCCC=O"
+        ],
+        "pred_top1": "COC1CCCCCCC(=O)N1",
+        "top1": 0,
+        "top4": 0,
+        "mech_gate": 1
+      }
+    ]
+  }
+}
