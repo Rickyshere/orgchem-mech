@@ -1,0 +1,778 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1880 1460" width="1880" height="1460">
+  <defs>
+    <pattern id="dot-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.1" fill="#E2E8F0"/>
+    </pattern>
+    <filter id="shadow" x="-4%" y="-6%" width="108%" height="116%">
+      <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#0F172A" flood-opacity="0.08"/>
+    </filter>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#475569"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#2563EB"/>
+    </marker>
+    <marker id="arrow-purple" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#7C3AED"/>
+    </marker>
+    <marker id="arrow-emerald" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#059669"/>
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#D97706"/>
+    </marker>
+    <style>
+      .sans { font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+      .mono { font-family: "Cascadia Code", "JetBrains Mono", Consolas, monospace; }
+      .h1 { font-size: 21px; font-weight: 700; fill: #F8FAFC; }
+      .sub { font-size: 12.8px; font-weight: 500; fill: #CBD5E1; }
+      .lane-title { font-size: 14.5px; font-weight: 700; }
+      .card-title { font-size: 13.5px; font-weight: 700; fill: #0F172A; }
+      .body { font-size: 12px; fill: #334155; }
+      .muted { font-size: 11.2px; fill: #475569; }
+      .code { font-size: 11.5px; fill: #1E293B; font-family: "Cascadia Code", "JetBrains Mono", Consolas, monospace; }
+      .pill { font-size: 11.2px; font-weight: 700; }
+      .edge-label { font-size: 11px; font-weight: 600; fill: #334155; }
+    </style>
+  </defs>
+
+  <rect width="1880" height="1460" fill="#F8FAFC"/>
+  <rect width="1880" height="1460" fill="url(#dot-grid)"/>
+
+  <!-- ==================== HEADER BANNER ==================== -->
+  <g filter="url(#shadow)">
+    <rect x="40" y="22" width="1800" height="86" rx="14" fill="#0F172A"/>
+    <text x="68" y="54" class="sans h1">真实化学反应预测全流程图 · 案例 RSI_SYN_4（氰负离子 + 甲基乙烯基酮 1,4-共轭加成）</text>
+    <text x="68" y="82" class="sans sub">实测展示 Phase 0 误选「价键合法但电荷违背」中性酮 → Phase 1 (Hard Prerequisite + L6 Chem-Jev-Lite) 双红牌拦截并逆转夺冠全过程</text>
+
+    <rect x="1484" y="42" width="330" height="44" rx="10" fill="#1E293B" stroke="#334155" stroke-width="1"/>
+    <text x="1502" y="61" class="sans pill" fill="#34D399">实测结果逆转：GT 排名 #2 → #1 (Top-1 命中)</text>
+    <text x="1502" y="79" class="sans muted" fill="#CBD5E1">分差反转: 相对假冠军从 -0.71 → +3.74 分</text>
+  </g>
+
+  <!-- ==================== ROW 1: INPUT & PHASE 0 BASELINE ==================== -->
+  <g filter="url(#shadow)">
+    <rect x="40" y="132" width="1100" height="170" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.6"/>
+    <text x="58" y="156" class="sans card-title">Step 0 · 反应物输入与物理化学边界</text>
+
+    <!-- Mol 1: [C-]#N -->
+    <rect x="54" y="164" width="134" height="106" rx="8" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1"/>
+    <svg x="57" y="170" width="128" height="92" viewBox="0 0 128 92" xmlns:xlink="http://www.w3.org/1999/xlink">
+<!-- END OF HEADER -->
+<path class='bond-0 atom-0 atom-1' d='M 73.9,45.8 L 60.8,45.8' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-0 atom-0 atom-1' d='M 60.8,45.8 L 47.6,45.8' style='fill:none;fill-rule:evenodd;stroke:#0000FF;stroke-width:2.1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-0 atom-0 atom-1' d='M 73.9,51.6 L 60.8,51.6' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-0 atom-0 atom-1' d='M 60.8,51.6 L 47.6,51.6' style='fill:none;fill-rule:evenodd;stroke:#0000FF;stroke-width:2.1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-0 atom-0 atom-1' d='M 73.9,39.9 L 60.8,39.9' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-0 atom-0 atom-1' d='M 60.8,39.9 L 47.6,39.9' style='fill:none;fill-rule:evenodd;stroke:#0000FF;stroke-width:2.1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='atom-0' d='M 75.2 45.9
+Q 75.2 42.6, 76.7 40.8
+Q 78.3 39.1, 81.2 39.1
+Q 84.0 39.1, 85.4 41.0
+L 84.2 42.0
+Q 83.1 40.6, 81.2 40.6
+Q 79.2 40.6, 78.2 42.0
+Q 77.1 43.3, 77.1 45.9
+Q 77.1 48.5, 78.2 49.8
+Q 79.3 51.2, 81.4 51.2
+Q 82.9 51.2, 84.6 50.3
+L 85.1 51.7
+Q 84.4 52.1, 83.4 52.4
+Q 82.3 52.7, 81.2 52.7
+Q 78.3 52.7, 76.7 50.9
+Q 75.2 49.1, 75.2 45.9
+' fill='#000000'/>
+<path class='atom-0' d='M 87.0 41.3
+L 91.6 41.3
+L 91.6 42.3
+L 87.0 42.3
+L 87.0 41.3
+' fill='#000000'/>
+<path class='atom-1' d='M 38.4 39.2
+L 42.7 46.2
+Q 43.2 46.9, 43.8 48.1
+Q 44.5 49.4, 44.6 49.5
+L 44.6 39.2
+L 46.3 39.2
+L 46.3 52.4
+L 44.5 52.4
+L 39.9 44.7
+Q 39.3 43.8, 38.7 42.8
+Q 38.2 41.8, 38.0 41.5
+L 38.0 52.4
+L 36.3 52.4
+L 36.3 39.2
+L 38.4 39.2
+' fill='#0000FF'/>
+</svg>
+    <text x="121" y="286" text-anchor="middle" class="mono code">[C-]#N (氰负离子)</text>
+
+    <text x="200" y="216" text-anchor="middle" class="sans" style="font-size:24px;font-weight:700;fill:#475569;">+</text>
+
+    <!-- Mol 2: C=CC(C)=O -->
+    <rect x="212" y="164" width="204" height="106" rx="8" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1"/>
+    <svg x="215" y="168" width="198" height="96" viewBox="0 0 198 96" xmlns:xlink="http://www.w3.org/1999/xlink">
+<!-- END OF HEADER -->
+<path class='bond-0 atom-0 atom-1' d='M 50.0,35.2 L 82.5,16.5' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-0 atom-0 atom-1' d='M 52.8,40.1 L 82.5,23.0' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-1 atom-1 atom-2' d='M 82.5,16.5 L 115.0,35.2' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-2 atom-2 atom-3' d='M 115.0,35.2 L 147.4,16.5' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-3 atom-2 atom-4' d='M 112.1,33.6 L 112.1,49.3' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-3 atom-2 atom-4' d='M 112.1,49.3 L 112.1,65.1' style='fill:none;fill-rule:evenodd;stroke:#FF0000;stroke-width:2.1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-3 atom-2 atom-4' d='M 117.8,33.6 L 117.8,49.3' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-3 atom-2 atom-4' d='M 117.8,49.3 L 117.8,65.1' style='fill:none;fill-rule:evenodd;stroke:#FF0000;stroke-width:2.1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path d='M 80.9,17.4 L 82.5,16.5 L 84.1,17.4' style='fill:none;stroke:#000000;stroke-width:2.1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-opacity:1;' />
+<path d='M 113.3,34.3 L 115.0,35.2 L 116.6,34.3' style='fill:none;stroke:#000000;stroke-width:2.1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-opacity:1;' />
+<path class='atom-4' d='M 109.1 72.8
+Q 109.1 69.7, 110.6 68.0
+Q 112.1 66.3, 115.0 66.3
+Q 117.8 66.3, 119.3 68.0
+Q 120.8 69.7, 120.8 72.8
+Q 120.8 75.9, 119.3 77.6
+Q 117.7 79.4, 115.0 79.4
+Q 112.1 79.4, 110.6 77.6
+Q 109.1 75.9, 109.1 72.8
+M 115.0 77.9
+Q 116.9 77.9, 117.9 76.7
+Q 119.0 75.3, 119.0 72.8
+Q 119.0 70.3, 117.9 69.0
+Q 116.9 67.7, 115.0 67.7
+Q 113.0 67.7, 112.0 69.0
+Q 110.9 70.3, 110.9 72.8
+Q 110.9 75.4, 112.0 76.7
+Q 113.0 77.9, 115.0 77.9
+' fill='#FF0000'/>
+</svg>
+    <text x="314" y="286" text-anchor="middle" class="mono code">C=CC(C)=O (MVK)</text>
+
+    <line x1="436" y1="150" x2="436" y2="286" stroke="#E2E8F0" stroke-width="1.5"/>
+
+    <text x="458" y="162" class="sans card-title">样本元数据与物理约束 (RSI_SYN_4)</text>
+    <text x="458" y="188" class="sans body">• 输入底物：<tspan class="mono code">[C-]#N . C=CC(C)=O</tspan> ｜ 外加试剂：<tspan class="mono code">reagents = []</tspan>（无质子源 / 无水相酸碱后处理）</text>
+    <text x="458" y="213" class="sans body">• 守恒硬前提：<tspan style="font-weight:700;fill:#B45309;">输入总净电荷 Q_in = -1</tspan>，在密闭无质子源反应步中产物整体电荷必须严格守恒为 -1</text>
+    <text x="458" y="238" class="sans body">• 机理竞争核心：软亲核试剂 CN⁻ 对 α,β-不饱和酮的 1,4-共轭加成（迈克尔烯醇负离子）vs 1,2-羰基加成</text>
+    <text x="458" y="264" class="sans body">• 真实标准答案 (GT)：<tspan class="mono code" style="font-weight:700;fill:#059669;">CC([O-])=CCC#N</tspan>（1,4-共轭加成产物，Q = -1，闭壳偶极守恒）</text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="1170" y="132" width="670" height="170" rx="12" fill="#FFF1F2" stroke="#E11D48" stroke-width="1.8"/>
+    <text x="1190" y="158" class="sans card-title" fill="#9F1239">Phase 0 旧系统为何翻车？（仅用 L4c-v2，无 Hard Prerequisite 与 L6）</text>
+    <text x="1190" y="185" class="sans body" fill="#881337"><tspan style="font-weight:700;">#1 ❌ CC(=O)CCC#N</tspan> · <tspan class="mono code">macro_only · score = -2.0261 (l5 = 0.848)</tspan></text>
+    <text x="1208" y="205" class="sans body" fill="#BE123C">→ 荒谬点：中性酮价键完全合法 (MechGate 放行)，但无质子源却净电荷 -1 → 0 凭空消失！</text>
+    <text x="1190" y="233" class="sans body" fill="#065F46"><tspan style="font-weight:700;">#2 ✅ CC([O-])=CCC#N (GT)</tspan> · <tspan class="mono code">consensus · score = -2.7386 (l5 = 0.927)</tspan></text>
+    <text x="1208" y="253" class="sans body" fill="#334155">→ 真产物虽然双轨共识，但仅因不显式惩罚电荷失配而被压在第 2 名（落后 -0.71 分）</text>
+    <text x="1190" y="280" class="sans body" fill="#475569"><tspan style="font-weight:700;">#3    C=CC(C)([O-])C#N</tspan> · <tspan class="mono code">consensus · score = -2.9939</tspan>（1,2-直接加成竞争者）</text>
+  </g>
+
+  <!-- Step 0 -> Step 1 split arrows -->
+  <path d="M 590 302 L 590 318" fill="none" stroke="#475569" stroke-width="2"/>
+  <path d="M 480 318 L 1400 318" fill="none" stroke="#475569" stroke-width="2"/>
+  <path d="M 480 318 L 480 334" fill="none" stroke="#2563EB" stroke-width="2.2" marker-end="url(#arrow-blue)"/>
+  <path d="M 1400 318 L 1400 334" fill="none" stroke="#7C3AED" stroke-width="2.2" marker-end="url(#arrow-purple)"/>
+
+  <!-- ==================== ROW 2: STEP 1 DUAL-TRACK GENERATION ==================== -->
+  <!-- Track 1 Left -->
+  <g filter="url(#shadow)">
+    <rect x="40" y="334" width="880" height="254" rx="12" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.8"/>
+    <path d="M 40 346 Q 40 334 52 334 L 908 334 Q 920 334 920 346 L 920 370 L 40 370 Z" fill="#DBEAFE"/>
+    <text x="58" y="357" class="sans lane-title" fill="#1E40AF">Step 1A · Track 1 Bottom-Up 多步基元搜索 (L2 + L4a + L4b v5 + L4c)</text>
+
+    <rect x="58" y="384" width="844" height="56" rx="8" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1.3"/>
+    <text x="74" y="407" class="mono code" style="font-weight:700;">bu_rank = 0 | bu_raw = 5.67 (depth=1) → C=CC(C)([O-])C#N</text>
+    <text x="74" y="427" class="sans body">L4b 显式氢图神经网络推导（1,2-羰基亲核加成基元步；纯 Bottom-Up 轨道局部评分最高，排第 1）</text>
+
+    <rect x="58" y="448" width="844" height="58" rx="8" fill="#F0FDF4" stroke="#16A34A" stroke-width="1.5"/>
+    <text x="74" y="471" class="mono code" style="font-weight:700;fill:#166534;">bu_rank = 2 | bu_raw = 1.72 (depth=1) → CC([O-])=CCC#N [GT 真产物]</text>
+    <text x="74" y="492" class="sans body" fill="#14532D">基元步「亲核试剂对极化 π 键的基元加成」（1,4-共轭加成）：电子流严格守恒，但纯 BU 仅排第 3</text>
+
+    <rect x="58" y="514" width="844" height="58" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.3"/>
+    <text x="74" y="537" class="mono code">bu_rank = 10 / 11 | bu_raw = 5.97 / 5.89 (depth=6 / 4) → OC12CCC(=N1)C2, C=C1CCC(=N)O1</text>
+    <text x="74" y="557" class="sans muted">多步串联过环化假产物（因带环化深度分加成而在旧表征里拥有虚高的 bu_raw 分值）</text>
+  </g>
+
+  <!-- Track 2 Right -->
+  <g filter="url(#shadow)">
+    <rect x="960" y="334" width="880" height="254" rx="12" fill="#F5F3FF" stroke="#8B5CF6" stroke-width="1.8"/>
+    <path d="M 960 346 Q 960 334 972 334 L 1828 334 Q 1840 334 1840 346 L 1840 370 L 960 370 Z" fill="#EDE9FE"/>
+    <text x="978" y="357" class="sans lane-title" fill="#5B21B6">Step 1B · Track 2 Top-Down 宏观预测 (L5 149M + 4-View RTTA + Beam=8)</text>
+
+    <rect x="978" y="384" width="844" height="56" rx="8" fill="#F0FDF4" stroke="#16A34A" stroke-width="1.5"/>
+    <text x="994" y="407" class="mono code" style="font-weight:700;fill:#166534;">l5_rank = 0 | l5_prob = 0.927 (vote = 1.00) → CC([O-])=CCC#N [GT 真产物]</text>
+    <text x="994" y="427" class="sans body" fill="#14532D">在 Track 1 已命中同产物 → 进入 <tspan style="font-weight:700;">Case 1: Consensus 双轨共识</tspan>（兼得高机理确定性与真实基元步）</text>
+
+    <rect x="978" y="448" width="844" height="58" rx="8" fill="#FFF1F2" stroke="#E11D48" stroke-width="1.5"/>
+    <text x="994" y="471" class="mono code" style="font-weight:700;fill:#9F1239;">l5_rank = 1 | l5_prob = 0.848 (vote = 1.00) → CC(=O)CCC#N [中性酮陷阱]</text>
+    <text x="994" y="492" class="sans body" fill="#881337">A* 基元展开因无 H⁺ 源而失败，因八隅体/闭壳合规被 <tspan style="font-weight:700;">Case 3: macro_only</tspan> 收入 Top-14 候选池</text>
+
+    <rect x="978" y="514" width="844" height="58" rx="8" fill="#FFFFFF" stroke="#C4B5FD" stroke-width="1.3"/>
+    <text x="994" y="537" class="mono code">l5_rank = 2 | l5_prob = 0.783 (vote = 1.00) → C=CC(C)([O-])C#N</text>
+    <text x="994" y="557" class="sans body">在 Track 1 已命中 → 进入 <tspan style="font-weight:700;">Case 1: Consensus</tspan>；与共价其它候选合并组成 Top-14 决策池</text>
+  </g>
+
+  <!-- Merge Track 1 & 2 into Row 3 (Step 2 & Step 3) cleanly -->
+  <path d="M 480 588 L 480 606 L 1400 606 L 1400 588" fill="none" stroke="#475569" stroke-width="2"/>
+  <path d="M 480 606 L 295 606 L 295 624" fill="none" stroke="#D97706" stroke-width="2.2" marker-end="url(#arrow-amber)"/>
+  <path d="M 1210 606 L 1210 624" fill="none" stroke="#059669" stroke-width="2.2" marker-end="url(#arrow-emerald)"/>
+  <rect x="815" y="595" width="250" height="22" rx="11" fill="#1E293B"/>
+  <text x="940" y="610" text-anchor="middle" class="sans pill" fill="#F8FAFC">汇聚为 Top-14 双轨合并候选池</text>
+
+  <!-- ==================== ROW 3: STEP 2 AUDIT + STEP 3 L6 CHEM-JEV-LITE ==================== -->
+  <!-- Step 2 Left Panel -->
+  <g filter="url(#shadow)">
+    <rect x="40" y="624" width="510" height="414" rx="12" fill="#FFFBEB" stroke="#D97706" stroke-width="2"/>
+    <path d="M 40 636 Q 40 624 52 624 L 538 624 Q 550 624 550 636 L 550 662 L 40 662 Z" fill="#FEF3C7"/>
+    <text x="58" y="649" class="sans lane-title" fill="#92400E">Step 2 · Hard Prerequisite 确定性宏守恒审计</text>
+
+    <rect x="58" y="676" width="474" height="64" rx="8" fill="#FFFFFF" stroke="#16A34A" stroke-width="1.3"/>
+    <text x="74" y="698" class="sans card-title" fill="#166534">✅ 1,4-产物 CC([O-])=CCC#N：审计全绿通过</text>
+    <text x="74" y="719" class="sans body">净电荷 -1 → -1 严格守恒 · 重原子/C骨架/闭壳正常</text>
+    <text x="74" y="734" class="mono code">macro_audit_flags = []</text>
+
+    <rect x="58" y="750" width="474" height="64" rx="8" fill="#FFFFFF" stroke="#64748B" stroke-width="1.3"/>
+    <text x="74" y="772" class="sans card-title">✅ 1,2-产物 C=CC(C)([O-])C#N：物理守恒通过</text>
+    <text x="74" y="793" class="sans body">净电荷 -1 → -1 守恒，属于合法机理竞争者，交由 L6 排序</text>
+    <text x="74" y="808" class="mono code">macro_audit_flags = []</text>
+
+    <rect x="58" y="824" width="474" height="94" rx="8" fill="#FFF1F2" stroke="#E11D48" stroke-width="1.8"/>
+    <text x="74" y="847" class="sans card-title" fill="#9F1239">🚫 中性酮 CC(=O)CCC#N (Phase 0 假冠军) 被截获！</text>
+    <text x="74" y="868" class="sans body" fill="#881337">审计发现：输入净电荷 Q_in = -1 且无外加质子/水后处理源，</text>
+    <text x="74" y="886" class="sans body" fill="#881337">Macro-only 输出却呈电中性 (Q=0)，违反电荷平衡硬前提！</text>
+    <text x="74" y="907" class="mono code" style="font-weight:700;fill:#BE123C;">→ 触发硬红牌: charged_input_neutral_macro_mismatch</text>
+
+    <rect x="58" y="930" width="474" height="92" rx="8" fill="#FFFFFF" stroke="#F59E0B" stroke-width="1.3"/>
+    <text x="74" y="953" class="sans card-title" fill="#B45309">构造 64 维融合特征 + 共享冻结 L5 表征</text>
+    <text x="74" y="974" class="mono code">14d 守恒特征 + 50d 双轨物理有机/v6/来源 → [14 × 64]</text>
+    <text x="74" y="994" class="mono code">encode_smiles_pooled_l5() → [1536] + [14 × 1536]</text>
+    <text x="74" y="1012" class="sans muted">连同宏守恒红牌直接传入 L6 Chem-Jev-Lite</text>
+  </g>
+
+  <line x1="550" y1="831" x2="576" y2="831" stroke="#D97706" stroke-width="2.4" marker-end="url(#arrow-amber)"/>
+
+  <!-- Step 3 Right Panel -->
+  <g filter="url(#shadow)">
+    <rect x="580" y="624" width="1260" height="414" rx="12" fill="#ECFDF5" stroke="#059669" stroke-width="2"/>
+    <path d="M 580 636 Q 580 624 592 624 L 1828 624 Q 1840 624 1840 636 L 1840 662 L 580 662 Z" fill="#059669"/>
+    <text x="600" y="649" class="sans lane-title" fill="#FFFFFF">Step 3 · L6 Chem-Jev-Lite 多头协同裁决（以下全部为实测输出数值，Top-14 内横向对比）</text>
+
+    <!-- Head A Sub-banner -->
+    <rect x="600" y="672" width="1220" height="68" rx="9" fill="#FFFFFF" stroke="#0D9488" stroke-width="1.5"/>
+    <text x="618" y="696" class="sans card-title" fill="#115E59">Head A (Product-Blind · 严格不看产物，只看 [C-]#N + C=CC(C)=O)</text>
+    <text x="618" y="720" class="sans body">仅由反应物推断先验机理分布，强烈锁定「亲核加成」主家族</text>
+
+    <!-- Horizontal probability bars inside Head A -->
+    <text x="1085" y="694" class="mono code">nucleophilic_addition:</text>
+    <rect x="1280" y="681" width="230" height="14" rx="7" fill="#E2E8F0"/>
+    <rect x="1280" y="681" width="217" height="14" rx="7" fill="#059669"/>
+    <text x="1518" y="693" class="mono code" style="font-weight:700;fill:#065F46;">94.37%</text>
+
+    <text x="1085" y="719" class="mono code">nucleophilic_substitution:</text>
+    <rect x="1280" y="707" width="130" height="12" rx="6" fill="#E2E8F0"/>
+    <rect x="1280" y="707" width="10" height="12" rx="6" fill="#3B82F6"/>
+    <text x="1418" y="718" class="mono code">5.04%</text>
+
+    <text x="1495" y="719" class="mono code">acyl_subst:</text>
+    <rect x="1585" y="707" width="110" height="12" rx="6" fill="#E2E8F0"/>
+    <rect x="1585" y="707" width="6" height="12" rx="6" fill="#64748B"/>
+    <text x="1703" y="718" class="mono code">2.97%</text>
+
+    <!-- 4 Candidate Cards side-by-side -->
+    <!-- Card 1: GT -->
+    <rect x="600" y="752" width="292" height="272" rx="10" fill="#FFFFFF" stroke="#059669" stroke-width="2.4"/>
+    <path d="M 600 762 Q 600 752 610 752 L 882 752 Q 892 752 892 762 L 892 782 L 600 782 Z" fill="#059669"/>
+    <text x="614" y="772" class="sans pill" fill="#FFFFFF">Phase 1: Rank 1 ✅ (GT · 1,4-加成)</text>
+    <rect x="612" y="786" width="268" height="114" rx="7" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1"/>
+    <svg x="614" y="788" width="264" height="112" viewBox="0 0 264 112" xmlns:xlink="http://www.w3.org/1999/xlink">
+<!-- END OF HEADER -->
+<path class='bond-0 atom-0 atom-1' d='M 212.2,22.6 L 186.1,47.4' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-1 atom-1 atom-2' d='M 186.1,47.4 L 189.4,61.2' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-1 atom-1 atom-2' d='M 189.4,61.2 L 192.7,75.0' style='fill:none;fill-rule:evenodd;stroke:#FF0000;stroke-width:2.1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-2 atom-1 atom-3' d='M 186.1,47.4 L 151.5,37.2' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-2 atom-1 atom-3' d='M 181.5,51.7 L 153.0,43.2' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-3 atom-3 atom-4' d='M 151.5,37.2 L 125.4,61.9' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-4 atom-4 atom-5' d='M 125.4,61.9 L 90.9,51.7' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-5 atom-5 atom-6' d='M 90.9,51.7 L 76.6,47.5' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-5 atom-5 atom-6' d='M 76.6,47.5 L 62.2,43.2' style='fill:none;fill-rule:evenodd;stroke:#0000FF;stroke-width:2.1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-5 atom-5 atom-6' d='M 89.4,56.9 L 75.0,52.6' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-5 atom-5 atom-6' d='M 75.0,52.6 L 60.7,48.4' style='fill:none;fill-rule:evenodd;stroke:#0000FF;stroke-width:2.1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-5 atom-5 atom-6' d='M 92.4,46.5 L 78.1,42.3' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-5 atom-5 atom-6' d='M 78.1,42.3 L 63.8,38.0' style='fill:none;fill-rule:evenodd;stroke:#0000FF;stroke-width:2.1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path d='M 153.3,37.7 L 151.5,37.2 L 150.2,38.4' style='fill:none;stroke:#000000;stroke-width:2.1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-opacity:1;' />
+<path d='M 126.7,60.7 L 125.4,61.9 L 123.7,61.4' style='fill:none;stroke:#000000;stroke-width:2.1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-opacity:1;' />
+<path d='M 92.6,52.2 L 90.9,51.7 L 90.2,51.5' style='fill:none;stroke:#000000;stroke-width:2.1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-opacity:1;' />
+<path class='atom-2' d='M 188.8 82.4
+Q 188.8 79.5, 190.3 77.8
+Q 191.7 76.2, 194.5 76.2
+Q 197.2 76.2, 198.6 77.8
+Q 200.1 79.5, 200.1 82.4
+Q 200.1 85.4, 198.6 87.1
+Q 197.1 88.8, 194.5 88.8
+Q 191.8 88.8, 190.3 87.1
+Q 188.8 85.4, 188.8 82.4
+M 194.5 87.4
+Q 196.3 87.4, 197.3 86.1
+Q 198.3 84.9, 198.3 82.4
+Q 198.3 80.0, 197.3 78.8
+Q 196.3 77.6, 194.5 77.6
+Q 192.6 77.6, 191.6 78.8
+Q 190.6 80.0, 190.6 82.4
+Q 190.6 84.9, 191.6 86.1
+Q 192.6 87.4, 194.5 87.4
+' fill='#FF0000'/>
+<path class='atom-2' d='M 201.8 78.2
+L 206.0 78.2
+L 206.0 79.1
+L 201.8 79.1
+L 201.8 78.2
+' fill='#FF0000'/>
+<path class='atom-6' d='M 53.7 35.4
+L 57.7 41.8
+Q 58.1 42.5, 58.7 43.6
+Q 59.4 44.8, 59.4 44.9
+L 59.4 35.4
+L 61.0 35.4
+L 61.0 47.6
+L 59.4 47.6
+L 55.1 40.5
+Q 54.5 39.7, 54.0 38.7
+Q 53.5 37.8, 53.3 37.5
+L 53.3 47.6
+L 51.8 47.6
+L 51.8 35.4
+L 53.7 35.4
+' fill='#0000FF'/>
+</svg>
+    <text x="746" y="918" text-anchor="middle" class="mono code" style="font-weight:700;">CC([O-])=CCC#N</text>
+    <text x="614" y="938" class="sans body">排名：<tspan style="font-weight:700;fill:#065F46;">Phase 0 #2 (-2.74) → #1 (+3.6151)</tspan></text>
+    <text x="614" y="958" class="mono code">track: consensus | plaus: 0.545</text>
+    <text x="614" y="977" class="sans body" fill="#065F46">红牌: 无 (audit=[], jev_rf=[])</text>
+    <rect x="614" y="990" width="264" height="24" rx="6" fill="#FEF3C7" stroke="#D97706" stroke-width="1"/>
+    <text x="746" y="1006" text-anchor="middle" class="sans pill" fill="#92400E">ESCALATE (居首, +1.77 领先 #2)</text>
+
+    <!-- Card 2: 1,2-addition -->
+    <rect x="910" y="752" width="292" height="272" rx="10" fill="#FFFFFF" stroke="#64748B" stroke-width="1.5"/>
+    <path d="M 910 762 Q 910 752 920 752 L 1192 752 Q 1202 752 1202 762 L 1202 782 L 910 782 Z" fill="#475569"/>
+    <text x="924" y="772" class="sans pill" fill="#FFFFFF">Phase 1: Rank 2 (竞争 · 1,2-加成)</text>
+    <rect x="922" y="786" width="268" height="114" rx="7" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1"/>
+    <svg x="924" y="788" width="264" height="112" viewBox="0 0 264 112" xmlns:xlink="http://www.w3.org/1999/xlink">
+<!-- END OF HEADER -->
+<path class='bond-0 atom-0 atom-1' d='M 97.8,18.7 L 133.2,25.0' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-0 atom-0 atom-1' d='M 96.8,24.0 L 129.2,29.8' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-1 atom-1 atom-2' d='M 133.2,25.0 L 145.4,58.8' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-2 atom-2 atom-3' d='M 145.4,58.8 L 157.7,92.7' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-3 atom-2 atom-4' d='M 145.4,58.8 L 159.0,54.0' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-3 atom-2 atom-4' d='M 159.0,54.0 L 172.5,49.1' style='fill:none;fill-rule:evenodd;stroke:#FF0000;stroke-width:2.1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-4 atom-2 atom-5' d='M 145.4,58.8 L 111.6,71.1' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-5 atom-5 atom-6' d='M 111.6,71.1 L 97.6,76.1' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-5 atom-5 atom-6' d='M 97.6,76.1 L 83.5,81.2' style='fill:none;fill-rule:evenodd;stroke:#0000FF;stroke-width:2.1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-5 atom-5 atom-6' d='M 113.4,76.2 L 99.4,81.2' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-5 atom-5 atom-6' d='M 99.4,81.2 L 85.4,86.3' style='fill:none;fill-rule:evenodd;stroke:#0000FF;stroke-width:2.1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-5 atom-5 atom-6' d='M 109.7,66.0 L 95.7,71.1' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-5 atom-5 atom-6' d='M 95.7,71.1 L 81.7,76.1' style='fill:none;fill-rule:evenodd;stroke:#0000FF;stroke-width:2.1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path d='M 131.4,24.7 L 133.2,25.0 L 133.8,26.7' style='fill:none;stroke:#000000;stroke-width:2.1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-opacity:1;' />
+<path d='M 113.3,70.5 L 111.6,71.1 L 110.9,71.3' style='fill:none;stroke:#000000;stroke-width:2.1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-opacity:1;' />
+<path class='atom-4' d='M 173.7 46.6
+Q 173.7 43.7, 175.1 42.1
+Q 176.6 40.4, 179.3 40.4
+Q 182.0 40.4, 183.5 42.1
+Q 184.9 43.7, 184.9 46.6
+Q 184.9 49.6, 183.4 51.3
+Q 182.0 53.0, 179.3 53.0
+Q 176.6 53.0, 175.1 51.3
+Q 173.7 49.6, 173.7 46.6
+M 179.3 51.6
+Q 181.2 51.6, 182.2 50.4
+Q 183.2 49.1, 183.2 46.6
+Q 183.2 44.2, 182.2 43.0
+Q 181.2 41.8, 179.3 41.8
+Q 177.4 41.8, 176.4 43.0
+Q 175.4 44.2, 175.4 46.6
+Q 175.4 49.1, 176.4 50.4
+Q 177.4 51.6, 179.3 51.6
+' fill='#FF0000'/>
+<path class='atom-4' d='M 186.7 42.4
+L 190.8 42.4
+L 190.8 43.3
+L 186.7 43.3
+L 186.7 42.4
+' fill='#FF0000'/>
+<path class='atom-6' d='M 75.0 77.2
+L 79.0 83.7
+Q 79.4 84.3, 80.1 85.5
+Q 80.7 86.6, 80.7 86.7
+L 80.7 77.2
+L 82.4 77.2
+L 82.4 89.4
+L 80.7 89.4
+L 76.4 82.3
+Q 75.9 81.5, 75.3 80.6
+Q 74.8 79.6, 74.7 79.3
+L 74.7 89.4
+L 73.1 89.4
+L 73.1 77.2
+L 75.0 77.2
+' fill='#0000FF'/>
+</svg>
+    <text x="1056" y="918" text-anchor="middle" class="mono code">C=CC(C)([O-])C#N</text>
+    <text x="924" y="938" class="sans body">排名：Phase 0 #3 (-2.99) → #2 (+1.8448)</text>
+    <text x="924" y="958" class="mono code">track: consensus | plaus: 0.284</text>
+    <text x="924" y="977" class="sans body" fill="#9F1239">Head C: MECHANISM_MISMATCH</text>
+    <rect x="924" y="990" width="264" height="24" rx="6" fill="#FEE2E2" stroke="#DC2626" stroke-width="1"/>
+    <text x="1056" y="1006" text-anchor="middle" class="sans pill" fill="#991B1B">DEMOTE</text>
+
+    <!-- Card 3: bu_only cyclic -->
+    <rect x="1220" y="752" width="292" height="272" rx="10" fill="#FFFFFF" stroke="#64748B" stroke-width="1.5"/>
+    <path d="M 1220 762 Q 1220 752 1230 752 L 1502 752 Q 1512 752 1512 762 L 1512 782 L 1220 782 Z" fill="#64748B"/>
+    <text x="1234" y="772" class="sans pill" fill="#FFFFFF">Phase 1: Rank 3 (多步过环化伪产物)</text>
+    <rect x="1232" y="786" width="268" height="114" rx="7" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1"/>
+    <svg x="1234" y="788" width="264" height="112" viewBox="0 0 264 112" xmlns:xlink="http://www.w3.org/1999/xlink">
+<!-- END OF HEADER -->
+<path class='bond-0 atom-0 atom-1' d='M 101.6,60.6 L 116.2,60.1' style='fill:none;fill-rule:evenodd;stroke:#FF0000;stroke-width:2.1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-0 atom-0 atom-1' d='M 116.2,60.1 L 130.8,59.5' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-1 atom-1 atom-2' d='M 130.8,59.5 L 153.0,87.8' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-2 atom-2 atom-3' d='M 153.0,87.8 L 186.8,75.5' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-3 atom-3 atom-4' d='M 186.8,75.5 L 185.5,39.5' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-4 atom-4 atom-5' d='M 185.5,39.5 L 171.1,35.4' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-4 atom-4 atom-5' d='M 171.1,35.4 L 156.7,31.3' style='fill:none;fill-rule:evenodd;stroke:#0000FF;stroke-width:2.1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-4 atom-4 atom-5' d='M 176.8,42.6 L 166.0,39.6' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-4 atom-4 atom-5' d='M 166.0,39.6 L 155.2,36.5' style='fill:none;fill-rule:evenodd;stroke:#0000FF;stroke-width:2.1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-5 atom-4 atom-6' d='M 185.5,39.5 L 165.4,69.4' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-6 atom-5 atom-1' d='M 145.9,36.9 L 138.4,48.2' style='fill:none;fill-rule:evenodd;stroke:#0000FF;stroke-width:2.1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-6 atom-5 atom-1' d='M 138.4,48.2 L 130.8,59.5' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-7 atom-6 atom-1' d='M 165.4,69.4 L 130.8,59.5' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path d='M 151.9,86.4 L 153.0,87.8 L 154.7,87.2' style='fill:none;stroke:#000000;stroke-width:2.1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-opacity:1;' />
+<path d='M 185.1,76.1 L 186.8,75.5 L 186.7,73.7' style='fill:none;stroke:#000000;stroke-width:2.1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-opacity:1;' />
+<path d='M 166.4,67.9 L 165.4,69.4 L 163.7,68.9' style='fill:none;stroke:#000000;stroke-width:2.1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-opacity:1;' />
+<path class='atom-0' d='M 77.1 54.8
+L 78.8 54.8
+L 78.8 60.0
+L 85.0 60.0
+L 85.0 54.8
+L 86.7 54.8
+L 86.7 67.0
+L 85.0 67.0
+L 85.0 61.4
+L 78.8 61.4
+L 78.8 67.0
+L 77.1 67.0
+L 77.1 54.8
+' fill='#FF0000'/>
+<path class='atom-0' d='M 89.2 60.9
+Q 89.2 58.0, 90.6 56.3
+Q 92.1 54.7, 94.8 54.7
+Q 97.5 54.7, 99.0 56.3
+Q 100.4 58.0, 100.4 60.9
+Q 100.4 63.9, 99.0 65.6
+Q 97.5 67.2, 94.8 67.2
+Q 92.1 67.2, 90.6 65.6
+Q 89.2 63.9, 89.2 60.9
+M 94.8 65.9
+Q 96.7 65.9, 97.7 64.6
+Q 98.7 63.3, 98.7 60.9
+Q 98.7 58.5, 97.7 57.3
+Q 96.7 56.1, 94.8 56.1
+Q 92.9 56.1, 91.9 57.3
+Q 90.9 58.5, 90.9 60.9
+Q 90.9 63.4, 91.9 64.6
+Q 92.9 65.9, 94.8 65.9
+' fill='#FF0000'/>
+<path class='atom-5' d='M 148.1 23.5
+L 152.2 30.0
+Q 152.6 30.6, 153.2 31.8
+Q 153.8 33.0, 153.9 33.0
+L 153.9 23.5
+L 155.5 23.5
+L 155.5 35.8
+L 153.8 35.8
+L 149.5 28.7
+Q 149.0 27.8, 148.5 26.9
+Q 148.0 25.9, 147.8 25.6
+L 147.8 35.8
+L 146.2 35.8
+L 146.2 23.5
+L 148.1 23.5
+' fill='#0000FF'/>
+</svg>
+    <text x="1366" y="918" text-anchor="middle" class="mono code">OC12CCC(=N1)C2</text>
+    <text x="1234" y="938" class="sans body">Track 1 bu_only (d=6) → #3 (+1.1259)</text>
+    <text x="1234" y="958" class="mono code">bu_raw: 5.97 | plaus: 0.269</text>
+    <text x="1234" y="977" class="sans body" fill="#9F1239">Head C: MECHANISM_MISMATCH</text>
+    <rect x="1234" y="990" width="264" height="24" rx="6" fill="#FEE2E2" stroke="#DC2626" stroke-width="1"/>
+    <text x="1366" y="1006" text-anchor="middle" class="sans pill" fill="#991B1B">DEMOTE</text>
+
+    <!-- Card 4: Neutral ketone trap -->
+    <rect x="1530" y="752" width="292" height="272" rx="10" fill="#FFF1F2" stroke="#DC2626" stroke-width="2.4"/>
+    <path d="M 1530 762 Q 1530 752 1540 752 L 1812 752 Q 1822 752 1822 762 L 1822 782 L 1530 782 Z" fill="#DC2626"/>
+    <text x="1544" y="772" class="sans pill" fill="#FFFFFF">Phase 1: Rank 6 🚫 (被拦截出局)</text>
+    <rect x="1542" y="786" width="268" height="114" rx="7" fill="#FFFFFF" stroke="#FDA4AF" stroke-width="1"/>
+    <svg x="1544" y="788" width="264" height="112" viewBox="0 0 264 112" xmlns:xlink="http://www.w3.org/1999/xlink">
+<!-- END OF HEADER -->
+<path class='bond-0 atom-0 atom-1' d='M 212.2,22.6 L 186.1,47.4' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-1 atom-1 atom-2' d='M 183.1,46.5 L 186.6,61.1' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-1 atom-1 atom-2' d='M 186.6,61.1 L 190.1,75.6' style='fill:none;fill-rule:evenodd;stroke:#FF0000;stroke-width:2.1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-1 atom-1 atom-2' d='M 188.3,45.2 L 191.8,59.8' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-1 atom-1 atom-2' d='M 191.8,59.8 L 195.3,74.4' style='fill:none;fill-rule:evenodd;stroke:#FF0000;stroke-width:2.1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-2 atom-1 atom-3' d='M 186.1,47.4 L 151.5,37.2' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-3 atom-3 atom-4' d='M 151.5,37.2 L 125.4,61.9' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-4 atom-4 atom-5' d='M 125.4,61.9 L 90.9,51.7' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-5 atom-5 atom-6' d='M 90.9,51.7 L 76.6,47.5' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-5 atom-5 atom-6' d='M 76.6,47.5 L 62.2,43.2' style='fill:none;fill-rule:evenodd;stroke:#0000FF;stroke-width:2.1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-5 atom-5 atom-6' d='M 89.4,56.9 L 75.0,52.6' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-5 atom-5 atom-6' d='M 75.0,52.6 L 60.7,48.4' style='fill:none;fill-rule:evenodd;stroke:#0000FF;stroke-width:2.1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-5 atom-5 atom-6' d='M 92.4,46.5 L 78.1,42.3' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-5 atom-5 atom-6' d='M 78.1,42.3 L 63.8,38.0' style='fill:none;fill-rule:evenodd;stroke:#0000FF;stroke-width:2.1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path d='M 187.4,46.1 L 186.1,47.4 L 184.3,46.9' style='fill:none;stroke:#000000;stroke-width:2.1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-opacity:1;' />
+<path d='M 153.3,37.7 L 151.5,37.2 L 150.2,38.4' style='fill:none;stroke:#000000;stroke-width:2.1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-opacity:1;' />
+<path d='M 126.7,60.7 L 125.4,61.9 L 123.7,61.4' style='fill:none;stroke:#000000;stroke-width:2.1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-opacity:1;' />
+<path d='M 92.6,52.2 L 90.9,51.7 L 90.2,51.5' style='fill:none;stroke:#000000;stroke-width:2.1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-opacity:1;' />
+<path class='atom-2' d='M 188.8 82.4
+Q 188.8 79.5, 190.3 77.8
+Q 191.7 76.2, 194.5 76.2
+Q 197.2 76.2, 198.6 77.8
+Q 200.1 79.5, 200.1 82.4
+Q 200.1 85.4, 198.6 87.1
+Q 197.1 88.8, 194.5 88.8
+Q 191.8 88.8, 190.3 87.1
+Q 188.8 85.4, 188.8 82.4
+M 194.5 87.4
+Q 196.3 87.4, 197.3 86.1
+Q 198.3 84.9, 198.3 82.4
+Q 198.3 80.0, 197.3 78.8
+Q 196.3 77.6, 194.5 77.6
+Q 192.6 77.6, 191.6 78.8
+Q 190.6 80.0, 190.6 82.4
+Q 190.6 84.9, 191.6 86.1
+Q 192.6 87.4, 194.5 87.4
+' fill='#FF0000'/>
+<path class='atom-6' d='M 53.7 35.4
+L 57.7 41.8
+Q 58.1 42.5, 58.7 43.6
+Q 59.4 44.8, 59.4 44.9
+L 59.4 35.4
+L 61.0 35.4
+L 61.0 47.6
+L 59.4 47.6
+L 55.1 40.5
+Q 54.5 39.7, 54.0 38.7
+Q 53.5 37.8, 53.3 37.5
+L 53.3 47.6
+L 51.8 47.6
+L 51.8 35.4
+L 53.7 35.4
+' fill='#0000FF'/>
+</svg>
+    <text x="1676" y="918" text-anchor="middle" class="mono code" style="font-weight:700;fill:#9F1239;">CC(=O)CCC#N</text>
+    <text x="1544" y="938" class="sans body" fill="#881337">排名：<tspan style="font-weight:700;">Phase 0 #1 (-2.03) → #6 (-0.1255)</tspan></text>
+    <text x="1544" y="958" class="mono code">track: macro_only | plaus: 0.170</text>
+    <text x="1544" y="977" class="sans body" fill="#BE123C">双红牌: 电荷失配 + ATOM_OR_CHARGE</text>
+    <rect x="1544" y="990" width="264" height="24" rx="6" fill="#991B1B"/>
+    <text x="1676" y="1006" text-anchor="middle" class="sans pill" fill="#FFFFFF">DEMOTE (直接踢出 Top-4!)</text>
+  </g>
+
+  <!-- Step 3 -> Row 4 arrows -->
+  <line x1="746" y1="1038" x2="746" y2="1064" stroke="#059669" stroke-width="2.4" marker-end="url(#arrow-emerald)"/>
+  <line x1="1546" y1="1038" x2="1546" y2="1064" stroke="#D97706" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arrow-amber)"/>
+
+  <!-- ==================== ROW 4: STEP 4 FINAL OUTPUT & PHASE 2 HOOK ==================== -->
+  <!-- Left: Final Reaction & MechGate Verification -->
+  <g filter="url(#shadow)">
+    <rect x="40" y="1068" width="1180" height="356" rx="12" fill="#FFFFFF" stroke="#0F172A" stroke-width="2"/>
+    <text x="62" y="1096" class="sans lane-title" fill="#0F172A">Step 4 · 最终输出与 MechGate 物理守恒核验（Phase 0 → Phase 1 逆转总览）</text>
+
+    <!-- Visual Reaction Equation Strip -->
+    <rect x="60" y="1114" width="1140" height="148" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
+
+    <rect x="74" y="1128" width="134" height="100" rx="8" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+    <svg x="76" y="1134" width="130" height="94" viewBox="0 0 130 94" xmlns:xlink="http://www.w3.org/1999/xlink">
+<!-- END OF HEADER -->
+<path class='bond-0 atom-0 atom-1' d='M 75.5,46.6 L 61.3,46.6' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-0 atom-0 atom-1' d='M 61.3,46.6 L 47.1,46.6' style='fill:none;fill-rule:evenodd;stroke:#0000FF;stroke-width:2.1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-0 atom-0 atom-1' d='M 75.5,52.9 L 61.3,52.9' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-0 atom-0 atom-1' d='M 61.3,52.9 L 47.1,52.9' style='fill:none;fill-rule:evenodd;stroke:#0000FF;stroke-width:2.1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-0 atom-0 atom-1' d='M 75.5,40.3 L 61.3,40.3' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-0 atom-0 atom-1' d='M 61.3,40.3 L 47.1,40.3' style='fill:none;fill-rule:evenodd;stroke:#0000FF;stroke-width:2.1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='atom-0' d='M 76.8 46.6
+Q 76.8 43.1, 78.5 41.2
+Q 80.2 39.4, 83.3 39.4
+Q 86.3 39.4, 87.9 41.4
+L 86.5 42.5
+Q 85.4 41.0, 83.3 41.0
+Q 81.2 41.0, 80.0 42.5
+Q 78.9 43.9, 78.9 46.6
+Q 78.9 49.5, 80.1 50.9
+Q 81.3 52.4, 83.6 52.4
+Q 85.1 52.4, 87.0 51.4
+L 87.5 52.9
+Q 86.8 53.4, 85.7 53.7
+Q 84.5 54.0, 83.3 54.0
+Q 80.2 54.0, 78.5 52.1
+Q 76.8 50.2, 76.8 46.6
+' fill='#000000'/>
+<path class='atom-0' d='M 89.6 41.7
+L 94.5 41.7
+L 94.5 42.8
+L 89.6 42.8
+L 89.6 41.7
+' fill='#000000'/>
+<path class='atom-1' d='M 37.2 39.4
+L 41.9 47.0
+Q 42.3 47.7, 43.1 49.1
+Q 43.8 50.4, 43.9 50.5
+L 43.9 39.4
+L 45.8 39.4
+L 45.8 53.7
+L 43.8 53.7
+L 38.8 45.4
+Q 38.2 44.5, 37.6 43.4
+Q 37.0 42.3, 36.8 41.9
+L 36.8 53.7
+L 34.9 53.7
+L 34.9 39.4
+L 37.2 39.4
+' fill='#0000FF'/>
+</svg>
+    <text x="141" y="1248" text-anchor="middle" class="mono code">[C-]#N</text>
+
+    <text x="223" y="1184" text-anchor="middle" class="sans" style="font-size:24px;font-weight:700;fill:#475569;">+</text>
+
+    <rect x="238" y="1126" width="208" height="102" rx="8" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+    <svg x="240" y="1130" width="205" height="98" viewBox="0 0 205 98" xmlns:xlink="http://www.w3.org/1999/xlink">
+<!-- END OF HEADER -->
+<path class='bond-0 atom-0 atom-1' d='M 51.5,35.5 L 85.3,16.0' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-0 atom-0 atom-1' d='M 54.5,40.6 L 85.3,22.8' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-1 atom-1 atom-2' d='M 85.3,16.0 L 119.1,35.5' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-2 atom-2 atom-3' d='M 119.1,35.5 L 152.9,16.0' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-3 atom-2 atom-4' d='M 116.2,33.8 L 116.2,50.2' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-3 atom-2 atom-4' d='M 116.2,50.2 L 116.2,66.5' style='fill:none;fill-rule:evenodd;stroke:#FF0000;stroke-width:2.1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-3 atom-2 atom-4' d='M 122.0,33.8 L 122.0,50.2' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-3 atom-2 atom-4' d='M 122.0,50.2 L 122.0,66.5' style='fill:none;fill-rule:evenodd;stroke:#FF0000;stroke-width:2.1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path d='M 83.6,17.0 L 85.3,16.0 L 87.0,17.0' style='fill:none;stroke:#000000;stroke-width:2.1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-opacity:1;' />
+<path d='M 117.4,34.5 L 119.1,35.5 L 120.8,34.5' style='fill:none;stroke:#000000;stroke-width:2.1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-opacity:1;' />
+<path class='atom-4' d='M 113.0 74.6
+Q 113.0 71.4, 114.6 69.6
+Q 116.1 67.8, 119.1 67.8
+Q 122.0 67.8, 123.6 69.6
+Q 125.2 71.4, 125.2 74.6
+Q 125.2 77.8, 123.6 79.6
+Q 122.0 81.4, 119.1 81.4
+Q 116.2 81.4, 114.6 79.6
+Q 113.0 77.8, 113.0 74.6
+M 119.1 79.9
+Q 121.1 79.9, 122.2 78.6
+Q 123.3 77.2, 123.3 74.6
+Q 123.3 72.0, 122.2 70.6
+Q 121.1 69.3, 119.1 69.3
+Q 117.1 69.3, 116.0 70.6
+Q 114.9 71.9, 114.9 74.6
+Q 114.9 77.2, 116.0 78.6
+Q 117.1 79.9, 119.1 79.9
+' fill='#FF0000'/>
+</svg>
+    <text x="342" y="1248" text-anchor="middle" class="mono code">C=CC(C)=O</text>
+
+    <!-- Reaction Arrow -->
+    <line x1="464" y1="1178" x2="778" y2="1178" stroke="#059669" stroke-width="2.8" marker-end="url(#arrow-emerald)"/>
+    <text x="621" y="1162" text-anchor="middle" class="sans card-title" fill="#065F46">亲核试剂对极化 π 键的基元加成</text>
+    <text x="621" y="1202" text-anchor="middle" class="mono code">depth = 1 · track = consensus · l5_prob = 0.927</text>
+    <text x="621" y="1222" text-anchor="middle" class="sans muted">L2/L4b 电子流路径与 L5 宏观预测一致</text>
+
+    <!-- Winning Product Highlight Box -->
+    <rect x="796" y="1122" width="388" height="132" rx="10" fill="#ECFDF5" stroke="#059669" stroke-width="2"/>
+    <svg x="824" y="1128" width="340" height="100" viewBox="0 0 340 100" xmlns:xlink="http://www.w3.org/1999/xlink">
+<!-- END OF HEADER -->
+<path class='bond-0 atom-0 atom-1' d='M 256.5,14.2 L 228.2,41.0' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-1 atom-1 atom-2' d='M 228.2,41.0 L 231.8,56.0' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-1 atom-1 atom-2' d='M 231.8,56.0 L 235.4,70.9' style='fill:none;fill-rule:evenodd;stroke:#FF0000;stroke-width:2.1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-2 atom-1 atom-3' d='M 228.2,41.0 L 190.8,29.9' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-2 atom-1 atom-3' d='M 223.3,45.7 L 192.4,36.5' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-3 atom-3 atom-4' d='M 190.8,29.9 L 162.5,56.8' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-4 atom-4 atom-5' d='M 162.5,56.8 L 125.1,45.7' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-5 atom-5 atom-6' d='M 125.1,45.7 L 109.6,41.1' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-5 atom-5 atom-6' d='M 109.6,41.1 L 94.0,36.5' style='fill:none;fill-rule:evenodd;stroke:#0000FF;stroke-width:2.1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-5 atom-5 atom-6' d='M 123.5,51.3 L 107.9,46.7' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-5 atom-5 atom-6' d='M 107.9,46.7 L 92.4,42.1' style='fill:none;fill-rule:evenodd;stroke:#0000FF;stroke-width:2.1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-5 atom-5 atom-6' d='M 126.8,40.1 L 111.2,35.5' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-5 atom-5 atom-6' d='M 111.2,35.5 L 95.7,30.9' style='fill:none;fill-rule:evenodd;stroke:#0000FF;stroke-width:2.1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path d='M 192.7,30.5 L 190.8,29.9 L 189.4,31.3' style='fill:none;stroke:#000000;stroke-width:2.1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-opacity:1;' />
+<path d='M 163.9,55.4 L 162.5,56.8 L 160.6,56.2' style='fill:none;stroke:#000000;stroke-width:2.1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-opacity:1;' />
+<path d='M 127.0,46.2 L 125.1,45.7 L 124.3,45.5' style='fill:none;stroke:#000000;stroke-width:2.1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-opacity:1;' />
+<path class='atom-2' d='M 231.2 79.0
+Q 231.2 75.8, 232.8 74.0
+Q 234.4 72.2, 237.3 72.2
+Q 240.2 72.2, 241.8 74.0
+Q 243.4 75.8, 243.4 79.0
+Q 243.4 82.2, 241.8 84.0
+Q 240.2 85.8, 237.3 85.8
+Q 234.4 85.8, 232.8 84.0
+Q 231.2 82.2, 231.2 79.0
+M 237.3 84.3
+Q 239.3 84.3, 240.4 83.0
+Q 241.5 81.6, 241.5 79.0
+Q 241.5 76.4, 240.4 75.1
+Q 239.3 73.7, 237.3 73.7
+Q 235.3 73.7, 234.2 75.0
+Q 233.1 76.3, 233.1 79.0
+Q 233.1 81.6, 234.2 83.0
+Q 235.3 84.3, 237.3 84.3
+' fill='#FF0000'/>
+<path class='atom-2' d='M 245.3 74.4
+L 249.8 74.4
+L 249.8 75.4
+L 245.3 75.4
+L 245.3 74.4
+' fill='#FF0000'/>
+<path class='atom-6' d='M 84.8 28.0
+L 89.1 35.0
+Q 89.6 35.7, 90.3 37.0
+Q 91.0 38.2, 91.0 38.3
+L 91.0 28.0
+L 92.8 28.0
+L 92.8 41.2
+L 90.9 41.2
+L 86.3 33.6
+Q 85.7 32.7, 85.2 31.6
+Q 84.6 30.6, 84.4 30.3
+L 84.4 41.2
+L 82.7 41.2
+L 82.7 28.0
+L 84.8 28.0
+' fill='#0000FF'/>
+</svg>
+    <text x="990" y="1244" text-anchor="middle" class="mono code" style="font-weight:700;fill:#065F46;">✅ CC([O-])=CCC#N (GT · Phase 1 胜出 Top-1)</text>
+
+    <!-- Bottom Two Telemetry Cards -->
+    <rect x="60" y="1276" width="560" height="130" rx="9" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
+    <text x="78" y="1301" class="sans card-title">MechGate 全链物理守恒核验（全部通过 ✅）</text>
+    <text x="78" y="1325" class="sans body">• 原子价键与八隅体 ✅ · 闭壳电子结构 ✅ · 质量与原子数守恒 ✅</text>
+    <text x="78" y="1348" class="sans body">• 净电荷严格守恒：<tspan class="mono code" style="font-weight:700;">Q_in = -1 → Q_out = -1</tspan> ✅ · <tspan class="mono code">macro_audit_flags = []</tspan></text>
+    <text x="78" y="1371" class="sans body">• 反例对比：Phase 0 假冠军 <tspan class="mono code">CC(=O)CCC#N</tspan> 因 <tspan class="mono code">Q: -1 → 0</tspan> 失配被双红牌打落</text>
+    <text x="78" y="1393" class="sans muted">记录来源：eval live trace on RSI_SYN_4 (use_l6_chem_jev=True)</text>
+
+    <rect x="640" y="1276" width="560" height="130" rx="9" fill="#F0FDF4" stroke="#16A34A" stroke-width="1.6"/>
+    <text x="658" y="1301" class="sans card-title" fill="#166534">Phase 0 → Phase 1 逆转量化对比</text>
+    <text x="658" y="1325" class="sans body" fill="#14532D">• 相对假冠军 <tspan class="mono code">CC(=O)CCC#N</tspan> 分差：<tspan style="font-weight:700;">-0.71 分 (#2) ──▶ +3.74 分 (#1 vs #6)</tspan></text>
+    <text x="658" y="1348" class="sans body" fill="#14532D">• 相对第 2 名 1,2-加成 <tspan class="mono code">C=CC(C)([O-])C#N</tspan> 领先：<tspan style="font-weight:700;">+1.77 分</tspan></text>
+    <text x="658" y="1371" class="sans body" fill="#14532D">• 验证机制价值：单凭 L5 高概率（0.848）会放走假产物；必须用</text>
+    <text x="658" y="1393" class="sans body" fill="#14532D">  「硬前提守恒审计 + 机理家族先验 + Set-Transformer」共同裁决</text>
+  </g>
+
+  <!-- Right: Phase 2 Escalation Explanation -->
+  <g filter="url(#shadow)">
+    <rect x="1252" y="1068" width="588" height="356" rx="12" fill="#FFFBEB" stroke="#D97706" stroke-width="1.8" stroke-dasharray="6 4"/>
+    <text x="1272" y="1096" class="sans lane-title" fill="#B45309">为什么 Rank 1 仍标记 ESCALATE？（Phase 2 闭环接点）</text>
+
+    <rect x="1272" y="1114" width="548" height="96" rx="8" fill="#FFFFFF" stroke="#F59E0B" stroke-width="1.4"/>
+    <text x="1290" y="1138" class="sans card-title" fill="#92400E">Jev 路由器阈值实测判定 (route_jev_group)</text>
+    <text x="1290" y="1161" class="mono code">Head B1 plaus = 0.545  &lt;  tau_accept = 0.600</text>
+    <text x="1290" y="1181" class="mono code">margin(R1 − R2) = 3.6151 − 1.8448 = 1.770  &lt;  tau_margin = 4.50</text>
+    <text x="1290" y="1201" class="sans body">未触发红牌 (非 DEMOTE) 且置信/边际未达极高标准 → 诚实输出 <tspan style="font-weight:700;fill:#B45309;">ESCALATE</tspan></text>
+
+    <text x="1272" y="1238" class="sans card-title" fill="#78350F">背后的真实化学原因与后续演进方向</text>
+    <text x="1272" y="1263" class="sans body">1. <tspan style="font-weight:700;">真实化学难度：</tspan>1,4-共轭加成 vs 1,2-直接加成是经典软硬亲核试剂竞争</text>
+    <text x="1290" y="1284" class="sans body">问题，两者原子数、总电荷、核心官能团变化都合法，竞争极度接近。</text>
+    <text x="1272" y="1311" class="sans body">2. <tspan style="font-weight:700;">System-1 已尽职：</tspan>L6 成功筛出 1,4-加成排第 1，同时打落电中性假酮；</text>
+    <text x="1290" y="1332" class="sans body">并用 ESCALATE 诚实报告「前两强在争夺选择性」。</text>
+    <text x="1272" y="1359" class="sans body">3. <tspan style="font-weight:700;">Phase 2 (Top-4 System-2)：</tspan>只对此类 ESCALATE 样本触发更深的成对</text>
+    <text x="1290" y="1380" class="sans body">轨道/软硬酸碱/分步能垒裁决，把 5-Blind-Suite Top-4 (69.39%) 中的</text>
+    <text x="1290" y="1401" class="sans body">17.5 pp 潜力稳步兑现为 Top-1 净收益。</text>
+  </g>
+</svg>

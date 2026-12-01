@@ -392,6 +392,7 @@ def _execute_mechanism_query(
                             "is_strong_acid": cond_prof.is_strong_acid,
                             "is_strong_base": cond_prof.is_strong_base,
                             "is_bulky_base": cond_prof.is_bulky_base,
+                            "parsed_condition_json": cond_prof.parsed_json,
                         },
                     },
                     parsed_output={
@@ -436,6 +437,7 @@ def _execute_mechanism_query(
                             "byproducts": primary["byproducts"],
                             "selectivity_type": primary["selectivity_type"],
                             "selectivity_rationale_zh": primary["selectivity_rationale_zh"],
+                            "parsed_condition_json": cond_prof.parsed_json,
                             "pathways": rendered_pathways,
                         },
                         "mechanism": primary["mechanism"],

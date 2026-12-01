@@ -13,6 +13,7 @@ predicts:
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+import os
 import re
 import time
 from typing import Any, Callable
@@ -57,6 +58,16 @@ class ReactionConditionProfile:
     is_polar_aprotic: bool = False
     hsab_softness: float = 0.5  # 0.15 = hard charge-controlled, 0.85 = soft orbital-controlled
     detected_reagent_tags: list[str] = field(default_factory=list)
+    parsed_json: dict[str, Any] | None = None
+    l5_reagent_smiles: str = ""
+    active_reagent_smiles: list[str] = field(default_factory=list)
+    catalyst_smiles: list[str] = field(default_factory=list)
+    solvent_smiles: list[str] = field(default_factory=list)
+    workup_smiles: list[str] = field(default_factory=list)
+    mechanism_family_priors: list[str] = field(default_factory=list)
+    alpb_solvent_override: str = ""
+    has_oxidant: bool = False
+    has_reductant: bool = False
 
 
 @dataclass
@@ -248,6 +259,70 @@ def parse_condition_profile(conditions: str) -> ReactionConditionProfile:
         hsab_softness=softness,
         detected_reagent_tags=tags,
     )
+
+
+def apply_condition_json_to_profile(
+    cond_prof: ReactionConditionProfile,
+    parsed: Any,
+) -> ReactionConditionProfile:
+    """Merge canonical Pre-Phase-1 `ConditionParseResult` (or dict) into `ReactionConditionProfile`."""
+    if parsed is None:
+        return cond_prof
+    if hasattr(parsed, "to_dict"):
+        d = parsed.to_dict()
+    elif isinstance(parsed, dict):
+        d = dict(parsed)
+    else:
+        return cond_prof
+
+    sw = d.get("switches") if isinstance(d.get("switches"), dict) else {}
+    cond_prof.is_radical_or_photo = cond_prof.is_radical_or_photo or bool(sw.get("is_radical_or_photo", False))
+    cond_prof.has_peroxide = cond_prof.has_peroxide or bool(sw.get("has_peroxide", False))
+    cond_prof.is_strong_acid = cond_prof.is_strong_acid or bool(sw.get("is_strong_acid", False))
+    cond_prof.is_weak_acid = cond_prof.is_weak_acid or bool(sw.get("is_weak_acid", False))
+    cond_prof.is_lewis_acid = cond_prof.is_lewis_acid or bool(sw.get("is_lewis_acid", False))
+    cond_prof.is_bulky_base = cond_prof.is_bulky_base or bool(sw.get("is_bulky_base", False))
+    cond_prof.is_strong_base = cond_prof.is_strong_base or cond_prof.is_bulky_base or bool(sw.get("is_strong_base", False))
+    cond_prof.is_weak_base_or_neutral = not (cond_prof.is_strong_acid or cond_prof.is_strong_base)
+    cond_prof.is_heated = cond_prof.is_heated or bool(sw.get("is_heated", False))
+    cond_prof.is_cold = cond_prof.is_cold or bool(sw.get("is_cold", False))
+    cond_prof.is_polar_protic = cond_prof.is_polar_protic or bool(sw.get("is_polar_protic", False))
+    cond_prof.is_polar_aprotic = cond_prof.is_polar_aprotic or bool(sw.get("is_polar_aprotic", False))
+    cond_prof.has_oxidant = bool(sw.get("has_oxidant", False))
+    cond_prof.has_reductant = bool(sw.get("has_reductant", False))
+
+    if "hsab_softness" in d and d["hsab_softness"] is not None:
+        try:
+            llm_soft = max(0.0, min(1.0, float(d["hsab_softness"])))
+            if abs(cond_prof.hsab_softness - 0.5) < 1e-6:
+                cond_prof.hsab_softness = llm_soft
+            else:
+                cond_prof.hsab_softness = round(0.5 * cond_prof.hsab_softness + 0.5 * llm_soft, 4)
+        except Exception:
+            pass
+
+    for t in d.get("detected_reagent_tags") or []:
+        ts = str(t).strip().lower()
+        if ts and ts not in cond_prof.detected_reagent_tags:
+            cond_prof.detected_reagent_tags.append(ts)
+
+    cond_prof.active_reagent_smiles = [str(s) for s in (d.get("active_reagent_smiles") or []) if s]
+    cond_prof.catalyst_smiles = [str(s) for s in (d.get("catalyst_smiles") or []) if s]
+    cond_prof.solvent_smiles = [str(s) for s in (d.get("solvent_smiles") or []) if s]
+    cond_prof.workup_smiles = [str(s) for s in (d.get("workup_smiles") or []) if s]
+    cond_prof.l5_reagent_smiles = str(d.get("l5_reagent_smiles") or "").strip()
+    cond_prof.mechanism_family_priors = [str(m) for m in (d.get("mechanism_family_priors") or []) if m]
+    cond_prof.alpb_solvent_override = str(d.get("alpb_solvent") or "").strip()
+    cond_prof.parsed_json = d
+
+    # Keep norm_text augmented with canonical SMILES tokens so downstream SMARTS/keyword checks also hit
+    extra_toks = [t for t in cond_prof.active_reagent_smiles + cond_prof.catalyst_smiles + cond_prof.detected_reagent_tags if t]
+    if extra_toks:
+        extra_low = " ".join(extra_toks).lower()
+        if extra_low not in cond_prof.norm_text:
+            cond_prof.norm_text = (cond_prof.norm_text + " " + extra_low).strip()
+            cond_prof.is_empty = not bool(cond_prof.norm_text)
+    return cond_prof
 
 
 def _canon(smi: str, isomeric: bool = True) -> str:
@@ -2161,21 +2236,43 @@ def predict_substrate_reaction_pathways(
     beam_search_only: bool = False,
     enable_beam_search: bool = True,
     use_xtb_rerank: bool = False,
+    condition_json: dict[str, Any] | None = None,
+    use_llm_condition_parser: bool | None = None,
 ) -> tuple[list[MoleculeQuantumProfile], ReactionConditionProfile, list[PredictedPathwayCandidate]]:
     """Run the 3D Quantum EHT + Klopman-Salem + Forward BE-Matrix Mechanism Predictor on custom reactant(s)."""
+    from .llm_condition_parser import parse_condition_to_json, validate_and_canonicalize_condition_json
     from .quantum_xtb import resolve_alpb_solvent
 
     cond_prof = parse_condition_profile(conditions_text)
-    alpb_solvent = resolve_alpb_solvent(conditions_text)
+    parsed_cond_dict: dict[str, Any] | None = None
+    if condition_json is not None:
+        parsed_res = validate_and_canonicalize_condition_json(
+            condition_json, conditions_text, source=str(condition_json.get("source") or "external_json"), merge_deterministic=True
+        )
+        apply_condition_json_to_profile(cond_prof, parsed_res)
+        parsed_cond_dict = parsed_res.to_dict()
+    elif use_llm_condition_parser is not False:
+        mode = "auto" if use_llm_condition_parser is True else os.environ.get("ORGCHEM_LLM_COND_PARSER", "off").strip().lower()
+        if mode != "off":
+            parsed_res = parse_condition_to_json(conditions_text, reactant_smiles, mode=mode)
+            if parsed_res.source != "fast_path_smiles":
+                apply_condition_json_to_profile(cond_prof, parsed_res)
+            elif parsed_res.l5_reagent_smiles:
+                cond_prof.l5_reagent_smiles = parsed_res.l5_reagent_smiles
+            parsed_cond_dict = parsed_res.to_dict()
+
+    alpb_solvent = cond_prof.alpb_solvent_override or resolve_alpb_solvent(conditions_text)
     frags = [f.strip() for f in reactant_smiles.split(".") if f.strip()]
+    effective_reag_str = cond_prof.l5_reagent_smiles or cond_prof.raw_conditions
 
     if beam_search_only:
         beam_paths = run_elementary_beam_search(
             frags,
-            cond_prof.raw_conditions,
+            effective_reag_str,
             beam_width=6,
             max_depth=6,
             max_results=max_verified,
+            parsed_cond_json=parsed_cond_dict,
         )
         beam_cands = [
             _beam_pathway_to_candidate(bp, cond_prof, is_primary=(idx == 0))
@@ -3270,10 +3367,11 @@ def predict_substrate_reaction_pathways(
     if enable_beam_search and not candidates:
         beam_paths = run_elementary_beam_search(
             frags,
-            cond_prof.raw_conditions,
+            effective_reag_str,
             beam_width=6,
             max_depth=6,
             max_results=4,
+            parsed_cond_json=parsed_cond_dict,
         )
         for bp in beam_paths:
             candidates.append(_beam_pathway_to_candidate(bp, cond_prof, is_primary=False))

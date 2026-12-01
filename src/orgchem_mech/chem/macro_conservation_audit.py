@@ -423,12 +423,29 @@ def audit_macro_conservation(
     reagent_smiles_str: str,
     bp: Any,
     pool: list[Any] | None = None,
+    parsed_cond_json: dict[str, Any] | None = None,
 ) -> MacroConservationReport:
     """Audit a candidate `BeamSearchPathway` (or pathway-like object) against physical conservation."""
     with suppress_rdkit_warnings():
         sub_mols = [Chem.MolFromSmiles(s) for s in init_frags if s]
         sub_mols = [m for m in sub_mols if m is not None]
-        reag_mols, reag_canons, all_reag_parsed = _parse_reagent_mols(reagent_smiles_str)
+        eff_reag_str = reagent_smiles_str
+        extra_cond_tokens: list[str] = []
+        if parsed_cond_json and isinstance(parsed_cond_json, dict):
+            l5_reag = str(parsed_cond_json.get("l5_reagent_smiles") or "").strip()
+            if l5_reag:
+                eff_reag_str = l5_reag
+            for k in ("workup_smiles", "solvent_smiles", "catalyst_smiles"):
+                vals = parsed_cond_json.get(k) or []
+                if isinstance(vals, list):
+                    extra_cond_tokens.extend(str(v) for v in vals if v)
+        reag_mols, reag_canons, all_reag_parsed = _parse_reagent_mols(eff_reag_str)
+        if extra_cond_tokens:
+            ex_mols, ex_canons, _ = _parse_reagent_mols(".".join(extra_cond_tokens))
+            for m, cs in zip(ex_mols, ex_canons):
+                if cs not in reag_canons:
+                    reag_mols.append(m)
+                    reag_canons.append(cs)
 
         # Deduplicate reagent mols only if identical SMILES already included in init_frags?
         # Keep separate counts when reagent_smiles_str was provided separately from init_frags.
@@ -504,13 +521,19 @@ def audit_macro_conservation(
             m.GetNumHeavyAtoms() >= 4 and sum(a.GetFormalCharge() for a in m.GetAtoms()) == 0
             for m in sub_mols
         )
+        cond_sw = (parsed_cond_json.get("switches") or {}) if isinstance(parsed_cond_json, dict) else {}
+        has_cond_workup = bool(cond_sw.get("has_aqueous_workup") or cond_sw.get("is_polar_protic") or cond_sw.get("is_strong_acid") or cond_sw.get("is_strong_base"))
+        has_cond_redox = bool(cond_sw.get("has_oxidant") or cond_sw.get("has_reductant"))
+        has_cond_strained = bool(cond_sw.get("has_peroxide") or cond_sw.get("is_radical_or_photo") or cond_sw.get("is_strong_base"))
+
         charged_neutral_mismatch = False
         if (
             is_macro_only
             and rct_net_q != 0
             and prod_net_q == 0
-            and not _has_protic_or_workup(reag_canons, reagent_smiles_str)
+            and not _has_protic_or_workup(reag_canons, eff_reag_str)
             and not has_sub_acid_base_workup
+            and not has_cond_workup
         ):
             if pool is None:
                 charged_neutral_mismatch = True
@@ -583,7 +606,8 @@ def audit_macro_conservation(
             max_sub_6arom > 0
             and prod_mol is not None
             and (prod_6arom < max_sub_6arom or (prod_6nonarom > rct_6nonarom and prod_6arom < rct_6arom))
-            and not _has_reducing_or_birch_or_oxidant(all_rct_mols, reagent_smiles_str)
+            and not _has_reducing_or_birch_or_oxidant(all_rct_mols, eff_reag_str)
+            and not has_cond_redox
         ):
             # Allow dearomatization if a new ring formed via cycloaddition/pericyclic step
             rct_rings = sum(m.GetRingInfo().NumRings() for m in sub_mols)
@@ -617,7 +641,7 @@ def audit_macro_conservation(
                 for r in m.GetRingInfo().AtomRings()
                 if len(r) in (3, 4)
             )
-            if p_34 > sub_34 and not _has_strained_ring_reagent(all_rct_mols, reagent_smiles_str):
+            if p_34 > sub_34 and not _has_strained_ring_reagent(all_rct_mols, eff_reag_str) and not has_cond_strained:
                 unjustified_strained = True
 
         # 10. Unconsumed explicit stoichiometric equivalents (e.g. 2x [H][H])
@@ -708,10 +732,11 @@ def audit_pathway_group_conservation(
     init_frags: list[str],
     reagent_smiles_str: str,
     pathways: list[Any],
+    parsed_cond_json: dict[str, Any] | None = None,
 ) -> list[MacroConservationReport]:
     """Audit all K candidate pathways jointly and populate relative flag-excess feature [13]."""
     reports = [
-        audit_macro_conservation(init_frags, reagent_smiles_str, bp, pool=pathways)
+        audit_macro_conservation(init_frags, reagent_smiles_str, bp, pool=pathways, parsed_cond_json=parsed_cond_json)
         for bp in pathways
     ]
     if reports:

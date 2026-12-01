@@ -313,6 +313,7 @@ def extract_dual_track_v3_features(
     init_frags: list[str],
     reagent_smiles_str: str = "",
     v6_scores: list[tuple[float, float]] | None = None,
+    parsed_cond_json: dict[str, Any] | None = None,
 ) -> tuple[np.ndarray, list[Any]]:
     """Extract `[K, 64]` float32 feature matrix (50 dual-track + 14 macro conservation features).
 
@@ -324,7 +325,9 @@ def extract_dual_track_v3_features(
     if k == 0:
         return np.zeros((0, 64), dtype=np.float32), []
     base50 = extract_dual_track_group_features(pathways, init_frags, v6_scores=v6_scores)
-    reports = audit_pathway_group_conservation(init_frags, reagent_smiles_str, pathways)
+    reports = audit_pathway_group_conservation(
+        init_frags, reagent_smiles_str, pathways, parsed_cond_json=parsed_cond_json
+    )
     out = np.zeros((k, 64), dtype=np.float32)
     out[:, :50] = base50
     for i, rep in enumerate(reports):

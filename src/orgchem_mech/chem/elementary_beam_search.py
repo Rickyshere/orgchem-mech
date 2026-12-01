@@ -360,25 +360,46 @@ def _extract_initial_reagent_frags(reagent_smiles_str: str) -> list[str]:
     if not reagent_smiles_str:
         return frags
 
-    raw = reagent_smiles_str.strip()
-    for tok in raw.replace(",", " ").replace(";", " ").replace(".", " ").split():
-        t = tok.strip()
-        if not t:
-            continue
-        m = Chem.MolFromSmiles(t)
-        if m is not None:
-            cs = Chem.MolToSmiles(m, isomericSmiles=False, canonical=True)
-            if cs not in seen:
-                seen.add(cs)
-                frags.append(cs)
+    from .llm_condition_parser import _NON_SMILES_PROSE_WORDS, is_already_pure_smiles_condition
 
-    if not frags:
+    raw = reagent_smiles_str.strip()
+    pure_smiles = is_already_pure_smiles_condition(raw)
+    if pure_smiles:
+        for tok in raw.split("."):
+            t = tok.strip()
+            if not t:
+                continue
+            m = Chem.MolFromSmiles(t)
+            if m is not None:
+                cs = Chem.MolToSmiles(m, isomericSmiles=False, canonical=True)
+                if cs not in seen:
+                    seen.add(cs)
+                    frags.append(cs)
+    else:
+        import re
+
+        for tok in re.split(r"[\s,;，；、]+", raw):
+            t = tok.strip().strip("()（）")
+            if not t:
+                continue
+            if t.lower() in _NON_SMILES_PROSE_WORDS:
+                continue
+            # Avoid bare English/Roman letters like "I", "N", "O", "C" colliding with SMILES inside prose
+            if t.isalpha() and t not in ("Cl", "Br", "CO", "CCO"):
+                continue
+            m = Chem.MolFromSmiles(t)
+            if m is not None:
+                cs = Chem.MolToSmiles(m, isomericSmiles=False, canonical=True)
+                if cs not in seen:
+                    seen.add(cs)
+                    frags.append(cs)
+
         low = raw.lower()
         for kw, smi in _TEXT_REAGENT_TO_SMILES:
-            if kw in low:
+            if re.search(rf"(?<![a-z0-9]){re.escape(kw)}(?![a-z0-9])", low):
                 for sub in smi.split("."):
                     cs = _canon(sub)
-                    if cs not in seen:
+                    if cs and cs not in seen:
                         seen.add(cs)
                         frags.append(cs)
 
@@ -431,6 +452,7 @@ def run_elementary_beam_search(
     use_l6_chem_jev: bool = True,
     admit_low_conf_macro: bool = False,
     use_l5_macro: bool = True,
+    parsed_cond_json: dict[str, Any] | None = None,
 ) -> list[BeamSearchPathway]:
     """Run bottom-up multi-step polar elementary Beam Search (L2).
 
@@ -456,7 +478,12 @@ def run_elementary_beam_search(
         init_sub_frags = [_canon(s) for s in frag_smiles_list if Chem.MolFromSmiles(s) is not None]
         if not init_sub_frags:
             return []
-        reag_frags = _extract_initial_reagent_frags(reagent_smiles_str)
+        effective_reag_str = reagent_smiles_str
+        if parsed_cond_json and isinstance(parsed_cond_json, dict):
+            l5_reag = str(parsed_cond_json.get("l5_reagent_smiles") or "").strip()
+            if l5_reag:
+                effective_reag_str = l5_reag
+        reag_frags = _extract_initial_reagent_frags(effective_reag_str)
 
         init_frags = list(init_sub_frags)
         for rf in reag_frags:
@@ -473,7 +500,7 @@ def run_elementary_beam_search(
 
         init_key = ".".join(sorted(init_frags))
         rct_all_smi = ".".join(init_sub_frags)
-        is_elem_input = (init_abs_q > 0) or is_elementary_polar_input(init_frags, reagent_smiles_str)
+        is_elem_input = (init_abs_q > 0) or is_elementary_polar_input(init_frags, effective_reag_str)
 
         # Beam element: (path_score, state_key, frags, history, abs_q, arom)
         beam: list[tuple[float, str, list[str], list[ElementaryPolarCandidate], int, int]] = [
@@ -511,12 +538,12 @@ def run_elementary_beam_search(
                     if state_mol is not None and 2 <= state_mol.GetNumAtoms() <= 85:
                         v4_sess = get_l4b_v4_session()
                         if v4_sess is not None:
-                            cache_k = f"{cur_key}||{(reagent_smiles_str or '').strip()}"
+                            cache_k = f"{cur_key}||{(effective_reag_str or '').strip()}"
                             if cache_k in gnn_cache:
                                 cached_v4 = gnn_cache[cache_k]
                             else:
                                 mol_h = build_reactive_explicit_h_mol(state_mol, max_total_atoms=92)
-                                v4_preds = predict_v4_policy_and_value(mol_h, reagent_smiles_str)
+                                v4_preds = predict_v4_policy_and_value(mol_h, effective_reag_str)
                                 cached_v4 = (
                                     (mol_h, v4_preds[0], v4_preds[1], float(v4_preds[2]), float(v4_preds[3]))
                                     if v4_preds is not None
@@ -540,7 +567,7 @@ def run_elementary_beam_search(
 
                                 gnn_props = propose_gnn_v4_alternating_steps(
                                     cur_frags,
-                                    reagent_smiles_str,
+                                    effective_reag_str,
                                     max_proposals=6,
                                     cached_preds=(mol_h, brk_p_ens, frm_p_ens, state_v_prog, state_p_stop),
                                 )
@@ -785,7 +812,7 @@ def run_elementary_beam_search(
                 l5_lp = float(os.environ.get("ORGCHEM_L5_LENGTH_PENALTY", "0.6"))
                 l5_preds = predict_macro_products_beam(
                     l5_rct_smi,
-                    reagent_smiles_str,
+                    effective_reag_str,
                     beam_size=l5_beam_sz,
                     max_new_tokens=112,
                     length_penalty=l5_lp,
@@ -832,7 +859,7 @@ def run_elementary_beam_search(
                     if rank_i < 4:
                         chain = unfold_macro_pathway_to_elementary_chain(
                             init_sub_frags,
-                            reagent_smiles_str,
+                            effective_reag_str,
                             p_smi,
                             beam_width=6,
                             max_depth=6,
@@ -920,13 +947,14 @@ def run_elementary_beam_search(
 
         pool = out[:14]
         try:
-            v6_scores = compute_v6_terminal_scores(pool, reagent_smiles_str)
+            v6_scores = compute_v6_terminal_scores(pool, effective_reag_str)
             jev_reranked = score_and_route_with_chem_jev(
                 pool,
                 init_sub_frags,
                 init_frags,
-                reagent_smiles_str=reagent_smiles_str,
+                reagent_smiles_str=effective_reag_str,
                 v6_scores=v6_scores,
+                parsed_cond_json=parsed_cond_json,
             )
         except Exception:
             jev_reranked = None
@@ -938,7 +966,7 @@ def run_elementary_beam_search(
 
         pool = out[:14]
         try:
-            v6_scores = compute_v6_terminal_scores(pool, reagent_smiles_str)
+            v6_scores = compute_v6_terminal_scores(pool, effective_reag_str)
             feats = extract_dual_track_group_features(pool, init_frags, v6_scores=v6_scores)
             nn_sc = dual_reranker.score_batch(feats)
             raw_w = dual_reranker.raw_weight

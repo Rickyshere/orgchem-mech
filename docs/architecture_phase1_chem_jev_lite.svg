@@ -1,0 +1,395 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1840 1320" width="1840" height="1320">
+  <defs>
+    <pattern id="dot-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.1" fill="#E2E8F0"/>
+    </pattern>
+    <filter id="shadow" x="-4%" y="-6%" width="108%" height="116%">
+      <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#0F172A" flood-opacity="0.08"/>
+    </filter>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#475569"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#2563EB"/>
+    </marker>
+    <marker id="arrow-purple" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#7C3AED"/>
+    </marker>
+    <marker id="arrow-emerald" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#059669"/>
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#D97706"/>
+    </marker>
+    <marker id="arrow-dashed" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#64748B"/>
+    </marker>
+    <style>
+      .sans { font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+      .mono { font-family: "Cascadia Code", "JetBrains Mono", Consolas, monospace; }
+      .h1 { font-size: 21px; font-weight: 700; fill: #F8FAFC; }
+      .sub { font-size: 12.5px; font-weight: 500; fill: #CBD5E1; }
+      .lane-title { font-size: 14.5px; font-weight: 700; }
+      .card-title { font-size: 13.5px; font-weight: 700; fill: #0F172A; }
+      .body { font-size: 11.8px; fill: #334155; }
+      .muted { font-size: 11.2px; fill: #475569; }
+      .code { font-size: 11.2px; fill: #1E293B; font-family: "Cascadia Code", "JetBrains Mono", Consolas, monospace; }
+      .pill { font-size: 11px; font-weight: 700; }
+      .edge-label { font-size: 11px; font-weight: 600; fill: #334155; }
+    </style>
+  </defs>
+
+  <!-- Canvas Background -->
+  <rect width="1840" height="1320" fill="#F8FAFC"/>
+  <rect width="1840" height="1320" fill="url(#dot-grid)"/>
+
+  <!-- ==================== HEADER BANNER ==================== -->
+  <g filter="url(#shadow)">
+    <rect x="40" y="22" width="1760" height="86" rx="14" fill="#0F172A"/>
+    <text x="68" y="54" class="sans h1">QEM-Flow (orgchem_mech) 系统架构图 — Phase 1: Hard Prerequisite + L6 Chem-Jev-Lite</text>
+    <text x="68" y="82" class="sans sub">Dual-Track Neural-Symbolic Forward Mechanism Predictor · Commit babf3e8 · 5-Blind-Suite Top-4: 69.39% (637/918) | Suite_B Human150 Top-1: 50.00% | MechGate: 98.91%</text>
+
+    <!-- Legend Pills -->
+    <rect x="1282" y="34" width="150" height="24" rx="12" fill="#1E3A8A" stroke="#60A5FA" stroke-width="1"/>
+    <circle cx="1298" cy="46" r="4.5" fill="#60A5FA"/>
+    <text x="1310" y="50" class="sans pill" fill="#DBEAFE">Track 1 Bottom-Up</text>
+
+    <rect x="1442" y="34" width="148" height="24" rx="12" fill="#4C1D95" stroke="#A78BFA" stroke-width="1"/>
+    <circle cx="1458" cy="46" r="4.5" fill="#A78BFA"/>
+    <text x="1470" y="50" class="sans pill" fill="#EDE9FE">Track 2 Top-Down</text>
+
+    <rect x="1600" y="34" width="180" height="24" rx="12" fill="#78350F" stroke="#FBBF24" stroke-width="1"/>
+    <circle cx="1616" cy="46" r="4.5" fill="#FBBF24"/>
+    <text x="1628" y="50" class="sans pill" fill="#FEF3C7">Hard Prerequisite 审计</text>
+
+    <rect x="1364" y="68" width="182" height="24" rx="12" fill="#064E3B" stroke="#34D399" stroke-width="1"/>
+    <circle cx="1380" cy="80" r="4.5" fill="#34D399"/>
+    <text x="1392" y="84" class="sans pill" fill="#D1FAE5">L6 Chem-Jev-Lite 决策门</text>
+
+    <rect x="1556" y="68" width="224" height="24" rx="12" fill="#1E293B" stroke="#94A3B8" stroke-width="1" stroke-dasharray="4 3"/>
+    <circle cx="1572" cy="80" r="4.5" fill="#94A3B8"/>
+    <text x="1584" y="84" class="sans pill" fill="#E2E8F0">可选 / 兜底 / Phase 2 规划</text>
+  </g>
+
+  <!-- ==================== ROW 1: INPUT & ENTRY ==================== -->
+  <g filter="url(#shadow)">
+    <rect x="40" y="130" width="340" height="82" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+    <text x="58" y="154" class="sans card-title">1. 输入层 (Input)</text>
+    <text x="58" y="176" class="sans body">底物分子 SMILES + 试剂/反应条件文本</text>
+    <text x="58" y="196" class="mono code">parse_condition_profile() + ALPB 溶剂解析</text>
+  </g>
+
+  <line x1="380" y1="171" x2="430" y2="171" stroke="#475569" stroke-width="2" marker-end="url(#arrow-slate)"/>
+
+  <g filter="url(#shadow)">
+    <rect x="430" y="130" width="470" height="82" rx="10" fill="#FFFFFF" stroke="#334155" stroke-width="1.6"/>
+    <text x="448" y="154" class="sans card-title">2. 统一调度入口 predict_substrate_reaction_pathways()</text>
+    <text x="448" y="175" class="mono code">src/orgchem_mech/chem/forward_predictor.py</text>
+    <text x="448" y="196" class="sans body">按 beam_search_only 标志位分配主推理轨道与混合量子/算子轨道</text>
+  </g>
+
+  <line x1="900" y1="171" x2="965" y2="171" stroke="#64748B" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#arrow-dashed)"/>
+  <rect x="907" y="148" width="52" height="18" rx="4" fill="#F1F5F9"/>
+  <text x="933" y="161" text-anchor="middle" class="sans edge-label">False</text>
+
+  <g filter="url(#shadow)">
+    <rect x="965" y="130" width="835" height="82" rx="10" fill="#F8FAFC" stroke="#64748B" stroke-width="1.5" stroke-dasharray="6 4"/>
+    <text x="984" y="154" class="sans card-title" fill="#334155">混合量子 / 反应家族算子分支 (beam_search_only = False)</text>
+    <text x="984" y="176" class="sans body">3D EHT / Fukui / Klopman-Salem 微扰评分 + Family A–Z / General / MedChem 物理有机算子池</text>
+    <text x="984" y="196" class="sans muted">无算子命中时自动兜底调用 run_elementary_beam_search()；末段接 L3 GFN2-xTB 能量平局打破 + 6-Gate 校验</text>
+  </g>
+
+  <!-- Split connector Entry -> Track 1 & Track 2 -->
+  <path d="M 665 212 L 665 230" fill="none" stroke="#475569" stroke-width="2"/>
+  <path d="M 467 230 L 1362 230" fill="none" stroke="#475569" stroke-width="2"/>
+  <path d="M 467 230 L 467 248" fill="none" stroke="#2563EB" stroke-width="2.2" marker-end="url(#arrow-blue)"/>
+  <path d="M 1362 230 L 1362 248" fill="none" stroke="#7C3AED" stroke-width="2.2" marker-end="url(#arrow-purple)"/>
+  <rect x="575" y="219" width="180" height="20" rx="10" fill="#E2E8F0" stroke="#94A3B8" stroke-width="1"/>
+  <text x="665" y="233" text-anchor="middle" class="sans edge-label">beam_search_only = True (主轨)</text>
+
+  <!-- ==================== ROW 2: DUAL-TRACK GENERATION CORE ==================== -->
+  <!-- Swimlane Left: Track 1 -->
+  <g filter="url(#shadow)">
+    <rect x="40" y="248" width="855" height="308" rx="12" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.8"/>
+    <path d="M 40 260 Q 40 248 52 248 L 883 248 Q 895 248 895 260 L 895 284 L 40 284 Z" fill="#DBEAFE"/>
+    <text x="58" y="271" class="sans lane-title" fill="#1E40AF">Track 1 · Bottom-Up 多步基元电子流搜索 (run_elementary_beam_search)</text>
+    <text x="877" y="271" text-anchor="end" class="mono code" fill="#1D4ED8">elementary_beam_search.py</text>
+
+    <!-- T1-1 -->
+    <rect x="58" y="298" width="248" height="114" rx="8" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1.4"/>
+    <text x="72" y="320" class="sans card-title">L2 极性基元引擎 + L4a 初排</text>
+    <text x="72" y="340" class="mono code">polar_elementary_engine</text>
+    <text x="72" y="357" class="mono code">l4a_polar_reranker.json</text>
+    <text x="72" y="378" class="sans body">基于 pKa/离去基/KS微扰生成</text>
+    <text x="72" y="395" class="sans body">电子守恒基元步并初排打分</text>
+
+    <line x1="306" y1="355" x2="342" y2="355" stroke="#2563EB" stroke-width="2" marker-end="url(#arrow-blue)"/>
+
+    <!-- T1-2 -->
+    <rect x="342" y="298" width="268" height="114" rx="8" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1.4"/>
+    <text x="356" y="320" class="sans card-title">L4b v5 显式氢 Bond-Flow GNN</text>
+    <text x="356" y="340" class="mono code">l4b_v4_explicit_h.onnx (199.99 MB)</text>
+    <text x="356" y="358" class="sans body">52.41M 参数 · 断键/成键概率矩阵</text>
+    <text x="356" y="376" class="sans body">输出进度值 v_prog / 终止概率 p_stop</text>
+    <text x="356" y="394" class="sans body">并直接提议零 SMARTS 守恒基元步</text>
+
+    <line x1="610" y1="355" x2="646" y2="355" stroke="#2563EB" stroke-width="2" marker-end="url(#arrow-blue)"/>
+
+    <!-- T1-3 -->
+    <rect x="646" y="298" width="231" height="114" rx="8" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1.4"/>
+    <text x="660" y="320" class="sans card-title">L2 多步 Beam Search</text>
+    <text x="660" y="340" class="mono code">width=6–8, depth &lt;= 6</text>
+    <text x="660" y="358" class="sans body">硬预算 550 ms · 环路状态去重</text>
+    <text x="660" y="376" class="sans body">按芳香化/电荷中和/小分子</text>
+    <text x="660" y="394" class="sans body">离去熵增收集稳定终态产物</text>
+
+    <line x1="762" y1="412" x2="762" y2="434" stroke="#2563EB" stroke-width="2" marker-end="url(#arrow-blue)"/>
+
+    <!-- T1-4 -->
+    <rect x="58" y="434" width="819" height="104" rx="8" fill="#FFFFFF" stroke="#60A5FA" stroke-width="1.5"/>
+    <text x="74" y="458" class="sans card-title">L4c 路径级列表重排 (Bottom-Up Reranker · Top-10 候选路径)</text>
+    <text x="74" y="479" class="mono code">l4c_pathway_reranker.json · 纯 NumPy (&lt; 2 ms) · 记录原始分 bu_raw_score 与排名 bu_rank</text>
+    <text x="74" y="499" class="sans body">综合评估步数深度、芳香性增益、电荷归零与关键键形成；ONNX 兜底权重：l4b_bond_flow_gnn.onnx (44.16 MB)</text>
+    <text x="74" y="519" class="sans muted">输出带完整基元反应步骤链与电子流解释的 Bottom-Up 候选列表 (track = bu_only 待融合)</text>
+  </g>
+
+  <!-- Swimlane Right: Track 2 -->
+  <g filter="url(#shadow)">
+    <rect x="925" y="248" width="875" height="308" rx="12" fill="#F5F3FF" stroke="#8B5CF6" stroke-width="1.8"/>
+    <path d="M 925 260 Q 925 248 937 248 L 1788 248 Q 1800 248 1800 260 L 1800 284 L 925 284 Z" fill="#EDE9FE"/>
+    <text x="943" y="271" class="sans lane-title" fill="#5B21B6">Track 2 · Top-Down 宏观预测 + A* 基元展开</text>
+    <text x="1782" y="271" text-anchor="end" class="mono code" fill="#6D28D9">l5_macro_transformer.py</text>
+
+    <!-- T2-1 -->
+    <rect x="943" y="298" width="839" height="92" rx="8" fill="#FFFFFF" stroke="#C4B5FD" stroke-width="1.5"/>
+    <text x="959" y="322" class="sans card-title">L5 Macro Reaction Transformer (l5_macro_transformer_149m.pt · ~149M 参数 · 568.76 MB)</text>
+    <text x="959" y="343" class="sans body">9-Layer Encoder / 9-Layer Decoder Pre-Norm Transformer (d_model=768, n_heads=12, d_ff=3072, PyTorch SDPA)</text>
+    <text x="959" y="363" class="mono code">增量 Self/Cross KV-Cache (decode_step_cached) · 4-View 随机 SMILES RTTA 投票 · Beam=8 → Top-4 宏观产物</text>
+    <text x="959" y="381" class="sans muted">输出产物 SMILES、多视角平均置信度 l5_prob、最大视角置信度 l5_max_prob 与投票一致率 l5_vote_frac</text>
+
+    <!-- Split arrows to Case 1, 2, 3 -->
+    <path d="M 1362 390 L 1362 406" fill="none" stroke="#7C3AED" stroke-width="2"/>
+    <path d="M 1072 406 L 1656 406" fill="none" stroke="#7C3AED" stroke-width="2"/>
+    <path d="M 1072 406 L 1072 424" fill="none" stroke="#7C3AED" stroke-width="2" marker-end="url(#arrow-purple)"/>
+    <path d="M 1366 406 L 1366 424" fill="none" stroke="#7C3AED" stroke-width="2" marker-end="url(#arrow-purple)"/>
+    <path d="M 1656 406 L 1656 424" fill="none" stroke="#7C3AED" stroke-width="2" marker-end="url(#arrow-purple)"/>
+
+    <!-- Case 1 -->
+    <rect x="943" y="424" width="258" height="114" rx="8" fill="#FFFFFF" stroke="#8B5CF6" stroke-width="1.4"/>
+    <text x="957" y="446" class="sans card-title" fill="#5B21B6">Case 1 · Consensus 共识</text>
+    <text x="957" y="466" class="sans body">与 Track 1 产物一致（双轨命中）</text>
+    <text x="957" y="485" class="sans body">叠加共识加分 (+2.2 + 2.2·p)</text>
+    <text x="957" y="504" class="sans body">直接保留 Track 1 真实多步</text>
+    <text x="957" y="522" class="sans body">基元机理链 (is_consensus=True)</text>
+
+    <!-- Case 2 -->
+    <rect x="1217" y="424" width="298" height="114" rx="8" fill="#FFFFFF" stroke="#8B5CF6" stroke-width="1.4"/>
+    <text x="1231" y="446" class="sans card-title" fill="#5B21B6">Case 2 · A* 基元展开</text>
+    <text x="1231" y="465" class="mono code">unfold_macro_pathway_...</text>
+    <text x="1231" y="485" class="sans body">Morgan Tanimoto + 键直方图</text>
+    <text x="1231" y="504" class="sans body">+ L4b v5 逆推至目标产物，并补全</text>
+    <text x="1231" y="522" class="sans body">水相中和步 (depth &lt;= 6, 130 ms)</text>
+
+    <!-- Case 3 -->
+    <rect x="1531" y="424" width="251" height="114" rx="8" fill="#FFFFFF" stroke="#C4B5FD" stroke-width="1.4"/>
+    <text x="1545" y="446" class="sans card-title" fill="#5B21B6">Case 3 · Macro-only 兜底</text>
+    <text x="1545" y="466" class="sans body">未在有限预算展开，但通过</text>
+    <text x="1545" y="485" class="sans body">闭壳 + 八隅体物理校验</text>
+    <text x="1545" y="504" class="mono code">l5_prob &gt;= 0.15 准入候选池</text>
+    <text x="1545" y="522" class="sans muted">(也是虚假合理产物的重点来源)</text>
+  </g>
+
+  <!-- Track 1 & 2 into Candidate Pool Bar -->
+  <line x1="467" y1="556" x2="467" y2="578" stroke="#2563EB" stroke-width="2.2" marker-end="url(#arrow-blue)"/>
+  <line x1="1362" y1="556" x2="1362" y2="578" stroke="#7C3AED" stroke-width="2.2" marker-end="url(#arrow-purple)"/>
+
+  <g filter="url(#shadow)">
+    <rect x="40" y="578" width="1760" height="50" rx="10" fill="#1E293B"/>
+    <text x="920" y="608" text-anchor="middle" class="sans h1" style="font-size:15px;">双轨融合候选池 (Top-14 Pool) — 汇聚 Track 1 (bu_only) + Consensus + A* 展开链 + Macro-only 候选，统一进入后置物理 / 机理决策门</text>
+  </g>
+
+  <line x1="920" y1="628" x2="920" y2="656" stroke="#059669" stroke-width="2.4" marker-end="url(#arrow-emerald)"/>
+
+  <!-- ==================== ROW 3: POST-FUSION DECISION GATE ==================== -->
+  <g filter="url(#shadow)">
+    <rect x="40" y="656" width="1760" height="466" rx="14" fill="#ECFDF5" stroke="#059669" stroke-width="2"/>
+    <path d="M 40 670 Q 40 656 54 656 L 1786 656 Q 1800 656 1800 670 L 1800 694 L 40 694 Z" fill="#D1FAE5"/>
+    <text x="60" y="681" class="sans lane-title" fill="#065F46">统一后置决策门 · Hard Prerequisite (确定性宏守恒审计) + L6 Chem-Jev-Lite (机理感知 System-1 决策模型)</text>
+    <text x="1780" y="681" text-anchor="end" class="mono code" fill="#047857">score_and_route_with_chem_jev()</text>
+
+    <!-- Left Extractors Column (ordered top->bottom to eliminate arrow crossings!) -->
+    <!-- E1: Frozen L5 Encoder -->
+    <rect x="62" y="712" width="440" height="116" rx="9" fill="#F5F3FF" stroke="#8B5CF6" stroke-width="1.5"/>
+    <text x="78" y="735" class="sans card-title" fill="#5B21B6">1. 复用冻结 L5 9-Layer Encoder 池化表征</text>
+    <text x="78" y="756" class="mono code">encode_smiles_pooled_l5() · 零额外骨干显存</text>
+    <text x="78" y="776" class="sans body">一次 batched 前向编码上下文与 Top-14 产物（~9.4 ms / 组）：</text>
+    <text x="78" y="796" class="mono code">ctx_emb: [1536] · cand_embs: [K × 1536]</text>
+    <text x="78" y="815" class="sans muted">提供深层反应上下文与候选产物结构语义表示</text>
+
+    <!-- E2: L4b v6 Terminal Scorer -->
+    <rect x="62" y="846" width="440" height="90" rx="9" fill="#FFFFFF" stroke="#64748B" stroke-width="1.4"/>
+    <text x="78" y="869" class="sans card-title">2. L4b v6 Edge-Biased Graph Transformer 终态评分</text>
+    <text x="78" y="890" class="mono code">l4b_v6_graph_transformer.onnx · 33.73M · 128.77 MB</text>
+    <text x="78" y="910" class="mono code">compute_v6_terminal_scores(pool, reagents)</text>
+    <text x="78" y="928" class="sans muted">输出每条终态路径的图全局价值/停止合理性先验</text>
+
+    <!-- E3: Hard Prerequisite Conservation Audit -->
+    <rect x="62" y="954" width="440" height="148" rx="9" fill="#FFFBEB" stroke="#D97706" stroke-width="1.8"/>
+    <text x="78" y="977" class="sans card-title" fill="#B45309">3. Hard Prerequisite · 确定性宏守恒与骨架审计</text>
+    <text x="78" y="996" class="mono code" fill="#92400E">macro_conservation_audit.py · 纯 RDKit · 0 参数 · &lt;1 ms</text>
+    <text x="78" y="1016" class="sans body">• 元素子集/过量原子 · 碳骨架赤字 · 闭壳氢奇偶 · 净电荷失配</text>
+    <text x="78" y="1035" class="sans body">• 碱金属盐假解离 · 旁观芳环 D6 取代洗牌 · 无理由去芳构化</text>
+    <text x="78" y="1054" class="sans body">• 偶联副产物陷阱 (DCC/PPh3) · 3/4 元张力环 · 多当量未消耗</text>
+    <text x="78" y="1074" class="mono code" fill="#B45309">输出 → 14 维标准化守恒特征 + macro_audit_flags 红牌</text>
+    <text x="78" y="1092" class="sans muted">Phase 0 错案验证: 截获 15/35 错单, 0/35 真值误杀</text>
+
+    <!-- Non-crossing routing lines from E1/E2/E3 into L6 Left Stack -->
+    <!-- E1 -> Head A (y=792) and Cand_proj (y=892) -->
+    <line x1="502" y1="772" x2="564" y2="772" stroke="#7C3AED" stroke-width="2" marker-end="url(#arrow-purple)"/>
+    <path d="M 502 812 L 526 812 L 526 892 L 564 892" fill="none" stroke="#7C3AED" stroke-width="2" marker-end="url(#arrow-purple)"/>
+    <!-- E2 -> 64d features (y=1014) -->
+    <path d="M 502 912 L 526 912 L 526 1014 L 564 1014" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arrow-slate)"/>
+    <!-- E3 -> 64d features (y=1046) -->
+    <line x1="502" y1="1046" x2="564" y2="1046" stroke="#D97706" stroke-width="2.2" marker-end="url(#arrow-amber)"/>
+
+    <!-- Middle Panel: L6 Chem-Jev-Lite Model -->
+    <rect x="548" y="712" width="822" height="390" rx="12" fill="#FFFFFF" stroke="#059669" stroke-width="1.8"/>
+    <path d="M 548 724 Q 548 712 560 712 L 1358 712 Q 1370 712 1370 724 L 1370 750 L 548 750 Z" fill="#059669"/>
+    <text x="568" y="737" class="sans lane-title" fill="#FFFFFF">L6 Chem-Jev-Lite Set-Transformer (l6_chem_jev_lite.pt · ~2.5M 参数 · 9.29 MB · ~44 ms/rxn)</text>
+
+    <!-- L6 Left Stack -->
+    <!-- Head A -->
+    <rect x="568" y="766" width="360" height="96" rx="8" fill="#F0FDFA" stroke="#0D9488" stroke-width="1.4"/>
+    <text x="582" y="788" class="sans card-title" fill="#115E59">Head A · Product-Blind 机理家族先验</text>
+    <text x="582" y="808" class="mono code">ctx_proj (1536 → 256) → head_a_mech (12 类)</text>
+    <text x="582" y="827" class="sans body">严格屏蔽候选产物，仅据 R &gt; C 预测 P(mech | R, C)</text>
+    <text x="582" y="847" class="mono code">mech_probs.detach() → mech_emb_proj (12 → 64)</text>
+
+    <!-- Cand + Pair Fuse -->
+    <rect x="568" y="878" width="360" height="96" rx="8" fill="#F8FAFC" stroke="#64748B" stroke-width="1.4"/>
+    <text x="582" y="900" class="sans card-title">候选投影与物理交互融合 (pair_fuse)</text>
+    <text x="582" y="920" class="mono code">cand_proj (1536 → 256) 对 K 个候选编码 z_cand</text>
+    <text x="582" y="939" class="mono code">拼接 [z_ctx, z_cand, |z_ctx-z_cand|, z_ctx⊙z_cand,</text>
+    <text x="582" y="958" class="mono code">      f_emb(128), z_mech(64)] (1216 → 256)</text>
+
+    <!-- 64d Features -->
+    <rect x="568" y="990" width="360" height="96" rx="8" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.4"/>
+    <text x="582" y="1012" class="sans card-title" fill="#92400E">64 维融合特征 (dual_track_v3_features)</text>
+    <text x="582" y="1032" class="sans body">50d 双轨物理有机/轨道/v6/来源 + 14d 守恒审计特征</text>
+    <text x="582" y="1051" class="sans body">Z-score 标准化 + 训练期 Provenance Dropout (36..48)</text>
+    <text x="582" y="1070" class="mono code">→ feat_proj (64 → 128) → f_emb</text>
+
+    <!-- Internal Vertical Connectors in L6 Left Stack -->
+    <line x1="748" y1="862" x2="748" y2="876" stroke="#059669" stroke-width="2" marker-end="url(#arrow-emerald)"/>
+    <line x1="748" y1="990" x2="748" y2="976" stroke="#D97706" stroke-width="2" marker-end="url(#arrow-amber)"/>
+
+    <!-- Pair Fuse -> Right Stack Set-Transformer -->
+    <path d="M 928 926 L 946 926 L 946 802 L 966 802" fill="none" stroke="#059669" stroke-width="2.2" marker-end="url(#arrow-emerald)"/>
+
+    <!-- L6 Right Stack -->
+    <rect x="968" y="766" width="382" height="72" rx="8" fill="#ECFDF5" stroke="#10B981" stroke-width="1.6"/>
+    <text x="984" y="789" class="sans card-title" fill="#065F46">2-Layer Set-Transformer 横向自注意力比较</text>
+    <text x="984" y="809" class="mono code">d_model=256, nhead=4, dim_ff=512, norm_first=True</text>
+    <text x="984" y="827" class="sans body">在 Top-14 候选组内对竞品间微妙差异做上下文关联编码</text>
+
+    <!-- Branch to 3 output heads -->
+    <path d="M 1159 838 L 1159 852" fill="none" stroke="#059669" stroke-width="1.8" marker-end="url(#arrow-emerald)"/>
+
+    <!-- Head B1 -->
+    <rect x="968" y="854" width="382" height="72" rx="8" fill="#FFFFFF" stroke="#10B981" stroke-width="1.4"/>
+    <text x="984" y="877" class="sans card-title">Head B1 · 温度校准绝对合理性 P(valid)</text>
+    <text x="984" y="896" class="mono code">sigmoid(plaus_logits / T) · Dev Top1 ECE = 0.0342</text>
+    <text x="984" y="914" class="sans body">判定产物在物理与反应机理先验下是否真实可成立</text>
+
+    <!-- Head B2 -->
+    <rect x="968" y="936" width="382" height="72" rx="8" fill="#FFFFFF" stroke="#10B981" stroke-width="1.4"/>
+    <text x="984" y="959" class="sans card-title">Head B2 · 组内列表竞争分 list_logits</text>
+    <text x="984" y="978" class="mono code">combine_jev_scores(w_raw=0.25, w_list=1.0,</text>
+    <text x="984" y="996" class="mono code">                   w_plaus=0.7, w_flag=1.0)</text>
+
+    <!-- Head C -->
+    <rect x="968" y="1018" width="382" height="68" rx="8" fill="#FFF1F2" stroke="#F43F5E" stroke-width="1.4"/>
+    <text x="984" y="1040" class="sans card-title" fill="#9F1239">Head C · 6 类化学红牌诊断 (Multi-Label)</text>
+    <text x="984" y="1059" class="sans body">原子电荷违背 / 骨架环幻觉 / 机理条件错配 /</text>
+    <text x="984" y="1076" class="sans body">区域化学选择性错误 / 过早解离 / 高张力假产物</text>
+
+    <!-- Collect 3 heads to Router -->
+    <path d="M 1350 890 L 1388 890 L 1388 820 L 1408 820" fill="none" stroke="#059669" stroke-width="2" marker-end="url(#arrow-emerald)"/>
+    <line x1="1350" y1="972" x2="1388" y2="972" stroke="#059669" stroke-width="2"/>
+    <path d="M 1350 1052 L 1388 1052 L 1388 972" fill="none" stroke="#059669" stroke-width="2"/>
+
+    <!-- Right Router + Fallback -->
+    <rect x="1412" y="712" width="366" height="284" rx="10" fill="#FFFFFF" stroke="#059669" stroke-width="1.8"/>
+    <text x="1430" y="738" class="sans card-title" fill="#065F46">3-Way Jev 决策路由 (route_jev_group)</text>
+    <text x="1430" y="757" class="mono code">tau_accept=0.60 · tau_margin=4.5 · tau_demote=0.25</text>
+
+    <!-- ACCEPT pill -->
+    <rect x="1428" y="772" width="334" height="64" rx="8" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.4"/>
+    <text x="1442" y="795" class="sans card-title" fill="#166534">ACCEPT — 高合理性 + 大分差 + 零红牌</text>
+    <text x="1442" y="814" class="sans body" fill="#14532D">自信放行 Top-1（Dev Holdout 精确率 84.09%）</text>
+    <text x="1442" y="830" class="sans muted" fill="#166534">直接输出最终产物与机理链</text>
+
+    <!-- DEMOTE pill -->
+    <rect x="1428" y="846" width="334" height="64" rx="8" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.4"/>
+    <text x="1442" y="869" class="sans card-title" fill="#991B1B">DEMOTE — 触发硬/软红牌或极低合理性</text>
+    <text x="1442" y="888" class="sans body" fill="#7F1D1D">大幅压分并踢出前排（清理价键合法假产物）</text>
+    <text x="1442" y="904" class="sans muted" fill="#991B1B">Audit 硬红牌或 Head C 概率超阈值即生效</text>
+
+    <!-- ESCALATE pill -->
+    <rect x="1428" y="920" width="334" height="64" rx="8" fill="#FEF3C7" stroke="#D97706" stroke-width="1.4"/>
+    <text x="1442" y="943" class="sans card-title" fill="#92400E">ESCALATE — 边界竞争 / 置信不足</text>
+    <text x="1442" y="962" class="sans body" fill="#78350F">打标待复核（Dev 占 56%；纯模式当前直接放行）</text>
+    <text x="1442" y="978" class="sans muted" fill="#92400E">Phase 2 将接入 Top-4 System-2 机理裁决器</text>
+
+    <!-- Fallback Card -->
+    <rect x="1412" y="1014" width="366" height="88" rx="9" fill="#F8FAFC" stroke="#64748B" stroke-width="1.4" stroke-dasharray="6 4"/>
+    <text x="1430" y="1038" class="sans card-title" fill="#475569">降级兜底: L4c-v2 Dual-Track Reranker</text>
+    <text x="1430" y="1058" class="mono code">l4c_dual_track_reranker.json</text>
+    <text x="1430" y="1077" class="sans body">仅当 L6 权重缺失或推理异常时启用</text>
+    <text x="1430" y="1093" class="sans muted">按 50d 双轨特征加权排序</text>
+  </g>
+
+  <!-- ==================== ROW 4: VERIFICATION, xTB & PHASE 2 ==================== -->
+  <!-- Router -> MechGate (routed along y=1140 cleanly outside Row 3) -->
+  <path d="M 1400 996 L 1400 1138 L 335 1138 L 335 1156" fill="none" stroke="#059669" stroke-width="2.4" marker-end="url(#arrow-emerald)"/>
+  <rect x="735" y="1127" width="300" height="20" rx="10" fill="#ECFDF5" stroke="#059669" stroke-width="1"/>
+  <text x="885" y="1141" text-anchor="middle" class="sans edge-label" fill="#065F46">重排后 Top-K 路径（ACCEPT / DEMOTE / 当前 ESCALATE）</text>
+
+  <!-- Router ESCALATE -> Phase 2 (clean right channel x=1790) -->
+  <path d="M 1762 952 L 1790 952 L 1790 1138 L 1500 1138 L 1500 1156" fill="none" stroke="#D97706" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arrow-amber)"/>
+  <rect x="1552" y="1127" width="215" height="20" rx="10" fill="#FEF3C7" stroke="#D97706" stroke-width="1"/>
+  <text x="1660" y="1141" text-anchor="middle" class="sans edge-label" fill="#92400E">ESCALATE 样本流 (Phase 2)</text>
+
+  <!-- Box 4A: MechGate -->
+  <g filter="url(#shadow)">
+    <rect x="40" y="1158" width="590" height="126" rx="11" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.8"/>
+    <text x="58" y="1183" class="sans card-title">MechGate 全链物理守恒审计 &amp; 终态输出</text>
+    <text x="58" y="1203" class="mono code">mechanism_chain_validator.py (audit_predicted_pathway)</text>
+    <text x="58" y="1224" class="sans body">核验八隅体 · 闭壳 · 质量与电荷严格守恒 + macro_conservation_ok（Blind 98.91%）</text>
+    <text x="58" y="1244" class="mono code">输出字段: jev_decision, jev_plausibility, jev_top_mechanisms,</text>
+    <text x="58" y="1262" class="mono code">          jev_red_flags, macro_audit_flags → PredictedPathwayCandidate</text>
+  </g>
+
+  <!-- Bidirectional optional xTB arrow -->
+  <line x1="630" y1="1221" x2="670" y2="1221" stroke="#64748B" stroke-width="1.8" stroke-dasharray="5 4" marker-start="url(#arrow-dashed)" marker-end="url(#arrow-dashed)"/>
+
+  <!-- Box 4B: Optional xTB -->
+  <g filter="url(#shadow)">
+    <rect x="670" y="1158" width="460" height="126" rx="11" fill="#F8FAFC" stroke="#64748B" stroke-width="1.5" stroke-dasharray="6 4"/>
+    <text x="688" y="1183" class="sans card-title" fill="#334155">可选 L3 GFN2-xTB 热力学精排 (quantum_xtb.py)</text>
+    <text x="688" y="1204" class="mono code">仅在 use_xtb_rerank = True 时启用（纯模式默认关闭）</text>
+    <text x="688" y="1225" class="sans body">针对 Top-4 候选计算 ALPB 溶剂化能与 Fukui 指标</text>
+    <text x="688" y="1246" class="sans body">对同分子式区域/立体异构体做有界能量差平局打破</text>
+    <text x="688" y="1266" class="sans muted">(_rerank_beam_candidates_with_xtb)</text>
+  </g>
+
+  <!-- Box 4C: Phase 2 Hook -->
+  <g filter="url(#shadow)">
+    <rect x="1160" y="1158" width="640" height="126" rx="11" fill="#FFFBEB" stroke="#D97706" stroke-width="1.8" stroke-dasharray="6 4"/>
+    <text x="1178" y="1183" class="sans card-title" fill="#B45309">Phase 2 演进接点 · System-2 Top-4 机理裁决闭环（规划中）</text>
+    <text x="1178" y="1204" class="sans body">• 仅对 Jev 标为 ESCALATE 的样本触发，聚焦 Top-4 候选（Blind 总体覆盖率已达 69.39%）</text>
+    <text x="1178" y="1225" class="sans body">• 做成对 / 分步电子流合理性、FMO 轨道及区域选择性精细核验（而非全列表重排）</text>
+    <text x="1178" y="1246" class="sans body">• 目标：将当前 Top-4 (69.39%) 与 Top-1 (51.85%) 之间 17.5 pp 的空间直接兑现为 Top-1 净收益</text>
+    <text x="1178" y="1267" class="sans muted">注：Phase 1 纯模式中 ESCALATE 暂沿主路经 MechGate 直通输出，同时可叠加 Phase 1.5 多折选择性回退</text>
+  </g>
+</svg>
