@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import csv
 import json
+import os
 from pathlib import Path
 import random
 import sys
@@ -19,7 +20,12 @@ from rdkit import Chem
 from rdkit.Chem.Scaffolds import MurckoScaffold
 
 ROOT = Path(__file__).resolve().parents[1]
-RAW_BASE = Path(r"C:\Users\Ricky的工作站\.gemini\antigravity\scratch\organic_mech_benchmark")
+RAW_BASE = Path(
+    os.environ.get(
+        "ORGCHEM_BENCHMARK_RAW_DIR",
+        str(ROOT / "data" / "external" / "organic_mech_benchmark"),
+    )
+)
 OUT_DIR = ROOT / "data" / "splits"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 

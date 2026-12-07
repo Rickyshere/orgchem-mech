@@ -7,7 +7,7 @@ substitutions that no longer match are counted as skipped.
 
 from pathlib import Path
 
-ROOT = Path(r"D:\auto_study_guideance_c_backup\orgchem_mech")
+ROOT = Path(__file__).resolve().parents[1]
 
 EN_SUBS = [
     # abstract

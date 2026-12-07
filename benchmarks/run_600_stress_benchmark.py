@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 from pathlib import Path
 import sys
 import time
@@ -28,7 +29,12 @@ from orgchem_mech.chem.forward_predictor import predict_substrate_reaction_pathw
 from orgchem_mech.chem.mechanism_chain_validator import audit_predicted_pathway
 from orgchem_mech.chem.rdkit_utils import suppress_rdkit_warnings
 
-BENCH_OUT = Path(r"C:\Users\Ricky的工作站\.gemini\antigravity\scratch\organic_mech_benchmark\out")
+BENCH_OUT = Path(
+    os.environ.get(
+        "ORGCHEM_BENCHMARK_OUT_DIR",
+        str(ROOT / "data" / "external" / "organic_mech_benchmark" / "out"),
+    )
+)
 
 DATASETS = [
     ("pmechdb_300", BENCH_OUT / "pmechdb_300.jsonl"),

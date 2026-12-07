@@ -18,6 +18,7 @@ Design notes
 
 from __future__ import annotations
 
+import os
 import re
 import sys
 from pathlib import Path
@@ -68,14 +69,15 @@ GUTTER = 17.0
 FULL_W = PW - M_L - M_R
 COL_W = (FULL_W - GUTTER) / 2.0
 
+FONT_DIR = Path(os.environ.get("ORGCHEM_FONTS_DIR", str(Path(os.environ.get("WINDIR", ".")) / "Fonts")))
 FONT_PATHS = {
-    "times": "C:/Windows/Fonts/times.ttf",
-    "timesbd": "C:/Windows/Fonts/timesbd.ttf",
-    "timesi": "C:/Windows/Fonts/timesi.ttf",
-    "arial": "C:/Windows/Fonts/arial.ttf",
-    "arialbd": "C:/Windows/Fonts/arialbd.ttf",
-    "song": "C:/Windows/Fonts/simsun.ttc",
-    "hei": "C:/Windows/Fonts/simhei.ttf",
+    "times": str(FONT_DIR / "times.ttf"),
+    "timesbd": str(FONT_DIR / "timesbd.ttf"),
+    "timesi": str(FONT_DIR / "timesi.ttf"),
+    "arial": str(FONT_DIR / "arial.ttf"),
+    "arialbd": str(FONT_DIR / "arialbd.ttf"),
+    "song": str(FONT_DIR / "simsun.ttc"),
+    "hei": str(FONT_DIR / "simhei.ttf"),
 }
 NEEDED = {
     STYLE["body_font"], STYLE["head1_font"], STYLE["head2_font"],

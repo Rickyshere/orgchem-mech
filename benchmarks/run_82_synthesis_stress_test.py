@@ -14,6 +14,7 @@ from collections import Counter
 from concurrent.futures import ThreadPoolExecutor, as_completed
 import html
 import json
+import os
 from pathlib import Path
 import re
 import statistics
@@ -28,8 +29,12 @@ from orgchem_mech.api.llm_engine import (
 )
 from orgchem_mech.api.providers import PROVIDER_REGISTRY
 
+ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_MD_PATH = Path(
-    r"C:\Users\Ricky的工作站\.gemini\antigravity\brain\bd921cf4-eefb-4367-a670-50d9aec2cc3e\合成题集.md"
+    os.environ.get(
+        "ORGCHEM_SYNTHESIS_82_MD",
+        str(ROOT / "data" / "external" / "合成题集.md"),
+    )
 )
 
 

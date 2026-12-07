@@ -48,35 +48,36 @@ orgchem_mech/
 
 Lightweight JSON weights (`l4a_polar_reranker.json`, `l4c_pathway_reranker.json`, `l4c_dual_track_reranker.json`, `l5_macro_vocab.json`, `rc_multistep_predictor.json`, `tier1_rc_templates.json`, `l6_family_calibration.json`) and `models/manifest_hf.json` are tracked in Git.
 
-Large binary production weights (`l5_macro_transformer_149m.pt`, `l4b_v4_explicit_h.onnx`, `l4b_v6_graph_transformer.onnx`, `l4b_bond_flow_gnn.onnx`, `l6_chem_jev_lite.pt`, and `qwen3_4b_cond_lora/`) are synced via Hugging Face Hub:
+Large binary production weights (`l5_macro_transformer_149m.pt`, `l4b_v4_explicit_h.onnx`, `l4b_v6_graph_transformer.onnx`, `l4b_bond_flow_gnn.onnx`, `l6_chem_jev_lite.pt`, and `qwen3_4b_cond_lora/`) are hosted on Hugging Face Hub ([`Rickychem0701/orgchem-mech`](https://huggingface.co/Rickychem0701/orgchem-mech)) and synced via `scripts/hf_models_sync.py`:
 
 ```powershell
 # Refresh local SHA256 manifest
 python scripts/hf_models_sync.py manifest
 
-# Upload production weights to Hugging Face
-$env:HF_TOKEN = "hf_..."
-python scripts/hf_models_sync.py upload --repo-id <owner/orgchem-mech-weights>
-
 # Download & SHA256-verify production weights
-python scripts/hf_models_sync.py download --repo-id <owner/orgchem-mech-weights>
+python scripts/hf_models_sync.py download --repo-id Rickychem0701/orgchem-mech
+
+# Upload updated production weights (requires write token)
+$env:HF_TOKEN = "hf_..."
+python scripts/hf_models_sync.py upload --repo-id Rickychem0701/orgchem-mech
 ```
 
 ## Quick Start & Verification
 
+All paths in the repository are relative to the project root (external datasets and optional local LLM caches can be overridden via environment variables such as `ORGCHEM_QWEN3_MODEL_DIR`, `ORGCHEM_BENCHMARK_RAW_DIR`, and `ORGCHEM_STRESS_SET_PATH`).
+
 ```powershell
-# Windows local Python invocation (see AGENTS.md Rule 6)
-$env:PYTHONPATH = "src;.venv\Lib\site-packages"
-$PY = "C:\Users\Ricky的工作站\.local\bin\python3.12.exe"
+# Run from the repository root
+$env:PYTHONPATH = "src;.venv/Lib/site-packages"
 
 # CLI usage
-& $PY -m orgchem_mech.cli predict -r "1-甲基环己烯" -c "HBr / ROOR"
-& $PY -m orgchem_mech.cli list-presets
-& $PY -m orgchem_mech.cli validate --preset sn2_inversion
-& $PY -m orgchem_mech.cli render --preset aldol_condensation -o out\aldol.svg
-& $PY -m orgchem_mech.cli serve --port 8000
+python -m orgchem_mech.cli predict -r "1-甲基环己烯" -c "HBr / ROOR"
+python -m orgchem_mech.cli list-presets
+python -m orgchem_mech.cli validate --preset sn2_inversion
+python -m orgchem_mech.cli render --preset aldol_condensation -o out/aldol.svg
+python -m orgchem_mech.cli serve --port 8000
 
 # Full test suite & Tier-3 zero-leakage audit
-& $PY -m pytest --basetemp="out\tmp\pytest_run"
-& $PY scripts/audit_split_isolation.py
+python -m pytest --basetemp="out/tmp/pytest_run"
+python scripts/audit_split_isolation.py
 ```

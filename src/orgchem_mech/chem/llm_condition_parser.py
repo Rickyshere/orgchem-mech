@@ -31,7 +31,11 @@ from .rdkit_utils import suppress_rdkit_warnings
 
 COND_JSON_SCHEMA = "orgchem_mech.cond_json.v1"
 
-DEFAULT_QWEN3_MODEL_DIR = r"C:\Users\Ricky的工作站\.cache\orgchem_models\Qwen3-4B-bnb-4bit"
+DEFAULT_QWEN3_MODEL_DIR = str(
+    Path(os.environ.get("ORGCHEM_QWEN3_MODEL_DIR", ""))
+    if os.environ.get("ORGCHEM_QWEN3_MODEL_DIR")
+    else Path.home() / ".cache" / "orgchem_models" / "Qwen3-4B-bnb-4bit"
+)
 
 MECHANISM_FAMILY_ORDER: tuple[str, ...] = (
     "proton_transfer_acid_base",

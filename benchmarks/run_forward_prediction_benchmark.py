@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from collections import Counter
 import json
+import os
 from pathlib import Path
 import time
 from typing import Any
@@ -218,7 +219,12 @@ def main() -> None:
     if lt["failed"]:
         print("Lu Tao failures:", json.dumps(lt["failed"], ensure_ascii=False, indent=2), flush=True)
 
-    stress_path = Path(r"C:\Users\Ricky的工作站\.gemini\antigravity\scratch\organic_mech_benchmark\out\stress_set.jsonl")
+    stress_path = Path(
+        os.environ.get(
+            "ORGCHEM_STRESS_SET_PATH",
+            str(Path(__file__).resolve().parents[1] / "data" / "external" / "organic_mech_benchmark" / "out" / "stress_set.jsonl"),
+        )
+    )
     if stress_path.exists():
         print("\n=== Track 2: Unseen oMe-Gold 79 Stress Benchmark ===", flush=True)
         st = evaluate_stress_set(stress_path)
