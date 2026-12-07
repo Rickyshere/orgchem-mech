@@ -1,0 +1,91 @@
+{
+  "tag": "round16_auto5",
+  "parser_mode": "qwen3_lora",
+  "intrinsic_json_metrics": {
+    "n": 5,
+    "json_valid_pct": 100.0,
+    "active_reagent_f1_pct": 100.0,
+    "active_reagent_exact_pct": 100.0,
+    "alpb_solvent_acc_pct": 100.0,
+    "switch_macro_f1_pct": 87.88,
+    "reagent_tag_f1_pct": 60.0,
+    "mech_prior_top3_recall_pct": 40.0
+  },
+  "pure_results": {
+    "Track_1_Textbook_NL": {
+      "n": 5,
+      "produced": 5,
+      "top1": 2,
+      "top4": 4,
+      "mech_gate": 5,
+      "joint": 2,
+      "top1_pct": 40.0,
+      "top4_pct": 80.0,
+      "mech_gate_pct": 100.0,
+      "joint_pct": 40.0
+    },
+    "OVERALL": {
+      "n": 5,
+      "produced": 5,
+      "top1": 2,
+      "top1_pct": 40.0,
+      "top4": 4,
+      "top4_pct": 80.0,
+      "mech_gate": 5,
+      "mech_gate_pct": 100.0,
+      "joint": 2,
+      "joint_pct": 40.0,
+      "elapsed_s": 8.4
+    }
+  },
+  "curated_track1_results": null,
+  "curated_t1_vec": [],
+  "significance_vs_baseline": {},
+  "items": [
+    {
+      "id": "NL_TB_01",
+      "track": "Track_1_Textbook_NL",
+      "top1": 0,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "CC1=CCCCC1Br",
+      "l5_reag_used": "Br.O=C(OOC(=O)c1ccccc1)c1ccccc1"
+    },
+    {
+      "id": "NL_TB_02",
+      "track": "Track_1_Textbook_NL",
+      "top1": 0,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "C[C+]1CCCCC1",
+      "l5_reag_used": "Br"
+    },
+    {
+      "id": "NL_TB_03",
+      "track": "Track_1_Textbook_NL",
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "pred_top1": "C[CH+]C(C)C",
+      "l5_reag_used": "Cl"
+    },
+    {
+      "id": "NL_TB_04",
+      "track": "Track_1_Textbook_NL",
+      "top1": 1,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "CC1CCCCC1O",
+      "l5_reag_used": "B.OO.[OH-].[Na+]"
+    },
+    {
+      "id": "NL_TB_05",
+      "track": "Track_1_Textbook_NL",
+      "top1": 1,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "CC12CCCCC1O2",
+      "l5_reag_used": "O=C(OO)c1cccc(Cl)c1"
+    }
+  ]
+}

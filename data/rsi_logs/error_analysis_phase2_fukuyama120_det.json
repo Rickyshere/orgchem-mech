@@ -1,0 +1,2371 @@
+{
+  "tag": "phase2_fukuyama120_det",
+  "suites": [
+    "fukuyama120_with_cond"
+  ],
+  "cond_mode": "deterministic",
+  "beam_search_only": true,
+  "overall": {
+    "n": 120,
+    "produced": 120,
+    "pool_hit": 22,
+    "pool_hit_pct": 18.33,
+    "top4": 20,
+    "top4_pct": 16.67,
+    "top1": 12,
+    "top1_pct": 10.0,
+    "mech_gate": 120,
+    "mech_gate_pct": 100.0,
+    "outcomes": {
+      "joint_success": 12,
+      "mech_gate_false_reject": 0,
+      "top1_rank_error_in_top4": 8,
+      "rank_error_outside_top4": 2,
+      "pool_miss_cond_error": 1,
+      "pool_miss_generation_gap": 97
+    },
+    "elapsed_s": 254.5
+  },
+  "by_family": {
+    "reductive_amination": {
+      "n": 2,
+      "produced": 2,
+      "pool_hit": 0,
+      "top4": 0,
+      "top1": 0,
+      "mech_gate": 2,
+      "outcomes": {
+        "joint_success": 0,
+        "mech_gate_false_reject": 0,
+        "top1_rank_error_in_top4": 0,
+        "rank_error_outside_top4": 0,
+        "pool_miss_cond_error": 0,
+        "pool_miss_generation_gap": 2
+      },
+      "pool_hit_pct": 0.0,
+      "top4_pct": 0.0,
+      "top1_pct": 0.0,
+      "mech_gate_pct": 100.0
+    },
+    "thiol_thio_reaction": {
+      "n": 10,
+      "produced": 10,
+      "pool_hit": 1,
+      "top4": 0,
+      "top1": 0,
+      "mech_gate": 10,
+      "outcomes": {
+        "joint_success": 0,
+        "mech_gate_false_reject": 0,
+        "top1_rank_error_in_top4": 0,
+        "rank_error_outside_top4": 1,
+        "pool_miss_cond_error": 0,
+        "pool_miss_generation_gap": 9
+      },
+      "pool_hit_pct": 10.0,
+      "top4_pct": 0.0,
+      "top1_pct": 0.0,
+      "mech_gate_pct": 100.0
+    },
+    "deprotection_hydrolysis": {
+      "n": 3,
+      "produced": 3,
+      "pool_hit": 1,
+      "top4": 1,
+      "top1": 0,
+      "mech_gate": 3,
+      "outcomes": {
+        "joint_success": 0,
+        "mech_gate_false_reject": 0,
+        "top1_rank_error_in_top4": 1,
+        "rank_error_outside_top4": 0,
+        "pool_miss_cond_error": 0,
+        "pool_miss_generation_gap": 2
+      },
+      "pool_hit_pct": 33.33,
+      "top4_pct": 33.33,
+      "top1_pct": 0.0,
+      "mech_gate_pct": 100.0
+    },
+    "cross_coupling_organometallic": {
+      "n": 20,
+      "produced": 20,
+      "pool_hit": 2,
+      "top4": 2,
+      "top1": 1,
+      "mech_gate": 20,
+      "outcomes": {
+        "joint_success": 1,
+        "mech_gate_false_reject": 0,
+        "top1_rank_error_in_top4": 1,
+        "rank_error_outside_top4": 0,
+        "pool_miss_cond_error": 0,
+        "pool_miss_generation_gap": 18
+      },
+      "pool_hit_pct": 10.0,
+      "top4_pct": 10.0,
+      "top1_pct": 5.0,
+      "mech_gate_pct": 100.0
+    },
+    "multistep_tandem": {
+      "n": 66,
+      "produced": 66,
+      "pool_hit": 16,
+      "top4": 15,
+      "top1": 10,
+      "mech_gate": 66,
+      "outcomes": {
+        "joint_success": 10,
+        "mech_gate_false_reject": 0,
+        "top1_rank_error_in_top4": 5,
+        "rank_error_outside_top4": 1,
+        "pool_miss_cond_error": 1,
+        "pool_miss_generation_gap": 49
+      },
+      "pool_hit_pct": 24.24,
+      "top4_pct": 22.73,
+      "top1_pct": 15.15,
+      "mech_gate_pct": 100.0
+    },
+    "acyl_substitution_condensation": {
+      "n": 6,
+      "produced": 6,
+      "pool_hit": 2,
+      "top4": 2,
+      "top1": 1,
+      "mech_gate": 6,
+      "outcomes": {
+        "joint_success": 1,
+        "mech_gate_false_reject": 0,
+        "top1_rank_error_in_top4": 1,
+        "rank_error_outside_top4": 0,
+        "pool_miss_cond_error": 0,
+        "pool_miss_generation_gap": 4
+      },
+      "pool_hit_pct": 33.33,
+      "top4_pct": 33.33,
+      "top1_pct": 16.67,
+      "mech_gate_pct": 100.0
+    },
+    "nucleophilic_substitution": {
+      "n": 0,
+      "produced": 0,
+      "pool_hit": 0,
+      "top4": 0,
+      "top1": 0,
+      "mech_gate": 0,
+      "outcomes": {
+        "joint_success": 0,
+        "mech_gate_false_reject": 0,
+        "top1_rank_error_in_top4": 0,
+        "rank_error_outside_top4": 0,
+        "pool_miss_cond_error": 0,
+        "pool_miss_generation_gap": 0
+      },
+      "pool_hit_pct": 0.0,
+      "top4_pct": 0.0,
+      "top1_pct": 0.0,
+      "mech_gate_pct": 0.0
+    },
+    "nucleophilic_addition": {
+      "n": 0,
+      "produced": 0,
+      "pool_hit": 0,
+      "top4": 0,
+      "top1": 0,
+      "mech_gate": 0,
+      "outcomes": {
+        "joint_success": 0,
+        "mech_gate_false_reject": 0,
+        "top1_rank_error_in_top4": 0,
+        "rank_error_outside_top4": 0,
+        "pool_miss_cond_error": 0,
+        "pool_miss_generation_gap": 0
+      },
+      "pool_hit_pct": 0.0,
+      "top4_pct": 0.0,
+      "top1_pct": 0.0,
+      "mech_gate_pct": 0.0
+    },
+    "elimination_dehydration": {
+      "n": 1,
+      "produced": 1,
+      "pool_hit": 0,
+      "top4": 0,
+      "top1": 0,
+      "mech_gate": 1,
+      "outcomes": {
+        "joint_success": 0,
+        "mech_gate_false_reject": 0,
+        "top1_rank_error_in_top4": 0,
+        "rank_error_outside_top4": 0,
+        "pool_miss_cond_error": 0,
+        "pool_miss_generation_gap": 1
+      },
+      "pool_hit_pct": 0.0,
+      "top4_pct": 0.0,
+      "top1_pct": 0.0,
+      "mech_gate_pct": 100.0
+    },
+    "cyclization_pericyclic": {
+      "n": 11,
+      "produced": 11,
+      "pool_hit": 0,
+      "top4": 0,
+      "top1": 0,
+      "mech_gate": 11,
+      "outcomes": {
+        "joint_success": 0,
+        "mech_gate_false_reject": 0,
+        "top1_rank_error_in_top4": 0,
+        "rank_error_outside_top4": 0,
+        "pool_miss_cond_error": 0,
+        "pool_miss_generation_gap": 11
+      },
+      "pool_hit_pct": 0.0,
+      "top4_pct": 0.0,
+      "top1_pct": 0.0,
+      "mech_gate_pct": 100.0
+    },
+    "rearrangement_isomerization": {
+      "n": 0,
+      "produced": 0,
+      "pool_hit": 0,
+      "top4": 0,
+      "top1": 0,
+      "mech_gate": 0,
+      "outcomes": {
+        "joint_success": 0,
+        "mech_gate_false_reject": 0,
+        "top1_rank_error_in_top4": 0,
+        "rank_error_outside_top4": 0,
+        "pool_miss_cond_error": 0,
+        "pool_miss_generation_gap": 0
+      },
+      "pool_hit_pct": 0.0,
+      "top4_pct": 0.0,
+      "top1_pct": 0.0,
+      "mech_gate_pct": 0.0
+    },
+    "redox_oxidation_reduction": {
+      "n": 0,
+      "produced": 0,
+      "pool_hit": 0,
+      "top4": 0,
+      "top1": 0,
+      "mech_gate": 0,
+      "outcomes": {
+        "joint_success": 0,
+        "mech_gate_false_reject": 0,
+        "top1_rank_error_in_top4": 0,
+        "rank_error_outside_top4": 0,
+        "pool_miss_cond_error": 0,
+        "pool_miss_generation_gap": 0
+      },
+      "pool_hit_pct": 0.0,
+      "top4_pct": 0.0,
+      "top1_pct": 0.0,
+      "mech_gate_pct": 0.0
+    },
+    "aromatic_substitution": {
+      "n": 0,
+      "produced": 0,
+      "pool_hit": 0,
+      "top4": 0,
+      "top1": 0,
+      "mech_gate": 0,
+      "outcomes": {
+        "joint_success": 0,
+        "mech_gate_false_reject": 0,
+        "top1_rank_error_in_top4": 0,
+        "rank_error_outside_top4": 0,
+        "pool_miss_cond_error": 0,
+        "pool_miss_generation_gap": 0
+      },
+      "pool_hit_pct": 0.0,
+      "top4_pct": 0.0,
+      "top1_pct": 0.0,
+      "mech_gate_pct": 0.0
+    },
+    "other": {
+      "n": 1,
+      "produced": 1,
+      "pool_hit": 0,
+      "top4": 0,
+      "top1": 0,
+      "mech_gate": 1,
+      "outcomes": {
+        "joint_success": 0,
+        "mech_gate_false_reject": 0,
+        "top1_rank_error_in_top4": 0,
+        "rank_error_outside_top4": 0,
+        "pool_miss_cond_error": 0,
+        "pool_miss_generation_gap": 1
+      },
+      "pool_hit_pct": 0.0,
+      "top4_pct": 0.0,
+      "top1_pct": 0.0,
+      "mech_gate_pct": 100.0
+    }
+  },
+  "top_condition_conflicts": [
+    [
+      "unparsed_reagent_text",
+      1
+    ]
+  ],
+  "top_unparsed_reagent_motifs": [
+    [
+      "Hg(OTf)2",
+      1
+    ],
+    [
+      "MeCN-CH2Cl2",
+      1
+    ]
+  ],
+  "samples": [
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_C031",
+      "family": "multistep_tandem",
+      "outcome": "pool_miss_generation_gap",
+      "hit1": false,
+      "hit4": false,
+      "hit_pool": false,
+      "mech_gate": true,
+      "n_cands": 6,
+      "cond_reasons": [],
+      "conditions": "CC(C)N=C=NC(C)C, benzene, reflux, C1=CCCC=CCC1",
+      "pred_top1": "O=c1oc(-c2ccccc2)c(-c2ccccc2)s1",
+      "targets": [
+        "c1ccc(C23SC4(c5ccccc5)C5CCC4C2CCC53)cc1"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_C095",
+      "family": "multistep_tandem",
+      "outcome": "pool_miss_generation_gap",
+      "hit1": false,
+      "hit4": false,
+      "hit_pool": false,
+      "mech_gate": true,
+      "n_cands": 6,
+      "cond_reasons": [],
+      "conditions": "TMSOTf, toluene, rt",
+      "pred_top1": "CC1(C)CCC2(C)CC3C([O+]3[Si-](C)(C)(C)OS(=O)(=O)C(F)(F)F)C3(C)CC3C12",
+      "targets": [
+        "CC1=C2C(C1)C(O[Si](C)(C)C)CC1(C)CCC(C)(C)C21"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_C023",
+      "family": "multistep_tandem",
+      "outcome": "pool_miss_generation_gap",
+      "hit1": false,
+      "hit4": false,
+      "hit_pool": false,
+      "mech_gate": true,
+      "n_cands": 8,
+      "cond_reasons": [],
+      "conditions": "1) LiI, EtOAc, reflux; 2) Ac2O, 70 to 125 °C",
+      "pred_top1": "COC(=O)C1CCCN1C(=O)CC(C)Cc1cc([Si](C)(C)C)on1",
+      "targets": [
+        "CC1CC(=O)c2cc3n(c2C1)CCC3"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_B109",
+      "family": "cyclization_pericyclic",
+      "outcome": "pool_miss_generation_gap",
+      "hit1": false,
+      "hit4": false,
+      "hit_pool": false,
+      "mech_gate": true,
+      "n_cands": 6,
+      "cond_reasons": [],
+      "conditions": "[Cl][Ru]([Cl])(=[CH]c1ccccc1)([PH](C1CCCCC1)(C1CCCCC1)C1CCCCC1)[PH](C1CCCCC1)(C1CCCCC1)C1CCCCC1; Cl[Ru](Cl)(=Cc1ccccc1)(P(C1CCCCC1)(C1CCCCC1)C1CCCCC1)(P(C1CCCCC1)(C1CCCCC1)C1CCCCC1), CH2Cl2, reflux",
+      "pred_top1": "COC(=O)C#CC1CCC2=C(CCCC2)O1",
+      "targets": [
+        "C=C(C(=O)OC)C1=CCCCC2C(=O)CCC12"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_A073",
+      "family": "multistep_tandem",
+      "outcome": "pool_miss_generation_gap",
+      "hit1": false,
+      "hit4": false,
+      "hit_pool": false,
+      "mech_gate": true,
+      "n_cands": 8,
+      "cond_reasons": [],
+      "conditions": "1) NaH, THF, PhSeCl, 0 °C; 2) aq H2O2, CH2Cl2, rt",
+      "pred_top1": "CC(=O)C1(O)CCCCC1=O",
+      "targets": [
+        "CC(=O)C1=CCCCC1=O"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_B058",
+      "family": "multistep_tandem",
+      "outcome": "pool_miss_generation_gap",
+      "hit1": false,
+      "hit4": false,
+      "hit_pool": false,
+      "mech_gate": true,
+      "n_cands": 8,
+      "cond_reasons": [],
+      "conditions": "1) I2, MeCN-H2O, rt; 2) KOH, DMF, 60 °C; 3) MeI, rt",
+      "pred_top1": "COC(=O)C1(C)CC2C=CC1O2",
+      "targets": [
+        "COC(=O)C1CC2OC1C1OC21"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_A037",
+      "family": "multistep_tandem",
+      "outcome": "pool_miss_generation_gap",
+      "hit1": false,
+      "hit4": false,
+      "hit_pool": false,
+      "mech_gate": true,
+      "n_cands": 8,
+      "cond_reasons": [],
+      "conditions": "1) HCl, NaNO2, H2O, 0 °C; 2) PhNMe2, 0 °C",
+      "pred_top1": "O=C(O)c1ccccc1Cl",
+      "targets": [
+        "CN(C)c1ccc(N=Nc2ccccc2C(=O)O)cc1"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_B086",
+      "family": "thiol_thio_reaction",
+      "outcome": "pool_miss_generation_gap",
+      "hit1": false,
+      "hit4": false,
+      "hit_pool": false,
+      "mech_gate": true,
+      "n_cands": 8,
+      "cond_reasons": [],
+      "conditions": "1) B2H6, THF; 2) aq NaOH, reflux",
+      "pred_top1": "CC12C=CCCC1=CCCC2",
+      "targets": [
+        "CC1=CCCCC=CCCC1"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_C084",
+      "family": "multistep_tandem",
+      "outcome": "pool_miss_generation_gap",
+      "hit1": false,
+      "hit4": false,
+      "hit_pool": false,
+      "mech_gate": true,
+      "n_cands": 8,
+      "cond_reasons": [],
+      "conditions": "1) [C-]#[N+]Cc1ccccc1, C#CC(=O)O, MeOH, toluene; 2) reflux",
+      "pred_top1": "O=C(O)c1ccn(Cc2ccccc2)c1-c1cccn1S(=O)(=O)c1ccccc1[N+](=O)[O-]",
+      "targets": [
+        "O=C(NCc1ccccc1)C1c2ccc(NS(=O)(=O)c3ccccc3[N+](=O)[O-])cc2C(=O)N1Cc1ccccc1"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_B107",
+      "family": "cross_coupling_organometallic",
+      "outcome": "pool_miss_generation_gap",
+      "hit1": false,
+      "hit4": false,
+      "hit_pool": false,
+      "mech_gate": true,
+      "n_cands": 5,
+      "cond_reasons": [],
+      "conditions": "SmI2 (4 eq), THF-HMPA, 0 °C to rt",
+      "pred_top1": "C=CCOCC1(C)CCCC1=O",
+      "targets": [
+        "CC1COCC2(C)CCCC12O"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_B089",
+      "family": "multistep_tandem",
+      "outcome": "joint_success",
+      "hit1": true,
+      "hit4": true,
+      "hit_pool": true,
+      "mech_gate": true,
+      "n_cands": 8,
+      "cond_reasons": [],
+      "conditions": "aq NaOCl, Et3N, CH2Cl2, 0 °C",
+      "pred_top1": "c1ccc(C2=NOC(c3ccccc3)C2)cc1",
+      "targets": [
+        "c1ccc(C2=NOC(c3ccccc3)C2)cc1"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_B125",
+      "family": "multistep_tandem",
+      "outcome": "pool_miss_generation_gap",
+      "hit1": false,
+      "hit4": false,
+      "hit_pool": false,
+      "mech_gate": true,
+      "n_cands": 8,
+      "cond_reasons": [],
+      "conditions": "1) ClCH2COPh, K2CO3, THF, rt; 2) hv, cyclopentadiene, CH2Cl2, rt",
+      "pred_top1": "c1ccc(CSCc2ccccc2)cc1",
+      "targets": [
+        "C1=CC2CC1SC2c1ccccc1"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_B005",
+      "family": "multistep_tandem",
+      "outcome": "joint_success",
+      "hit1": true,
+      "hit4": true,
+      "hit_pool": true,
+      "mech_gate": true,
+      "n_cands": 8,
+      "cond_reasons": [],
+      "conditions": "NaCN (cat), DMF, 35 °C",
+      "pred_top1": "N#CCCC(=O)c1cccnc1",
+      "targets": [
+        "N#CCCC(=O)c1cccnc1"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_C050",
+      "family": "cross_coupling_organometallic",
+      "outcome": "pool_miss_generation_gap",
+      "hit1": false,
+      "hit4": false,
+      "hit_pool": false,
+      "mech_gate": true,
+      "n_cands": 8,
+      "cond_reasons": [],
+      "conditions": "NC#C[PH](c1ccccc1)(c1ccccc1)c1ccccc1.COc1ccc(CCN)cc1Br; 1) P(C1=CC=CC=C1)(C1=CC=CC=C1)(C1=CC=CC=C1)C#CN, EDCI, CH2Cl2, rt; 2) benzene, PhMgBr, THF, -60 °C",
+      "pred_top1": "COc1ccc(CCNC(=O)Cc2cc(Br)c(OC)c(Br)c2)cc1Br",
+      "targets": [
+        "COc1ccc(CCNC(=O)C(=O)Cc2cc(Br)c(OC)c(Br)c2)cc1Br"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_A058",
+      "family": "multistep_tandem",
+      "outcome": "pool_miss_generation_gap",
+      "hit1": false,
+      "hit4": false,
+      "hit_pool": false,
+      "mech_gate": true,
+      "n_cands": 8,
+      "cond_reasons": [],
+      "conditions": "1) ClCO2Et, Et3N, acetone, 0 °C; 2) NaN3, H2O, toluene, reflux",
+      "pred_top1": "OCC1(c2ccccc2)CCCC1",
+      "targets": [
+        "O=C=NC1(c2ccccc2)CCCC1"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_C072",
+      "family": "cross_coupling_organometallic",
+      "outcome": "pool_miss_generation_gap",
+      "hit1": false,
+      "hit4": false,
+      "hit_pool": false,
+      "mech_gate": true,
+      "n_cands": 8,
+      "cond_reasons": [],
+      "conditions": "1) H2C=CHCN, MeOH; 2) H2C=CHCH2Br, NaH, THF; 3) mCPBA, CH2Cl2; 4) MeOH, heat; 5) H2, Pd/C, MeOH",
+      "pred_top1": "O=C(O)c1cccc(Cl)c1",
+      "targets": [
+        "CC1COCC2CCCN12"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_C090",
+      "family": "multistep_tandem",
+      "outcome": "pool_miss_generation_gap",
+      "hit1": false,
+      "hit4": false,
+      "hit_pool": false,
+      "mech_gate": true,
+      "n_cands": 8,
+      "cond_reasons": [],
+      "conditions": "(HCHO)n, Na2SO4, MeCN, reflux",
+      "pred_top1": "C=C(c1ccccc1N1CN(C)C(=O)N(C)C1)C1(O)CC2CC1NCC2=O",
+      "targets": [
+        "CC=C1CN2CCC3(c4ccccc4N4CN(C)C(=O)N(C)C4)C(=O)CC1CC23"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_A053",
+      "family": "multistep_tandem",
+      "outcome": "pool_miss_generation_gap",
+      "hit1": false,
+      "hit4": false,
+      "hit_pool": false,
+      "mech_gate": true,
+      "n_cands": 8,
+      "cond_reasons": [],
+      "conditions": "1) HCHO, HCO2H, H2O, reflux; 2) aq H2O2, MeOH, heat 160 °C",
+      "pred_top1": "NC(=O)C1CCCC1",
+      "targets": [
+        "C=C1CCCC1"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_C016",
+      "family": "cross_coupling_organometallic",
+      "outcome": "pool_miss_generation_gap",
+      "hit1": false,
+      "hit4": false,
+      "hit_pool": false,
+      "mech_gate": true,
+      "n_cands": 8,
+      "cond_reasons": [],
+      "conditions": "1) TMSCHN2, n-BuLi, DME-hexane; 2) silica gel",
+      "pred_top1": "C=C(C)C1(C)OCCCO1",
+      "targets": [
+        "Cc1cc(CCO)oc1C"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_C044",
+      "family": "thiol_thio_reaction",
+      "outcome": "pool_miss_generation_gap",
+      "hit1": false,
+      "hit4": false,
+      "hit_pool": false,
+      "mech_gate": true,
+      "n_cands": 8,
+      "cond_reasons": [],
+      "conditions": "1) NaOMe, MeOH, reflux; 2) Meldrum's acid, EDDA (cat), Na2SO4, MeCN, 20 °C; 3) reflux",
+      "pred_top1": "COCC1CC2C3CCc4cc(OC)ccc4C3CCC2(C)C1O",
+      "targets": [
+        "COc1ccc2c(c1)CCC1C2CCC2(C)C3CC(=O)OC(C3)CC12"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_C063",
+      "family": "multistep_tandem",
+      "outcome": "pool_miss_generation_gap",
+      "hit1": false,
+      "hit4": false,
+      "hit_pool": false,
+      "mech_gate": true,
+      "n_cands": 8,
+      "cond_reasons": [],
+      "conditions": "1) NBS, BaCO3, CHCl3, reflux; 2) activated Zn, i-PrOH-H2O, reflux",
+      "pred_top1": "COC1OC2COC(c3ccccc3)OC2C2(C)CCCC12",
+      "targets": [
+        "C=CC(OC(=O)c1ccccc1)C1(C)CCCC(=O)C1O"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_C083",
+      "family": "multistep_tandem",
+      "outcome": "pool_miss_generation_gap",
+      "hit1": false,
+      "hit4": false,
+      "hit_pool": false,
+      "mech_gate": true,
+      "n_cands": 8,
+      "cond_reasons": [],
+      "conditions": "1) KHDMS, Et2O, -78 °C; 2) O3, CH2Cl2; 3) Ph3P; 4) TsOH, benzene",
+      "pred_top1": "COc1ccc(C(CCOCc2ccccc2)CCC(C)=O)cc1OC",
+      "targets": [
+        "COc1ccc(C2(CCOCc3ccccc3)C=CC(=O)CC2)cc1OC"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_C086",
+      "family": "multistep_tandem",
+      "outcome": "pool_miss_generation_gap",
+      "hit1": false,
+      "hit4": false,
+      "hit_pool": false,
+      "mech_gate": true,
+      "n_cands": 8,
+      "cond_reasons": [],
+      "conditions": "t-BuOK, THF, rt, reflux",
+      "pred_top1": "CCOC(=O)CC(c1ccccc1)C1CCC[PH]1(c1ccccc1)c1ccccc1",
+      "targets": [
+        "CCOC1=CCCC(P(=O)(c2ccccc2)c2ccccc2)C(c2ccccc2)C1"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_B047",
+      "family": "multistep_tandem",
+      "outcome": "pool_miss_generation_gap",
+      "hit1": false,
+      "hit4": false,
+      "hit_pool": false,
+      "mech_gate": true,
+      "n_cands": 8,
+      "cond_reasons": [],
+      "conditions": "1) Me2NCH(OMe)2, pyrrolidine, DMF, 110 °C; 2) Raney Ni, NH2NH2, THF-MeOH, rt to 50 °C",
+      "pred_top1": "Cc1c(N)cccc1OCc1ccccc1",
+      "targets": [
+        "c1ccc(COc2cccc3[nH]ccc23)cc1"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_B020",
+      "family": "deprotection_hydrolysis",
+      "outcome": "top1_rank_error_in_top4",
+      "hit1": false,
+      "hit4": true,
+      "hit_pool": true,
+      "mech_gate": true,
+      "n_cands": 8,
+      "cond_reasons": [],
+      "conditions": "1) Me3SiI, CH2Cl2, reflux; 2) MeOH, rt",
+      "pred_top1": "CCCCCC1CCCC(CC(=O)O)N1",
+      "targets": [
+        "CCCCCC1CCCC(CC(=O)OC)N1"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_B010",
+      "family": "acyl_substitution_condensation",
+      "outcome": "top1_rank_error_in_top4",
+      "hit1": false,
+      "hit4": true,
+      "hit_pool": true,
+      "mech_gate": true,
+      "n_cands": 8,
+      "cond_reasons": [],
+      "conditions": "[CH2-][N+]#N, Et2O, rt",
+      "pred_top1": "CC(CC(=O)[O-])c1ccccc1",
+      "targets": [
+        "COC(=O)CC(C)c1ccccc1"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_A001",
+      "family": "multistep_tandem",
+      "outcome": "joint_success",
+      "hit1": true,
+      "hit4": true,
+      "hit_pool": true,
+      "mech_gate": true,
+      "n_cands": 8,
+      "cond_reasons": [],
+      "conditions": "1) NaOH, H2O, reflux; 2) aq HCl",
+      "pred_top1": "O=C(O)c1cccc([N+](=O)[O-])c1",
+      "targets": [
+        "O=C(O)c1cccc([N+](=O)[O-])c1"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_B027_a",
+      "family": "cyclization_pericyclic",
+      "outcome": "pool_miss_generation_gap",
+      "hit1": false,
+      "hit4": false,
+      "hit_pool": false,
+      "mech_gate": true,
+      "n_cands": 8,
+      "cond_reasons": [],
+      "conditions": "230 °C, 102 mmHg",
+      "pred_top1": "C=CCCC(=O)CCC1C=CC(=O)O1",
+      "targets": [
+        "O=C1CCC2CC3C=CC2C1C3"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_B088",
+      "family": "multistep_tandem",
+      "outcome": "pool_miss_generation_gap",
+      "hit1": false,
+      "hit4": false,
+      "hit_pool": false,
+      "mech_gate": true,
+      "n_cands": 8,
+      "cond_reasons": [],
+      "conditions": "C1CCNC1, toluene, MS 4A, reflux",
+      "pred_top1": "C1=C(c2nccnn2)C2CCC1C2",
+      "targets": [
+        "c1cc2c(cn1)C1CCC2C1"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_C094",
+      "family": "multistep_tandem",
+      "outcome": "pool_miss_generation_gap",
+      "hit1": false,
+      "hit4": false,
+      "hit_pool": false,
+      "mech_gate": true,
+      "n_cands": 8,
+      "cond_reasons": [],
+      "conditions": "1) t-BuOK, t-BuOH, -5 °C to rt; 2) O3, NaHCO3, MeOH-CH2Cl2, -70 °C; 3) Ac2O, Et3N, DMAP, benzene, reflux",
+      "pred_top1": "C=C(COC(C)=O)C1CC(=O)C(C)=C(C)C1(C)C",
+      "targets": [
+        "C=C1C(C)(C)C=CC(=O)C1(C)CC(=O)OC"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_C087",
+      "family": "cross_coupling_organometallic",
+      "outcome": "pool_miss_generation_gap",
+      "hit1": false,
+      "hit4": false,
+      "hit_pool": false,
+      "mech_gate": true,
+      "n_cands": 8,
+      "cond_reasons": [],
+      "conditions": "CO, Pd(PPh3)4, K2CO3, n-Bu4NBr, Bicyclopropylidene, MeCN, 70-80 °C",
+      "pred_top1": "Cc1ccc(S(=O)(=O)n2c3ccccc3c3ccccc32)cc1",
+      "targets": [
+        "Cc1ccc(S(=O)(=O)N2c3ccccc3C(=O)C23CCC(=O)C32CC2)cc1"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_C043",
+      "family": "multistep_tandem",
+      "outcome": "pool_miss_generation_gap",
+      "hit1": false,
+      "hit4": false,
+      "hit_pool": false,
+      "mech_gate": true,
+      "n_cands": 5,
+      "cond_reasons": [],
+      "conditions": "Sml2, HMPA, t-BuOH, THF, 0 °C",
+      "pred_top1": "C#CCOC(CC(C)=O)C1CC1C",
+      "targets": [
+        "C=C1COC2CC(C)(O)C(=C)CC12"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_B104",
+      "family": "deprotection_hydrolysis",
+      "outcome": "pool_miss_generation_gap",
+      "hit1": false,
+      "hit4": false,
+      "hit_pool": false,
+      "mech_gate": true,
+      "n_cands": 8,
+      "cond_reasons": [],
+      "conditions": "Me3SiI (2 eq), CCl4, rt",
+      "pred_top1": "CCCCCCCCC(O)C(I)CCCCCCC",
+      "targets": [
+        "CCCCCCCCC=CCCCCCCCC"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_B070",
+      "family": "acyl_substitution_condensation",
+      "outcome": "pool_miss_generation_gap",
+      "hit1": false,
+      "hit4": false,
+      "hit_pool": false,
+      "mech_gate": true,
+      "n_cands": 8,
+      "cond_reasons": [],
+      "conditions": "NaH, DMF-dioxane, rt",
+      "pred_top1": "COC(=O)c1c(-c2ccccc2)noc1-c1ccccc1",
+      "targets": [
+        "COC(=O)CC(=O)c1ccccc1"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_A043",
+      "family": "multistep_tandem",
+      "outcome": "pool_miss_generation_gap",
+      "hit1": false,
+      "hit4": false,
+      "hit_pool": false,
+      "mech_gate": true,
+      "n_cands": 8,
+      "cond_reasons": [],
+      "conditions": "1) (COCl)2, CH2Cl2, -50 °C; 2) CH2Cl2, -50 °C; 3) Et3N, -50 °C to rt",
+      "pred_top1": "CS(C)=O",
+      "targets": [
+        "C[S+](C)Cl"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_C069",
+      "family": "multistep_tandem",
+      "outcome": "pool_miss_generation_gap",
+      "hit1": false,
+      "hit4": false,
+      "hit_pool": false,
+      "mech_gate": true,
+      "n_cands": 8,
+      "cond_reasons": [],
+      "conditions": "1) ZnCl2, hv, CO, THF; 2) I2, MeCN, rt",
+      "pred_top1": "c1ccc(CN2CCCC2C2CC2)cc1",
+      "targets": [
+        "COC1(C)CC(I)C2CCCN2C1=O"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_A021",
+      "family": "multistep_tandem",
+      "outcome": "joint_success",
+      "hit1": true,
+      "hit4": true,
+      "hit_pool": true,
+      "mech_gate": true,
+      "n_cands": 8,
+      "cond_reasons": [],
+      "conditions": "1) NaH, DMSO, rt; 2) H3O+",
+      "pred_top1": "CCOC(=O)C1CCCC1=O",
+      "targets": [
+        "CCOC(=O)C1CCCC1=O"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_A075",
+      "family": "cross_coupling_organometallic",
+      "outcome": "joint_success",
+      "hit1": true,
+      "hit4": true,
+      "hit_pool": true,
+      "mech_gate": true,
+      "n_cands": 4,
+      "cond_reasons": [],
+      "conditions": "C=CC(=O)OC, Pd(OAc)2 (cat), Ph3P (cat), Et3N, 150 °C",
+      "pred_top1": "COC(=O)C=Cc1cc(C(C)C)ccc1C(C)C",
+      "targets": [
+        "COC(=O)C=Cc1cc(C(C)C)ccc1C(C)C"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_B029_a",
+      "family": "multistep_tandem",
+      "outcome": "pool_miss_generation_gap",
+      "hit1": false,
+      "hit4": false,
+      "hit_pool": false,
+      "mech_gate": true,
+      "n_cands": 6,
+      "cond_reasons": [],
+      "conditions": "1) HCHO, toluene, 0 °C to rt; 2) 110 °C",
+      "pred_top1": "C1CCONC1",
+      "targets": [
+        "C1CC2CON(C1)C2"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_C051",
+      "family": "reductive_amination",
+      "outcome": "pool_miss_generation_gap",
+      "hit1": false,
+      "hit4": false,
+      "hit_pool": false,
+      "mech_gate": true,
+      "n_cands": 8,
+      "cond_reasons": [],
+      "conditions": "1) O=C1CCC(=O)O1, AcCl, toluene, reflux; 2) NaBH4, H2SO4, EtOH, -30 °C; 3) Me3SiCH2MgCl (2 eq), THF, CeCl3; 4) aq HCl",
+      "pred_top1": "CCCC(CC(=O)OCC)NC(=O)CCC(=O)O",
+      "targets": [
+        "C=C1CC(CCC)N2C(=O)CCC2C1"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_A012",
+      "family": "multistep_tandem",
+      "outcome": "top1_rank_error_in_top4",
+      "hit1": false,
+      "hit4": true,
+      "hit_pool": true,
+      "mech_gate": true,
+      "n_cands": 5,
+      "cond_reasons": [],
+      "conditions": "1) DMF, POCl3, 0°C then Δ; 2) H2O",
+      "pred_top1": "CN(C)c1ccc(P(=O)(Cl)Cl)cc1",
+      "targets": [
+        "CN(C)c1ccc(C=O)cc1"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_B037",
+      "family": "acyl_substitution_condensation",
+      "outcome": "pool_miss_generation_gap",
+      "hit1": false,
+      "hit4": false,
+      "hit_pool": false,
+      "mech_gate": true,
+      "n_cands": 8,
+      "cond_reasons": [],
+      "conditions": "NaOAc, Ac2O, reflux",
+      "pred_top1": "CCCCCCSOc1ccccc1",
+      "targets": [
+        "CCCCCC(OC(C)=O)Sc1ccccc1"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_B090",
+      "family": "cyclization_pericyclic",
+      "outcome": "pool_miss_generation_gap",
+      "hit1": false,
+      "hit4": false,
+      "hit_pool": false,
+      "mech_gate": true,
+      "n_cands": 8,
+      "cond_reasons": [],
+      "conditions": "2 eq PhN=C=O, Et3N, benzene, rt to 80 °C",
+      "pred_top1": "CC(=O)OCCC(C)[N+](=O)[O-]",
+      "targets": [
+        "CC(=O)OC1CC(C)=NO1"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_B085",
+      "family": "thiol_thio_reaction",
+      "outcome": "pool_miss_generation_gap",
+      "hit1": false,
+      "hit4": false,
+      "hit_pool": false,
+      "mech_gate": true,
+      "n_cands": 7,
+      "cond_reasons": [],
+      "conditions": "H2SO4, Ac2O, -20 °C to rt",
+      "pred_top1": "CC(=O)OC1=CC2CCC1(C)C2(C)C",
+      "targets": [
+        "CC1(C)C2CCC1(CS(=O)(=O)O)C(=O)C2"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_C104",
+      "family": "multistep_tandem",
+      "outcome": "pool_miss_generation_gap",
+      "hit1": false,
+      "hit4": false,
+      "hit_pool": false,
+      "mech_gate": true,
+      "n_cands": 8,
+      "cond_reasons": [],
+      "conditions": "Ac2O (10 eq), NaOAc (2 eq), reflux",
+      "pred_top1": "CCOC(=O)c1cc(OC(C)=O)c2cc(OC)c(OC)cc2c1",
+      "targets": [
+        "CCOC(=O)c1cc(OC(C)=O)c(-c2ccc(OC)c(OC)c2)c(OC(C)=O)c1"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_C049",
+      "family": "cross_coupling_organometallic",
+      "outcome": "pool_miss_generation_gap",
+      "hit1": false,
+      "hit4": false,
+      "hit_pool": false,
+      "mech_gate": true,
+      "n_cands": 8,
+      "cond_reasons": [],
+      "conditions": "1) LDA, TBSCl, HMPA, THF; 2) O3, CH2Cl2, rt; 3) H2, Pd/C, EtOH, rt",
+      "pred_top1": "CC(C)=CCCC(C)CC(=O)O",
+      "targets": [
+        "CC1CCC(C(C)(C)O)C1O"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_C097",
+      "family": "deprotection_hydrolysis",
+      "outcome": "pool_miss_generation_gap",
+      "hit1": false,
+      "hit4": false,
+      "hit_pool": false,
+      "mech_gate": true,
+      "n_cands": 8,
+      "cond_reasons": [],
+      "conditions": "1) Br2, CHCl3, rt; 2) AgNO3, MeOH, reflux; 3) TFAA, DMSO, CH2Cl2, -78 °C to rt",
+      "pred_top1": "COC(=O)C1C2C=CC(C2)C1C(=O)OC",
+      "targets": [
+        "COC(=O)C1C2C=CC(C2=O)C1C(=O)OC"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_A061",
+      "family": "cross_coupling_organometallic",
+      "outcome": "pool_miss_generation_gap",
+      "hit1": false,
+      "hit4": false,
+      "hit_pool": false,
+      "mech_gate": true,
+      "n_cands": 8,
+      "cond_reasons": [],
+      "conditions": "1) CHBr3, t-BuOK, -15 °C to rt, pentane; 2) MeLi, Et2O, -40 °C",
+      "pred_top1": "CC1C=CCCCCC1",
+      "targets": [
+        "C1=CCCCCCCC=1"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_C013",
+      "family": "multistep_tandem",
+      "outcome": "pool_miss_generation_gap",
+      "hit1": false,
+      "hit4": false,
+      "hit_pool": false,
+      "mech_gate": true,
+      "n_cands": 8,
+      "cond_reasons": [],
+      "conditions": "1) t-BuOOH, VO(acac)2, CH2Cl2, -30 °C; 2) toluene, 110 °C",
+      "pred_top1": "COCCOCOCC=CC=CC(C)(C)C(=O)c1ccco1",
+      "targets": [
+        "COCCOCOCC1C=CC2C(C(=O)C(O)C2(C)C)C1C=O"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_A057",
+      "family": "multistep_tandem",
+      "outcome": "pool_miss_generation_gap",
+      "hit1": false,
+      "hit4": false,
+      "hit_pool": false,
+      "mech_gate": true,
+      "n_cands": 8,
+      "cond_reasons": [],
+      "conditions": "NaOCl, NaOH, H2O, 50 °C",
+      "pred_top1": "COc1ccc(C(=O)O)cc1OC",
+      "targets": [
+        "COc1ccc(N)cc1OC"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_B126",
+      "family": "cyclization_pericyclic",
+      "outcome": "pool_miss_generation_gap",
+      "hit1": false,
+      "hit4": false,
+      "hit_pool": false,
+      "mech_gate": true,
+      "n_cands": 8,
+      "cond_reasons": [],
+      "conditions": "rhodium(II) mandelate, CH2Cl2, reflux",
+      "pred_top1": "CC(=O)Oc1ccc(CCC(=O)C(C)(I)[N+]#N)c(C)c1",
+      "targets": [
+        "CC(=O)OC1=CC(C)=C2CCC(=O)C2(C)C=C1"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_C048",
+      "family": "cross_coupling_organometallic",
+      "outcome": "pool_miss_generation_gap",
+      "hit1": false,
+      "hit4": false,
+      "hit_pool": false,
+      "mech_gate": true,
+      "n_cands": 8,
+      "cond_reasons": [],
+      "conditions": "1) COC(=O)N=S=O, benzene, 0 °C; 2) PhMgBr, THF, -60 °C; 3) (Me2N)3P, -78 °C",
+      "pred_top1": "COC(=O)N(C1C=CC=C1)C1C=CC=C1",
+      "targets": [
+        "O=C1NC2CC=CC2O1"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_B094",
+      "family": "multistep_tandem",
+      "outcome": "pool_miss_generation_gap",
+      "hit1": false,
+      "hit4": false,
+      "hit_pool": false,
+      "mech_gate": true,
+      "n_cands": 8,
+      "cond_reasons": [],
+      "conditions": "1) NaH, THF, rt; 2) C=C[SH2+]([O-])c1ccccc1; 3) decalin, 150 °C",
+      "pred_top1": "C=COCC1=C(C)C2CCC1C2",
+      "targets": [
+        "C=C1C2CCC(C2)C1(C)CC=O"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_A051",
+      "family": "cross_coupling_organometallic",
+      "outcome": "top1_rank_error_in_top4",
+      "hit1": false,
+      "hit4": true,
+      "hit_pool": true,
+      "mech_gate": true,
+      "n_cands": 8,
+      "cond_reasons": [],
+      "conditions": "1) NaH, THF, Δ; 2) CS2; 3) MeI; 4) n-Bu3SnH, AIBN, toluene, reflux",
+      "pred_top1": "CSC(=S)OC1CCCC2C1CCCN2C(=O)c1ccccc1",
+      "targets": [
+        "O=C(c1ccccc1)N1CCCC2CCCCC21"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_C001",
+      "family": "thiol_thio_reaction",
+      "outcome": "pool_miss_generation_gap",
+      "hit1": false,
+      "hit4": false,
+      "hit_pool": false,
+      "mech_gate": true,
+      "n_cands": 8,
+      "cond_reasons": [],
+      "conditions": "NaOMe, MeOH, rt",
+      "pred_top1": "COC(C)C(=O)c1ccc(C(C)(C)C)cc1",
+      "targets": [
+        "COC(OC)(c1ccc(C(C)(C)C)cc1)C(C)O"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_B067",
+      "family": "multistep_tandem",
+      "outcome": "joint_success",
+      "hit1": true,
+      "hit4": true,
+      "hit_pool": true,
+      "mech_gate": true,
+      "n_cands": 8,
+      "cond_reasons": [],
+      "conditions": "COC(=O)C(C)CO; 1) DBU (cat), Cl3CCN, CH2Cl2; 2) TfOH (cat), Cyclohexane, CH2Cl2, rt",
+      "pred_top1": "COC(=O)C(C)COCc1ccccc1",
+      "targets": [
+        "COC(=O)C(C)COCc1ccccc1"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_B082",
+      "family": "multistep_tandem",
+      "outcome": "top1_rank_error_in_top4",
+      "hit1": false,
+      "hit4": true,
+      "hit_pool": true,
+      "mech_gate": true,
+      "n_cands": 8,
+      "cond_reasons": [],
+      "conditions": "1) NaNO2, aq HCl, 0 °C; 2) KOH, EtOH-H2O, 0 °C; 3) aq HCl, EtOH, 65 °C",
+      "pred_top1": "COc1ccc(NN)cc1",
+      "targets": [
+        "COc1ccc([N+]#N)cc1"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_B099",
+      "family": "cross_coupling_organometallic",
+      "outcome": "pool_miss_generation_gap",
+      "hit1": false,
+      "hit4": false,
+      "hit_pool": false,
+      "mech_gate": true,
+      "n_cands": 8,
+      "cond_reasons": [],
+      "conditions": "MeP(OEt)2, n-BuLi, THF, -78 °C",
+      "pred_top1": "CC(=O)CCC(C)=O",
+      "targets": [
+        "CC1=CC(=O)CC1"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_C080",
+      "family": "multistep_tandem",
+      "outcome": "pool_miss_generation_gap",
+      "hit1": false,
+      "hit4": false,
+      "hit_pool": false,
+      "mech_gate": true,
+      "n_cands": 8,
+      "cond_reasons": [],
+      "conditions": "1) Et3N, benzene, reflux; 2) hv, CH2Cl2",
+      "pred_top1": "NC(=O)C1CCCCC1",
+      "targets": [
+        "O=C1C2(CCCCC2)C(=O)C12CCCCC2"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_B062",
+      "family": "multistep_tandem",
+      "outcome": "joint_success",
+      "hit1": true,
+      "hit4": true,
+      "hit_pool": true,
+      "mech_gate": true,
+      "n_cands": 8,
+      "cond_reasons": [],
+      "conditions": "PCl5, POCl3, 100 °C",
+      "pred_top1": "N#Cc1cccnc1Cl",
+      "targets": [
+        "N#Cc1cccnc1Cl"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_C066",
+      "family": "multistep_tandem",
+      "outcome": "joint_success",
+      "hit1": true,
+      "hit4": true,
+      "hit_pool": true,
+      "mech_gate": true,
+      "n_cands": 8,
+      "cond_reasons": [],
+      "conditions": "C=[CH][Mg][Br]; C=C[Mg]Br, THF, -40 °C",
+      "pred_top1": "Cc1cccc2cc[nH]c12",
+      "targets": [
+        "Cc1cccc2cc[nH]c12"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_C036",
+      "family": "multistep_tandem",
+      "outcome": "pool_miss_generation_gap",
+      "hit1": false,
+      "hit4": false,
+      "hit_pool": false,
+      "mech_gate": true,
+      "n_cands": 7,
+      "cond_reasons": [],
+      "conditions": "NBS, MeOH, CH3CN",
+      "pred_top1": "OC1OC(COCc2ccccc2)C(OCc2ccccc2)C(OCc2ccccc2)C1OCc1ccccc1",
+      "targets": [
+        "COC1OC(COCc2ccccc2)C(OCc2ccccc2)C(OCc2ccccc2)C1OCc1ccccc1"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_B028",
+      "family": "multistep_tandem",
+      "outcome": "pool_miss_generation_gap",
+      "hit1": false,
+      "hit4": false,
+      "hit_pool": false,
+      "mech_gate": true,
+      "n_cands": 8,
+      "cond_reasons": [],
+      "conditions": "t-BuOK, t-BuOH, 85 °C",
+      "pred_top1": "C#CCOC(CC)(CC)c1ccc(S)o1",
+      "targets": [
+        "CCSC1OC(CC)(CC)c2ccc(O)cc21"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_A040",
+      "family": "other",
+      "outcome": "pool_miss_generation_gap",
+      "hit1": false,
+      "hit4": false,
+      "hit_pool": false,
+      "mech_gate": true,
+      "n_cands": 8,
+      "cond_reasons": [],
+      "conditions": "COC(=O)CC(OC)OC; COC(CC(=O)OC)OC, NaH, THF, 0 to 60 °C",
+      "pred_top1": "COC(=O)C(c1ccccc1[N+](=O)[O-])C(OC)OC",
+      "targets": [
+        "COC(=O)C(C(=O)OC)c1ccccc1[N+](=O)[O-]"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_C081",
+      "family": "cyclization_pericyclic",
+      "outcome": "pool_miss_generation_gap",
+      "hit1": false,
+      "hit4": false,
+      "hit_pool": false,
+      "mech_gate": true,
+      "n_cands": 4,
+      "cond_reasons": [],
+      "conditions": "TiCl4, CH2Cl2, -75 to 0 °C",
+      "pred_top1": "C=C(C)C1CC(=O)C(C)=C(C)C1",
+      "targets": [
+        "C=C(C)C1CC(=O)C2(C)C(C)=C([Si](C)(C)C)CC2C1"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_B112",
+      "family": "thiol_thio_reaction",
+      "outcome": "pool_miss_generation_gap",
+      "hit1": false,
+      "hit4": false,
+      "hit_pool": false,
+      "mech_gate": true,
+      "n_cands": 8,
+      "cond_reasons": [],
+      "conditions": "Cc1ccc(S(=O)(=O)SCCCSS(=O)(=O)c2ccc(C)cc2)cc1; 1) O=S(SCCCSS(C1=CC=C(C)C=C1)(=O)=O)(C2=CC=C(C)C=C2)=O, Et3N, MeCN, reflux; 2) aq HCl, 50 °C",
+      "pred_top1": "Cc1ccc(S(=O)(=O)SCCCSC2CCCCC2=O)cc1",
+      "targets": [
+        "O=C1CCCCC12SCCCS2"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_C085",
+      "family": "multistep_tandem",
+      "outcome": "pool_miss_generation_gap",
+      "hit1": false,
+      "hit4": false,
+      "hit_pool": false,
+      "mech_gate": true,
+      "n_cands": 8,
+      "cond_reasons": [],
+      "conditions": "[Li][CH]=C; 1) [Li]C=C, THF, -70 °C to rt; 2) SOCl2, Et2O; 3) Mg, Et2O, rt; 4) 60 °C; 5) H2C=CHCHO, -10 °C to rt",
+      "pred_top1": "C=CC(O)C(C)(C)CC=C(C)C",
+      "targets": [
+        "C=CC(O)CC1(C)CCC(C)(C)C1C=C"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_A027",
+      "family": "multistep_tandem",
+      "outcome": "pool_miss_generation_gap",
+      "hit1": false,
+      "hit4": false,
+      "hit_pool": false,
+      "mech_gate": true,
+      "n_cands": 8,
+      "cond_reasons": [],
+      "conditions": "Br2, EtOH, 10°C",
+      "pred_top1": "CC(=O)OC(C)Br",
+      "targets": [
+        "CCOC(CBr)OCC"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_C082",
+      "family": "cross_coupling_organometallic",
+      "outcome": "pool_miss_generation_gap",
+      "hit1": false,
+      "hit4": false,
+      "hit_pool": false,
+      "mech_gate": true,
+      "n_cands": 8,
+      "cond_reasons": [],
+      "conditions": "1) n-BuLi, THF, 0 °C; 2) Ph2PCl, 0 °C; 3) PhCO2H, CH2Cl2, rt",
+      "pred_top1": "CCC(C)c1ccccc1",
+      "targets": [
+        "CCC(C)(OC(=O)c1ccccc1)c1ccccc1"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_C074",
+      "family": "thiol_thio_reaction",
+      "outcome": "rank_error_outside_top4",
+      "hit1": false,
+      "hit4": false,
+      "hit_pool": true,
+      "mech_gate": true,
+      "n_cands": 8,
+      "cond_reasons": [],
+      "conditions": "1) NaOH, THF, rt; 2) Rh2(OAc)4, benzene, reflux; 3) Raney Ni, acetone",
+      "pred_top1": "O=C1CCSC2CCCN12",
+      "targets": [
+        "O=C1C=C2CCCN2CC1"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_B031",
+      "family": "multistep_tandem",
+      "outcome": "joint_success",
+      "hit1": true,
+      "hit4": true,
+      "hit_pool": true,
+      "mech_gate": true,
+      "n_cands": 8,
+      "cond_reasons": [],
+      "conditions": "AcOH, 118 °C",
+      "pred_top1": "c1ccc2c3c([nH]c2c1)CCCC3",
+      "targets": [
+        "c1ccc2c3c([nH]c2c1)CCCC3"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_B056",
+      "family": "multistep_tandem",
+      "outcome": "pool_miss_generation_gap",
+      "hit1": false,
+      "hit4": false,
+      "hit_pool": false,
+      "mech_gate": true,
+      "n_cands": 8,
+      "cond_reasons": [],
+      "conditions": "1) t-BuOK, EtOH-toluene, 0 °C to rt; 2) aq HCl, rt",
+      "pred_top1": "NC1CCCc2sccc21",
+      "targets": [
+        "[Cl-].[NH3+]C1CCc2sccc2C1=O"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_A062",
+      "family": "multistep_tandem",
+      "outcome": "top1_rank_error_in_top4",
+      "hit1": false,
+      "hit4": true,
+      "hit_pool": true,
+      "mech_gate": true,
+      "n_cands": 8,
+      "cond_reasons": [],
+      "conditions": "1) C=CCBr, K2CO3, acetone, reflux; 2) heat",
+      "pred_top1": "C=CCOc1ccccc1OC",
+      "targets": [
+        "C=CCc1cccc(OC)c1O"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_C076",
+      "family": "multistep_tandem",
+      "outcome": "pool_miss_generation_gap",
+      "hit1": false,
+      "hit4": false,
+      "hit_pool": false,
+      "mech_gate": true,
+      "n_cands": 8,
+      "cond_reasons": [],
+      "conditions": "1) LiSnMe3, THF, CC1CO1, BF3-Et2O, -78 °C; 2) Pb(OAc)4, CaCO3, benzene, reflux; 3) H2, (Ph3P)3RhCl",
+      "pred_top1": "CC(=O)OC1C=CCCCC1",
+      "targets": [
+        "CC1CCCCCCCC(=O)O1"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_B038",
+      "family": "multistep_tandem",
+      "outcome": "rank_error_outside_top4",
+      "hit1": false,
+      "hit4": false,
+      "hit_pool": true,
+      "mech_gate": true,
+      "n_cands": 8,
+      "cond_reasons": [],
+      "conditions": "1) AgOAc, Br2, benzene, 0 °C; 2) hv (sunlight)",
+      "pred_top1": "O=C1CCCCC12CCCC2",
+      "targets": [
+        "O=C1CCCCC(Br)CCCC1"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_C109",
+      "family": "cross_coupling_organometallic",
+      "outcome": "pool_miss_generation_gap",
+      "hit1": false,
+      "hit4": false,
+      "hit_pool": false,
+      "mech_gate": true,
+      "n_cands": 8,
+      "cond_reasons": [],
+      "conditions": "C=[C](C)[Mg][Br]; 1) mCPBA, CH2Cl2, 0 °C; 2) aq HBF4, CH2Cl2, rt; 3) C=C(C)[Mg]Br, THF, -78 °C to rt; 4) PdCl2(MeCN)2, DME, rt",
+      "pred_top1": "C=C(c1cccc(C(O)(OO)C(=C)C)c1)c1c(C=C2CC2)cccc1O[Si](C)(C)C(C)(C)C",
+      "targets": [
+        "CC1=CC2(C)C(=O)CCC2c2cccc(O[Si](C)(C)C(C)(C)C)c21"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_A032",
+      "family": "multistep_tandem",
+      "outcome": "pool_miss_cond_error",
+      "hit1": false,
+      "hit4": false,
+      "hit_pool": false,
+      "mech_gate": true,
+      "n_cands": 8,
+      "cond_reasons": [
+        "unparsed_reagent_text"
+      ],
+      "conditions": "Hg(OTf)2, H2O, MeCN-CH2Cl2, rt",
+      "pred_top1": "Clc1ncccc1-c1ccccc1",
+      "targets": [
+        "CC(=O)Cc1ccccc1"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_B063",
+      "family": "cyclization_pericyclic",
+      "outcome": "pool_miss_generation_gap",
+      "hit1": false,
+      "hit4": false,
+      "hit_pool": false,
+      "mech_gate": true,
+      "n_cands": 7,
+      "cond_reasons": [],
+      "conditions": "DDQ, CH2Cl2",
+      "pred_top1": "C=CC(C)C(=O)CCOCc1ccc(OC)cc1",
+      "targets": [
+        "C=CC(C)C1CCOC(c2ccc(OC)cc2)O1"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_B081",
+      "family": "multistep_tandem",
+      "outcome": "top1_rank_error_in_top4",
+      "hit1": false,
+      "hit4": true,
+      "hit_pool": true,
+      "mech_gate": true,
+      "n_cands": 8,
+      "cond_reasons": [],
+      "conditions": "NaNO2, aq HCl, rt",
+      "pred_top1": "CC(O)C(=O)O",
+      "targets": [
+        "CC(Cl)C(=O)O"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_C108",
+      "family": "multistep_tandem",
+      "outcome": "pool_miss_generation_gap",
+      "hit1": false,
+      "hit4": false,
+      "hit_pool": false,
+      "mech_gate": true,
+      "n_cands": 8,
+      "cond_reasons": [],
+      "conditions": "1) KH (excess), 18-crown-6, THF, rt; 2) ClCO2Me (excess), pyridine, -78 °C to rt; 3) KOH, MeOH-H2O, rt",
+      "pred_top1": "C=CC1=CC2(OC)CCC1CC2NCC#N",
+      "targets": [
+        "C=CC12CC(=O)CCC1C=CN(C(=O)OC)C2"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_B092",
+      "family": "multistep_tandem",
+      "outcome": "pool_miss_generation_gap",
+      "hit1": false,
+      "hit4": false,
+      "hit_pool": false,
+      "mech_gate": true,
+      "n_cands": 8,
+      "cond_reasons": [],
+      "conditions": "PhCHO, CSA, benzene, reflux",
+      "pred_top1": "C=C=C(C)OC",
+      "targets": [
+        "CCCN1CC(C(C)=O)CC1c1ccccc1"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_B045",
+      "family": "thiol_thio_reaction",
+      "outcome": "pool_miss_generation_gap",
+      "hit1": false,
+      "hit4": false,
+      "hit_pool": false,
+      "mech_gate": true,
+      "n_cands": 7,
+      "cond_reasons": [],
+      "conditions": "KSCN, dioxane-H2O, 60 °C",
+      "pred_top1": "O=CCc1ccccc1",
+      "targets": [
+        "c1ccc(C2CS2)cc1"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_B122",
+      "family": "thiol_thio_reaction",
+      "outcome": "pool_miss_generation_gap",
+      "hit1": false,
+      "hit4": false,
+      "hit_pool": false,
+      "mech_gate": true,
+      "n_cands": 8,
+      "cond_reasons": [],
+      "conditions": "1) CH2N2, Et3N, Et2O, 0 °C; 2) 95 °C",
+      "pred_top1": "CC1(C)C2CCC1(CS(=O)(=O)C=[N+]=[N-])C(=O)C2",
+      "targets": [
+        "C=CC12CCC(CC1=O)C2(C)C"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_B105",
+      "family": "multistep_tandem",
+      "outcome": "pool_miss_generation_gap",
+      "hit1": false,
+      "hit4": false,
+      "hit_pool": false,
+      "mech_gate": true,
+      "n_cands": 8,
+      "cond_reasons": [],
+      "conditions": "1) Pt[(H2C=CHSiMe2)2O]2, toluene, 60 °C; 2) 30% H2O2, aq KOH, MeOH-THF, rt",
+      "pred_top1": "CCCCCCC(O[Si](C)(C)C)C(C)OCOC",
+      "targets": [
+        "CCCCCCC(O)C(CO)OCOC"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_C002",
+      "family": "thiol_thio_reaction",
+      "outcome": "pool_miss_generation_gap",
+      "hit1": false,
+      "hit4": false,
+      "hit_pool": false,
+      "mech_gate": true,
+      "n_cands": 8,
+      "cond_reasons": [],
+      "conditions": "Et3N, THF, reflux",
+      "pred_top1": "COc1ccc(C(=O)NS(=O)(=O)c2ccc([N+](=O)[O-])cc2[N+](=O)[O-])cc1",
+      "targets": [
+        "COc1ccc(C#N)cc1"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_B041",
+      "family": "cyclization_pericyclic",
+      "outcome": "pool_miss_generation_gap",
+      "hit1": false,
+      "hit4": false,
+      "hit_pool": false,
+      "mech_gate": true,
+      "n_cands": 5,
+      "cond_reasons": [],
+      "conditions": "PhCHO, CrCl2 (2 eq), THF, 0 °C to rt",
+      "pred_top1": "CC=CCCC=CC",
+      "targets": [
+        "C=CC(C)C(O)c1ccccc1"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_A017",
+      "family": "multistep_tandem",
+      "outcome": "pool_miss_generation_gap",
+      "hit1": false,
+      "hit4": false,
+      "hit_pool": false,
+      "mech_gate": true,
+      "n_cands": 8,
+      "cond_reasons": [],
+      "conditions": "H2NNH2, K2CO3, triethylene glycol, reflux",
+      "pred_top1": "CC1=CC2(C)CCCC23C(C)C=C([O-])C13C",
+      "targets": [
+        "CC1=CC2(C)CCCC23C(C)CCC13C"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_B080",
+      "family": "multistep_tandem",
+      "outcome": "pool_miss_generation_gap",
+      "hit1": false,
+      "hit4": false,
+      "hit_pool": false,
+      "mech_gate": true,
+      "n_cands": 8,
+      "cond_reasons": [],
+      "conditions": "1) Ph3P=CHCO2Et, benzene, reflux; 2) (EtO)3P, 170 °C",
+      "pred_top1": "CCOP(=O)(OCC)C(O)c1ccccc1[N+](=O)[O-]",
+      "targets": [
+        "CCOC(=O)c1cc2ccccc2[nH]1"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_B017",
+      "family": "cross_coupling_organometallic",
+      "outcome": "pool_miss_generation_gap",
+      "hit1": false,
+      "hit4": false,
+      "hit_pool": false,
+      "mech_gate": true,
+      "n_cands": 7,
+      "cond_reasons": [],
+      "conditions": "n-Bu3SnH, AIBN (cat), benzene, reflux",
+      "pred_top1": "C#CCCC1CC(CC(C)(C)C)C=C1C",
+      "targets": [
+        "C=C1CCC2CC3CC(C)(C)CC3C12C"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_B039",
+      "family": "cross_coupling_organometallic",
+      "outcome": "pool_miss_generation_gap",
+      "hit1": false,
+      "hit4": false,
+      "hit_pool": false,
+      "mech_gate": true,
+      "n_cands": 8,
+      "cond_reasons": [],
+      "conditions": "Pb(OAc)4, Cu(OAc)2, benzene, reflux",
+      "pred_top1": "CC(=O)OC(=O)C1CCCCC1",
+      "targets": [
+        "C1=CCCCC1"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_B003",
+      "family": "multistep_tandem",
+      "outcome": "pool_miss_generation_gap",
+      "hit1": false,
+      "hit4": false,
+      "hit_pool": false,
+      "mech_gate": true,
+      "n_cands": 8,
+      "cond_reasons": [],
+      "conditions": "NH2NH2, AcOH (cat), EtOH, rt",
+      "pred_top1": "OC1CCCc2[nH]ncc21",
+      "targets": [
+        "OC1C=CCCC1"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_A066",
+      "family": "cyclization_pericyclic",
+      "outcome": "pool_miss_generation_gap",
+      "hit1": false,
+      "hit4": false,
+      "hit_pool": false,
+      "mech_gate": true,
+      "n_cands": 7,
+      "cond_reasons": [],
+      "conditions": "630 °C, 12 mmHg",
+      "pred_top1": "Cc1ccccc1C(=O)c1ccccc1C",
+      "targets": [
+        "O=C1Cc2ccccc21"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_B071",
+      "family": "thiol_thio_reaction",
+      "outcome": "pool_miss_generation_gap",
+      "hit1": false,
+      "hit4": false,
+      "hit_pool": false,
+      "mech_gate": true,
+      "n_cands": 5,
+      "cond_reasons": [],
+      "conditions": "n-Bu3SnH, AIBN, benzene, reflux",
+      "pred_top1": "CCCCC12CCC(O)C1O2",
+      "targets": [
+        "CC1CCC2(O)CCCC12"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_B049",
+      "family": "cross_coupling_organometallic",
+      "outcome": "pool_miss_generation_gap",
+      "hit1": false,
+      "hit4": false,
+      "hit_pool": false,
+      "mech_gate": true,
+      "n_cands": 8,
+      "cond_reasons": [],
+      "conditions": "1) CBr4 (1 eq), Ph3P (2 eq), CH2Cl2, 0 °C; 2) n-BuLi (2 eq), THF, -78 °C to rt; 3) H2O",
+      "pred_top1": "CCCCCCCC=Cc1ccccc1",
+      "targets": [
+        "C#CCCCCCCC"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_C011",
+      "family": "cyclization_pericyclic",
+      "outcome": "pool_miss_generation_gap",
+      "hit1": false,
+      "hit4": false,
+      "hit_pool": false,
+      "mech_gate": true,
+      "n_cands": 6,
+      "cond_reasons": [],
+      "conditions": "1,4-cyclohexadiene, PhCl, 190 °C",
+      "pred_top1": "C#Cc1ccccc1CCCCCC(=O)OC",
+      "targets": [
+        "COC(=O)CC1CCc2ccc3ccccc3c21"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_B077",
+      "family": "cross_coupling_organometallic",
+      "outcome": "pool_miss_generation_gap",
+      "hit1": false,
+      "hit4": false,
+      "hit_pool": false,
+      "mech_gate": true,
+      "n_cands": 8,
+      "cond_reasons": [],
+      "conditions": "1) Cl3CCO2H, Cl3CCO2Na, DMF, rt; 2) Ac2O, rt; 3) Zn, AcOH, 60 °C; 4) MeLi, THF, -10 °C; 5) H3O+",
+      "pred_top1": "CC(=O)OC(C)C1CC1",
+      "targets": [
+        "C#CC1CC1"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_B095",
+      "family": "cross_coupling_organometallic",
+      "outcome": "pool_miss_generation_gap",
+      "hit1": false,
+      "hit4": false,
+      "hit_pool": false,
+      "mech_gate": true,
+      "n_cands": 8,
+      "cond_reasons": [],
+      "conditions": "1) 1,3-dithiane, 20 °C; 2) n-BuLi, THF, -78 °C; 3) HgCl2, MeCN-H2O, reflux",
+      "pred_top1": "CCCCCC1=CCCCC1",
+      "targets": [
+        "C=C1CCCCC1C=O"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_B019",
+      "family": "multistep_tandem",
+      "outcome": "pool_miss_generation_gap",
+      "hit1": false,
+      "hit4": false,
+      "hit_pool": false,
+      "mech_gate": true,
+      "n_cands": 8,
+      "cond_reasons": [],
+      "conditions": "1) CC(Cl)OC(=O)Cl, CH2Cl2, -7 °C; 2) MeOH, reflux",
+      "pred_top1": "c1ccc2c(c1)CNC2",
+      "targets": [
+        "[Cl-].c1ccc2c(c1)C[NH2+]C2"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_C024",
+      "family": "multistep_tandem",
+      "outcome": "pool_miss_generation_gap",
+      "hit1": false,
+      "hit4": false,
+      "hit_pool": false,
+      "mech_gate": true,
+      "n_cands": 8,
+      "cond_reasons": [],
+      "conditions": "1) PhSeBr; i-Pr2NEt, MeCN, 0 °C; 2) NaIO4, NaHCO3, MeOH-H2O, rt; 3) hexylamine, MgSO4, toluene, reflux",
+      "pred_top1": "C=COC(C)CCCC(=O)C=C",
+      "targets": [
+        "CC1CCCC=CCCC(=O)O1"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_B007",
+      "family": "multistep_tandem",
+      "outcome": "joint_success",
+      "hit1": true,
+      "hit4": true,
+      "hit_pool": true,
+      "mech_gate": true,
+      "n_cands": 8,
+      "cond_reasons": [],
+      "conditions": "1) KOAc, Ac2O, reflux; 2) aq HCl, reflux",
+      "pred_top1": "O=C(O)C=Cc1ccco1",
+      "targets": [
+        "O=C(O)C=Cc1ccco1"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_B051",
+      "family": "multistep_tandem",
+      "outcome": "pool_miss_generation_gap",
+      "hit1": false,
+      "hit4": false,
+      "hit_pool": false,
+      "mech_gate": true,
+      "n_cands": 7,
+      "cond_reasons": [],
+      "conditions": "AcOH, MeOH-H2O, 35 °C",
+      "pred_top1": "COC(=O)C(Cc1ccc(O)c(O)c1)NC(=O)C(O)C(N)c1ccc(OC)c(OC)c1",
+      "targets": [
+        "COC(=O)C1Cc2cc(O)c(O)cc2C(Cc2ccc(OC)c(OC)c2)N1"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_C062",
+      "family": "multistep_tandem",
+      "outcome": "pool_miss_generation_gap",
+      "hit1": false,
+      "hit4": false,
+      "hit_pool": false,
+      "mech_gate": true,
+      "n_cands": 8,
+      "cond_reasons": [],
+      "conditions": "1) C[Si](C)(C)C=CCO, TsOH, benzene; 2) decalin, 175 °C; 3) EtAlCl2, CH2Cl2, -78 °C",
+      "pred_top1": "C[Si](C)(C)C=CCOC=C1CCCCC1=O",
+      "targets": [
+        "O=C1CCCCC12C=CCC2O"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_C106",
+      "family": "multistep_tandem",
+      "outcome": "pool_miss_generation_gap",
+      "hit1": false,
+      "hit4": false,
+      "hit_pool": false,
+      "mech_gate": true,
+      "n_cands": 8,
+      "cond_reasons": [],
+      "conditions": "toluene, 110 °C",
+      "pred_top1": "C(=CCOCC=Cc1ccccc1)CCC1(c2nnc(-c3ccccc3)o2)CO1",
+      "targets": [
+        "OCC1=C2C3COCC3C(c3ccccc3)C2CC1"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_B040",
+      "family": "cross_coupling_organometallic",
+      "outcome": "pool_miss_generation_gap",
+      "hit1": false,
+      "hit4": false,
+      "hit_pool": false,
+      "mech_gate": true,
+      "n_cands": 6,
+      "cond_reasons": [],
+      "conditions": "COC(=O)CC(=O)OC, Pd(PPh3)4, THF",
+      "pred_top1": "COC(=O)C(C(=O)OC)C1C=CCC1O",
+      "targets": [
+        "COC(=O)C(C(=O)OC)C1C=CC(O)C1"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_B118",
+      "family": "reductive_amination",
+      "outcome": "pool_miss_generation_gap",
+      "hit1": false,
+      "hit4": false,
+      "hit_pool": false,
+      "mech_gate": true,
+      "n_cands": 8,
+      "cond_reasons": [],
+      "conditions": "n-Bu3SnCl (cat), NaBH3CN, AIBN, t-BuNC, t-BuOH, reflux",
+      "pred_top1": "CCOC(CI)OC1CCCC1",
+      "targets": [
+        "CCOC1CC2C(C#N)CCC2O1"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_C003",
+      "family": "cyclization_pericyclic",
+      "outcome": "pool_miss_generation_gap",
+      "hit1": false,
+      "hit4": false,
+      "hit_pool": false,
+      "mech_gate": true,
+      "n_cands": 8,
+      "cond_reasons": [],
+      "conditions": "TiCl4, CH2Cl2, -78 °C",
+      "pred_top1": "CC=C(CC)C(=O)C(C)C1CCC(C)=C1CCc1ccccc1",
+      "targets": [
+        "CCC1C(=O)C2(C)C(CCC3(C)c4ccccc4CCC32)C1C"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_B060",
+      "family": "multistep_tandem",
+      "outcome": "pool_miss_generation_gap",
+      "hit1": false,
+      "hit4": false,
+      "hit_pool": false,
+      "mech_gate": true,
+      "n_cands": 7,
+      "cond_reasons": [],
+      "conditions": "Ac2O, reflux",
+      "pred_top1": "CN1CCCC(C(=O)OC(C)(C)C)C1",
+      "targets": [
+        "C=C1CCCN(C)C1=O"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_B012",
+      "family": "cyclization_pericyclic",
+      "outcome": "pool_miss_generation_gap",
+      "hit1": false,
+      "hit4": false,
+      "hit_pool": false,
+      "mech_gate": true,
+      "n_cands": 8,
+      "cond_reasons": [],
+      "conditions": "NaNH2, liq NH3, -78 °C",
+      "pred_top1": "NCCCc1ccccc1Cl",
+      "targets": [
+        "N#CC1Cc2ccccc21"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_B120",
+      "family": "multistep_tandem",
+      "outcome": "pool_miss_generation_gap",
+      "hit1": false,
+      "hit4": false,
+      "hit_pool": false,
+      "mech_gate": true,
+      "n_cands": 8,
+      "cond_reasons": [],
+      "conditions": "C1=CCCC=C1, NMO, Et3N, CH2Cl2, rt",
+      "pred_top1": "c1ccc(-c2noc3c2CCCC3)cc1",
+      "targets": [
+        "O=C(c1ccccc1)N1OC2C=CC1CC2"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_A064",
+      "family": "acyl_substitution_condensation",
+      "outcome": "pool_miss_generation_gap",
+      "hit1": false,
+      "hit4": false,
+      "hit_pool": false,
+      "mech_gate": true,
+      "n_cands": 8,
+      "cond_reasons": [],
+      "conditions": "200 °C",
+      "pred_top1": "COC(=O)c1c(C(=O)OC)c2ccccc2oc1=O",
+      "targets": [
+        "COC(=O)c1ccccc1C(=O)OC"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_C060",
+      "family": "cross_coupling_organometallic",
+      "outcome": "pool_miss_generation_gap",
+      "hit1": false,
+      "hit4": false,
+      "hit_pool": false,
+      "mech_gate": true,
+      "n_cands": 8,
+      "cond_reasons": [],
+      "conditions": "Pd2(dba)3-CHCl3 (2.5 mol%), DPPE, MECOCH2CO2Me, THF, rt, silica gel",
+      "pred_top1": "C=CC1(C)CO1",
+      "targets": [
+        "COC(=O)c1c(C)oc(C)c1C"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_B061",
+      "family": "acyl_substitution_condensation",
+      "outcome": "joint_success",
+      "hit1": true,
+      "hit4": true,
+      "hit_pool": true,
+      "mech_gate": true,
+      "n_cands": 7,
+      "cond_reasons": [],
+      "conditions": "CCOP(=O)(C#N)OCC, Et3N, DMF, rt",
+      "pred_top1": "CC(C)CCCCCCCCCCCC(O)CC(=O)NCC(=O)OC(C)(C)C",
+      "targets": [
+        "CC(C)CCCCCCCCCCCC(O)CC(=O)NCC(=O)OC(C)(C)C"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_C067",
+      "family": "acyl_substitution_condensation",
+      "outcome": "pool_miss_generation_gap",
+      "hit1": false,
+      "hit4": false,
+      "hit_pool": false,
+      "mech_gate": true,
+      "n_cands": 5,
+      "cond_reasons": [],
+      "conditions": "TiCl4-(THF)2 (cat), i-Pr2NEt, CH2Cl2, rt",
+      "pred_top1": "CC=CC[N+]1(C(=O)CC)CCOCC1",
+      "targets": [
+        "C=CC(C)C(C)C(=O)N1CCOCC1"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_C101",
+      "family": "elimination_dehydration",
+      "outcome": "pool_miss_generation_gap",
+      "hit1": false,
+      "hit4": false,
+      "hit_pool": false,
+      "mech_gate": true,
+      "n_cands": 8,
+      "cond_reasons": [],
+      "conditions": "hv, toluene",
+      "pred_top1": "COc1ccc(CCc2cccs2)cc1",
+      "targets": [
+        "C=C(C=Cc1ccc2sccc2c1)OC"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_A034",
+      "family": "multistep_tandem",
+      "outcome": "joint_success",
+      "hit1": true,
+      "hit4": true,
+      "hit_pool": true,
+      "mech_gate": true,
+      "n_cands": 8,
+      "cond_reasons": [],
+      "conditions": "POCl3, toluene, reflux",
+      "pred_top1": "COc1cc2c(cc1OC)C(C)=NCC2",
+      "targets": [
+        "COc1cc2c(cc1OC)C(C)=NCC2"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_B103",
+      "family": "multistep_tandem",
+      "outcome": "top1_rank_error_in_top4",
+      "hit1": false,
+      "hit4": true,
+      "hit_pool": true,
+      "mech_gate": true,
+      "n_cands": 8,
+      "cond_reasons": [],
+      "conditions": "1) S=C(n1ccnc1)n1ccnc1, toluene, reflux; 2) (MeO)3P, reflux",
+      "pred_top1": "c1ccc(-c2cc3ccccc3s2)cc1",
+      "targets": [
+        "C(=Cc1ccccc1)c1ccccc1"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_C008",
+      "family": "multistep_tandem",
+      "outcome": "pool_miss_generation_gap",
+      "hit1": false,
+      "hit4": false,
+      "hit_pool": false,
+      "mech_gate": true,
+      "n_cands": 8,
+      "cond_reasons": [],
+      "conditions": "toluene, 110 °C",
+      "pred_top1": "C=C(c1c(C)cc(C)cc1OC)C1(O)c2cccc(OCc3ccccc3)c2C1(OC)OC",
+      "targets": [
+        "COc1cc(C)cc(C2OCCCO2)c1-c1cc(OC)c2c(OCc3ccccc3)cccc2c1O"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_B101",
+      "family": "multistep_tandem",
+      "outcome": "pool_miss_generation_gap",
+      "hit1": false,
+      "hit4": false,
+      "hit_pool": false,
+      "mech_gate": true,
+      "n_cands": 8,
+      "cond_reasons": [],
+      "conditions": "Ph3P, toluene, reflux",
+      "pred_top1": "NC(c1ccccc1)C(O)c1ccccc1",
+      "targets": [
+        "c1ccc(C2NC2c2ccccc2)cc1"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_C025",
+      "family": "multistep_tandem",
+      "outcome": "pool_miss_generation_gap",
+      "hit1": false,
+      "hit4": false,
+      "hit_pool": false,
+      "mech_gate": true,
+      "n_cands": 8,
+      "cond_reasons": [],
+      "conditions": "HgCl2, H2O-acetone, reflux",
+      "pred_top1": "COC1OC(=O)CC(OCc2ccccc2)C1OCc1ccccc1",
+      "targets": [
+        "CC(=O)OC1C(=O)CC(O)C(OCc2ccccc2)C1OCc1ccccc1"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_A015",
+      "family": "multistep_tandem",
+      "outcome": "pool_miss_generation_gap",
+      "hit1": false,
+      "hit4": false,
+      "hit_pool": false,
+      "mech_gate": true,
+      "n_cands": 8,
+      "cond_reasons": [],
+      "conditions": "1) PCl5, Et2O, 5°C; 2) H2O",
+      "pred_top1": "COC1CCCCCCC1N",
+      "targets": [
+        "N#CCCCCCCC=O"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,217 @@
+{
+  "tag": "round15_base20",
+  "parser_mode": "baseline",
+  "intrinsic_json_metrics": {},
+  "pure_results": {
+    "Track_1_Textbook_NL": {
+      "n": 20,
+      "produced": 20,
+      "top1": 2,
+      "top4": 2,
+      "mech_gate": 20,
+      "joint": 2,
+      "top1_pct": 10.0,
+      "top4_pct": 10.0,
+      "mech_gate_pct": 100.0,
+      "joint_pct": 10.0
+    },
+    "OVERALL": {
+      "n": 20,
+      "produced": 20,
+      "top1": 2,
+      "top1_pct": 10.0,
+      "top4": 2,
+      "top4_pct": 10.0,
+      "mech_gate": 20,
+      "mech_gate_pct": 100.0,
+      "joint": 2,
+      "joint_pct": 10.0,
+      "elapsed_s": 23.4
+    }
+  },
+  "curated_track1_results": null,
+  "curated_t1_vec": [],
+  "significance_vs_baseline": {},
+  "items": [
+    {
+      "id": "NL_TB_01",
+      "track": "Track_1_Textbook_NL",
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "pred_top1": "CC1CCCCC1=NO",
+      "l5_reag_used": "dry hydrogen bromide gas with benzoyl peroxide under UV light"
+    },
+    {
+      "id": "NL_TB_02",
+      "track": "Track_1_Textbook_NL",
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "pred_top1": "C=C1CCCCC1",
+      "l5_reag_used": "无水溴化氢，无过氧化物暗处反应"
+    },
+    {
+      "id": "NL_TB_03",
+      "track": "Track_1_Textbook_NL",
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "pred_top1": "CC1CC1C",
+      "l5_reag_used": "干燥条件下通入氯化氢气体"
+    },
+    {
+      "id": "NL_TB_04",
+      "track": "Track_1_Textbook_NL",
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "pred_top1": "C=C1CCCCC1",
+      "l5_reag_used": "在四氢呋喃中先于冰浴下用硼烷处理，随后加入碱性双氧水水溶液氧化"
+    },
+    {
+      "id": "NL_TB_05",
+      "track": "Track_1_Textbook_NL",
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "pred_top1": "C=CCCC=CC",
+      "l5_reag_used": "meta-chloroperoxybenzoic acid in dichloromethane at room temperature"
+    },
+    {
+      "id": "NL_TB_06",
+      "track": "Track_1_Textbook_NL",
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "pred_top1": "CC(=O)C1CCCCC1",
+      "l5_reag_used": "liquid bromine in carbon tetrachloride in the dark"
+    },
+    {
+      "id": "NL_TB_07",
+      "track": "Track_1_Textbook_NL",
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "pred_top1": "CC=C(C)C",
+      "l5_reag_used": "bromine water at ambient temperature"
+    },
+    {
+      "id": "NL_TB_08",
+      "track": "Track_1_Textbook_NL",
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "pred_top1": "C=C1CCCCC1",
+      "l5_reag_used": "稀硫酸水溶液中加热水合"
+    },
+    {
+      "id": "NL_TB_09",
+      "track": "Track_1_Textbook_NL",
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "pred_top1": "C#Cc1ccccc1",
+      "l5_reag_used": "palladium on carbon under 1 atm hydrogen atmosphere in ethanol"
+    },
+    {
+      "id": "NL_TB_10",
+      "track": "Track_1_Textbook_NL",
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "pred_top1": "C=C=CC",
+      "l5_reag_used": "以硫酸汞催化在稀硫酸水溶液中水合"
+    },
+    {
+      "id": "NL_TB_11",
+      "track": "Track_1_Textbook_NL",
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "pred_top1": "C=C(C)C(C(C)C)C(O)C=NO",
+      "l5_reag_used": "1) ozone in dichloromethane at -78 °C; 2) reductive workup with dimethyl sulfide"
+    },
+    {
+      "id": "NL_TB_12",
+      "track": "Track_1_Textbook_NL",
+      "top1": 1,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "COC(=O)C1CC2C=CC1C2",
+      "l5_reag_used": "于甲苯中加热发生 Diels-Alder [4+2] 环加成"
+    },
+    {
+      "id": "NL_TB_13",
+      "track": "Track_1_Textbook_NL",
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "pred_top1": "CCC(C)N(O)C(=O)C(C)C",
+      "l5_reag_used": "potassium hydroxide in hot ethanol under reflux"
+    },
+    {
+      "id": "NL_TB_14",
+      "track": "Track_1_Textbook_NL",
+      "top1": 1,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "C=CCC",
+      "l5_reag_used": "bulky potassium tert-butoxide base in refluxing tert-butanol"
+    },
+    {
+      "id": "NL_TB_15",
+      "track": "Track_1_Textbook_NL",
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "pred_top1": "C=CCC",
+      "l5_reag_used": "potassium cyanide in aqueous ethanol, gentle heating"
+    },
+    {
+      "id": "NL_TB_16",
+      "track": "Track_1_Textbook_NL",
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "pred_top1": "CC(O)Cn1onnc1=S",
+      "l5_reag_used": "sodium methoxide dissolved in methanol"
+    },
+    {
+      "id": "NL_TB_17",
+      "track": "Track_1_Textbook_NL",
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "pred_top1": "CCC=O",
+      "l5_reag_used": "酸性甲醇溶液中发生开环反应"
+    },
+    {
+      "id": "NL_TB_18",
+      "track": "Track_1_Textbook_NL",
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "pred_top1": "CCCCOC(=O)CCCC",
+      "l5_reag_used": "excess thionyl chloride in toluene at 80 °C"
+    },
+    {
+      "id": "NL_TB_19",
+      "track": "Track_1_Textbook_NL",
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "pred_top1": "CC(C)C=O",
+      "l5_reag_used": "phosphorus tribromide in anhydrous diethyl ether at 0 °C"
+    },
+    {
+      "id": "NL_TB_20",
+      "track": "Track_1_Textbook_NL",
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "pred_top1": "c1ccccc1",
+      "l5_reag_used": "Dess-Martin periodinane in dichloromethane at room temperature"
+    }
+  ]
+}

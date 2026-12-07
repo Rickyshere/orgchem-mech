@@ -1,0 +1,1748 @@
+{
+  "tag": "baseline",
+  "parser_mode": "baseline",
+  "intrinsic_json_metrics": {},
+  "pure_results": {
+    "Track_1_Textbook_NL": {
+      "n": 60,
+      "produced": 60,
+      "top1": 16,
+      "top4": 23,
+      "mech_gate": 60,
+      "joint": 16,
+      "top1_pct": 26.67,
+      "top4_pct": 38.33,
+      "mech_gate_pct": 100.0,
+      "joint_pct": 26.67
+    },
+    "Track_2_USPTO_Cond_NL": {
+      "n": 72,
+      "produced": 72,
+      "top1": 46,
+      "top4": 58,
+      "mech_gate": 72,
+      "joint": 46,
+      "top1_pct": 63.89,
+      "top4_pct": 80.56,
+      "mech_gate_pct": 100.0,
+      "joint_pct": 63.89
+    },
+    "Track_3_BlindGold_Cond": {
+      "n": 48,
+      "produced": 48,
+      "top1": 16,
+      "top4": 20,
+      "mech_gate": 48,
+      "joint": 16,
+      "top1_pct": 33.33,
+      "top4_pct": 41.67,
+      "mech_gate_pct": 100.0,
+      "joint_pct": 33.33
+    },
+    "OVERALL": {
+      "n": 180,
+      "produced": 180,
+      "top1": 78,
+      "top1_pct": 43.33,
+      "top4": 101,
+      "top4_pct": 56.11,
+      "mech_gate": 180,
+      "mech_gate_pct": 100.0,
+      "joint": 78,
+      "joint_pct": 43.33,
+      "elapsed_s": 237.4
+    }
+  },
+  "curated_track1_results": {
+    "n": 60,
+    "top1": 18,
+    "top1_pct": 30.0,
+    "top4": 27,
+    "top4_pct": 45.0
+  },
+  "curated_t1_vec": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    1,
+    1,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    1,
+    0,
+    1,
+    0,
+    1,
+    1,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    1,
+    0,
+    0,
+    1,
+    0,
+    0,
+    1,
+    1,
+    0,
+    0,
+    0
+  ],
+  "significance_vs_baseline": {},
+  "items": [
+    {
+      "id": "NL_TB_01",
+      "track": "Track_1_Textbook_NL",
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "pred_top1": "CC1CCCCC1=NO",
+      "l5_reag_used": "dry hydrogen bromide gas with benzoyl peroxide under UV light"
+    },
+    {
+      "id": "NL_TB_02",
+      "track": "Track_1_Textbook_NL",
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "pred_top1": "CC1CCCCC1",
+      "l5_reag_used": "无水溴化氢，无过氧化物暗处反应"
+    },
+    {
+      "id": "NL_TB_03",
+      "track": "Track_1_Textbook_NL",
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "pred_top1": "CC1CC1C",
+      "l5_reag_used": "干燥条件下通入氯化氢气体"
+    },
+    {
+      "id": "NL_TB_04",
+      "track": "Track_1_Textbook_NL",
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "pred_top1": "CC1CCCCC1",
+      "l5_reag_used": "在四氢呋喃中先于冰浴下用硼烷处理，随后加入碱性双氧水水溶液氧化"
+    },
+    {
+      "id": "NL_TB_05",
+      "track": "Track_1_Textbook_NL",
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "pred_top1": "CC(=O)C1CCCCC1",
+      "l5_reag_used": "meta-chloroperoxybenzoic acid in dichloromethane at room temperature"
+    },
+    {
+      "id": "NL_TB_06",
+      "track": "Track_1_Textbook_NL",
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "pred_top1": "CC(=O)C1CCCCC1",
+      "l5_reag_used": "liquid bromine in carbon tetrachloride in the dark"
+    },
+    {
+      "id": "NL_TB_07",
+      "track": "Track_1_Textbook_NL",
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "pred_top1": "CC=C(C)C",
+      "l5_reag_used": "bromine water at ambient temperature"
+    },
+    {
+      "id": "NL_TB_08",
+      "track": "Track_1_Textbook_NL",
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "pred_top1": "CC1CCCCC1",
+      "l5_reag_used": "稀硫酸水溶液中加热水合"
+    },
+    {
+      "id": "NL_TB_09",
+      "track": "Track_1_Textbook_NL",
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "pred_top1": "C1=CC2C3=CCC1C32",
+      "l5_reag_used": "palladium on carbon under 1 atm hydrogen atmosphere in ethanol"
+    },
+    {
+      "id": "NL_TB_10",
+      "track": "Track_1_Textbook_NL",
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "pred_top1": "C=C=CC",
+      "l5_reag_used": "以硫酸汞催化在稀硫酸水溶液中水合"
+    },
+    {
+      "id": "NL_TB_11",
+      "track": "Track_1_Textbook_NL",
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "pred_top1": "CC(C)CC(C)(C)C(C)(C)C=O",
+      "l5_reag_used": "1) ozone in dichloromethane at -78 °C; 2) reductive workup with dimethyl sulfide"
+    },
+    {
+      "id": "NL_TB_12",
+      "track": "Track_1_Textbook_NL",
+      "top1": 1,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "COC(=O)C1CC2C=CC1C2",
+      "l5_reag_used": "于甲苯中加热发生 Diels-Alder [4+2] 环加成"
+    },
+    {
+      "id": "NL_TB_13",
+      "track": "Track_1_Textbook_NL",
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "pred_top1": "CCC(C)N(O)C(=O)C(C)C",
+      "l5_reag_used": "potassium hydroxide in hot ethanol under reflux"
+    },
+    {
+      "id": "NL_TB_14",
+      "track": "Track_1_Textbook_NL",
+      "top1": 1,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "C=CCC",
+      "l5_reag_used": "bulky potassium tert-butoxide base in refluxing tert-butanol"
+    },
+    {
+      "id": "NL_TB_15",
+      "track": "Track_1_Textbook_NL",
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "pred_top1": "C=CCC",
+      "l5_reag_used": "potassium cyanide in aqueous ethanol, gentle heating"
+    },
+    {
+      "id": "NL_TB_16",
+      "track": "Track_1_Textbook_NL",
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "pred_top1": "CCC=O",
+      "l5_reag_used": "sodium methoxide dissolved in methanol"
+    },
+    {
+      "id": "NL_TB_17",
+      "track": "Track_1_Textbook_NL",
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "pred_top1": "CCC=O",
+      "l5_reag_used": "酸性甲醇溶液中发生开环反应"
+    },
+    {
+      "id": "NL_TB_18",
+      "track": "Track_1_Textbook_NL",
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "pred_top1": "CCCCOC(=O)CCCC",
+      "l5_reag_used": "excess thionyl chloride in toluene at 80 °C"
+    },
+    {
+      "id": "NL_TB_19",
+      "track": "Track_1_Textbook_NL",
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "pred_top1": "CC(C)C=O",
+      "l5_reag_used": "phosphorus tribromide in anhydrous diethyl ether at 0 °C"
+    },
+    {
+      "id": "NL_TB_20",
+      "track": "Track_1_Textbook_NL",
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "pred_top1": "c1ccccc1",
+      "l5_reag_used": "Dess-Martin periodinane in dichloromethane at room temperature"
+    },
+    {
+      "id": "NL_TB_21",
+      "track": "Track_1_Textbook_NL",
+      "top1": 1,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "COc1ccc(C=O)cc1",
+      "l5_reag_used": "Swern oxidation using oxalyl chloride and DMSO at -78 °C, followed by triethylamine"
+    },
+    {
+      "id": "NL_TB_22",
+      "track": "Track_1_Textbook_NL",
+      "top1": 0,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "C=C1CCCCC1",
+      "l5_reag_used": "以浓硫酸于 170 ℃ 加热促使分子内脱水"
+    },
+    {
+      "id": "NL_TB_23",
+      "track": "Track_1_Textbook_NL",
+      "top1": 1,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "CCC(C)OC(=O)c1ccccc1",
+      "l5_reag_used": "Mitsunobu esterification with triphenylphosphine and DEAD in dry THF"
+    },
+    {
+      "id": "NL_TB_24",
+      "track": "Track_1_Textbook_NL",
+      "top1": 1,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "c1ccc(COc2ccccc2)cc1",
+      "l5_reag_used": "potassium carbonate in refluxing acetone"
+    },
+    {
+      "id": "NL_TB_25",
+      "track": "Track_1_Textbook_NL",
+      "top1": 1,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "COc1ccc(Br)cc1",
+      "l5_reag_used": "在无水 DMF 中先以氢化钠脱质子，随后加入碘甲烷室温反应"
+    },
+    {
+      "id": "NL_TB_26",
+      "track": "Track_1_Textbook_NL",
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "pred_top1": "CCCCCCCCCCCCCCCC",
+      "l5_reag_used": "在强光照下与液溴发生自由基取代"
+    },
+    {
+      "id": "NL_TB_27",
+      "track": "Track_1_Textbook_NL",
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "pred_top1": "C(=Cc1ccccc1)c1ccccc1",
+      "l5_reag_used": "sodium borohydride in ice-cold methanol, followed by aqueous quench"
+    },
+    {
+      "id": "NL_TB_28",
+      "track": "Track_1_Textbook_NL",
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "pred_top1": "COC(=O)c1ccc(-c2nnns2)cc1",
+      "l5_reag_used": "1) lithium aluminum hydride in dry diethyl ether at 0 °C; 2) saturated NH4Cl quench"
+    },
+    {
+      "id": "NL_TB_29",
+      "track": "Track_1_Textbook_NL",
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "pred_top1": "CC(=O)c1cccc(-c2nnsn2)c1",
+      "l5_reag_used": "1) methylmagnesium bromide in anhydrous THF at 0 °C; 2) aqueous NH4Cl workup"
+    },
+    {
+      "id": "NL_TB_30",
+      "track": "Track_1_Textbook_NL",
+      "top1": 1,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "OCc1ccc(Cl)cc1",
+      "l5_reag_used": "室温下以硼氢化钠在乙醇中还原羰基"
+    },
+    {
+      "id": "NL_TB_31",
+      "track": "Track_1_Textbook_NL",
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "pred_top1": "CC1CCCCC(=O)C1",
+      "l5_reag_used": "meta-chloroperoxybenzoic acid in chloroform at ambient temperature"
+    },
+    {
+      "id": "NL_TB_32",
+      "track": "Track_1_Textbook_NL",
+      "top1": 0,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "CCC=C(C=O)CC",
+      "l5_reag_used": "稀氢氧化钠水溶液并加热进行缩合脱水"
+    },
+    {
+      "id": "NL_TB_33",
+      "track": "Track_1_Textbook_NL",
+      "top1": 0,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "CC(=O)CC(=O)c1ccccc1",
+      "l5_reag_used": "aqueous sodium hydroxide in ethanol at room temperature"
+    },
+    {
+      "id": "NL_TB_34",
+      "track": "Track_1_Textbook_NL",
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "pred_top1": "CC(=O)CCC(C)(O)c1ccccc1",
+      "l5_reag_used": "甲醇钠催化发生串联环化缩合"
+    },
+    {
+      "id": "NL_TB_35",
+      "track": "Track_1_Textbook_NL",
+      "top1": 0,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "NC1CCCC1",
+      "l5_reag_used": "发烟硫酸加热重排"
+    },
+    {
+      "id": "NL_TB_36",
+      "track": "Track_1_Textbook_NL",
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "pred_top1": "CC(=N)c1ccc(C)cc1",
+      "l5_reag_used": "hydrazine hydrate and potassium hydroxide at high temperature (Wolff-Kishner)"
+    },
+    {
+      "id": "NL_TB_37",
+      "track": "Track_1_Textbook_NL",
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "pred_top1": "O=C(Cn1cncn1)c1ccccc1",
+      "l5_reag_used": "amalgamated zinc and concentrated hydrochloric acid under reflux (Clemmensen)"
+    },
+    {
+      "id": "NL_TB_38",
+      "track": "Track_1_Textbook_NL",
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "pred_top1": "OCc1ccccc1",
+      "l5_reag_used": "以氰化钾在稀乙酸缓冲液中对醛进行亲核加成"
+    },
+    {
+      "id": "NL_TB_39",
+      "track": "Track_1_Textbook_NL",
+      "top1": 0,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "CC(O)c1ccc(F)cc1",
+      "l5_reag_used": "hydroxylamine in ethanol with weak acid buffer"
+    },
+    {
+      "id": "NL_TB_40",
+      "track": "Track_1_Textbook_NL",
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "pred_top1": "Cc1ccc(C(=O)O)cc1",
+      "l5_reag_used": "1) sodium borohydride in MeOH; 2) aqueous HCl workup"
+    },
+    {
+      "id": "NL_TB_41",
+      "track": "Track_1_Textbook_NL",
+      "top1": 1,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "Cc1ccccc1C(=O)O",
+      "l5_reag_used": "warm aqueous potassium permanganate followed by acidification"
+    },
+    {
+      "id": "NL_TB_42",
+      "track": "Track_1_Textbook_NL",
+      "top1": 1,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "CC(=O)CCC#N",
+      "l5_reag_used": "于甲醇水溶液中发生共轭加成"
+    },
+    {
+      "id": "NL_TB_43",
+      "track": "Track_1_Textbook_NL",
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "pred_top1": "CCC(=O)n1nccc1O",
+      "l5_reag_used": "refluxing ethanol with catalytic concentrated sulfuric acid"
+    },
+    {
+      "id": "NL_TB_44",
+      "track": "Track_1_Textbook_NL",
+      "top1": 0,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "O=C(c1ccccc1)c1ccco1",
+      "l5_reag_used": "aqueous sodium hydroxide under reflux, followed by acidic workup"
+    },
+    {
+      "id": "NL_TB_45",
+      "track": "Track_1_Textbook_NL",
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "pred_top1": "O=C(O)CCC(=O)c1ncsn1",
+      "l5_reag_used": "excess aqueous ammonia at ambient temperature"
+    },
+    {
+      "id": "NL_TB_46",
+      "track": "Track_1_Textbook_NL",
+      "top1": 1,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "CC(=O)NCCc1ccccc1",
+      "l5_reag_used": "dicyclohexylcarbodiimide and DMAP in dichloromethane"
+    },
+    {
+      "id": "NL_TB_47",
+      "track": "Track_1_Textbook_NL",
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "pred_top1": "Cc1ccc(-n2cnnn2)cc1",
+      "l5_reag_used": "acetic anhydride and pyridine in dichloromethane"
+    },
+    {
+      "id": "NL_TB_48",
+      "track": "Track_1_Textbook_NL",
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "pred_top1": "CC(=O)Oc1ccc(C)cc1F",
+      "l5_reag_used": "无水三氯化铝加热催化发生 Fries 重排"
+    },
+    {
+      "id": "NL_TB_49",
+      "track": "Track_1_Textbook_NL",
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "pred_top1": "c1ccc2ccccc2c1",
+      "l5_reag_used": "浓硝酸与浓硫酸混酸体系于 50 °C 硝化"
+    },
+    {
+      "id": "NL_TB_50",
+      "track": "Track_1_Textbook_NL",
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "pred_top1": "Oc1ccccc1",
+      "l5_reag_used": "以三溴化铁为路易斯酸催化剂与液溴反应"
+    },
+    {
+      "id": "NL_TB_51",
+      "track": "Track_1_Textbook_NL",
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "pred_top1": "N#Cc1ccc(C#N)cc1",
+      "l5_reag_used": "N-bromosuccinimide and AIBN in refluxing CCl4 under light"
+    },
+    {
+      "id": "NL_TB_52",
+      "track": "Track_1_Textbook_NL",
+      "top1": 1,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "N#Cc1ccc(-c2ccccc2)cc1",
+      "l5_reag_used": "tetrakis(triphenylphosphine)palladium(0) and K2CO3 in dioxane/water at 90 °C"
+    },
+    {
+      "id": "NL_TB_53",
+      "track": "Track_1_Textbook_NL",
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "pred_top1": "CC(C)(C)OC(=O)N1CCc2ccccc2C1c1ccccc1",
+      "l5_reag_used": "1:1 trifluoroacetic acid in dichloromethane at room temperature"
+    },
+    {
+      "id": "NL_TB_54",
+      "track": "Track_1_Textbook_NL",
+      "top1": 0,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "CC(C)(C)[Si](C)(C)OCCC1CCCCC1",
+      "l5_reag_used": "tetrabutylammonium fluoride in tetrahydrofuran at room temperature"
+    },
+    {
+      "id": "NL_TB_55",
+      "track": "Track_1_Textbook_NL",
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "pred_top1": "N#Cc1ccc([N+](=O)[O-])cc1",
+      "l5_reag_used": "iron powder and concentrated hydrochloric acid in ethanol/water under reflux"
+    },
+    {
+      "id": "NL_TB_56",
+      "track": "Track_1_Textbook_NL",
+      "top1": 1,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "CCNC(C)=O",
+      "l5_reag_used": "triethylamine in dry dichloromethane at 0 °C"
+    },
+    {
+      "id": "NL_TB_57",
+      "track": "Track_1_Textbook_NL",
+      "top1": 1,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "C=CC(=O)Nc1ccccc1",
+      "l5_reag_used": "在二氯甲烷中以二异丙基乙胺为碱低温反应"
+    },
+    {
+      "id": "NL_TB_58",
+      "track": "Track_1_Textbook_NL",
+      "top1": 1,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "COc1ccc(C=CC(C)=O)cc1",
+      "l5_reag_used": "以乙醇钠为碱在乙醇中发生交叉缩合"
+    },
+    {
+      "id": "NL_TB_59",
+      "track": "Track_1_Textbook_NL",
+      "top1": 1,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "CC(=O)OC(C)(C)C",
+      "l5_reag_used": "以对甲苯磺酸催化在甲苯中回流脱水"
+    },
+    {
+      "id": "NL_TB_60",
+      "track": "Track_1_Textbook_NL",
+      "top1": 1,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "Fc1ccc(Oc2ccccc2)cc1",
+      "l5_reag_used": "cesium carbonate in DMF at 120 °C"
+    },
+    {
+      "id": "NL_USPTO_001_US06329381B1",
+      "track": "Track_2_USPTO_Cond_NL",
+      "top1": 1,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "COc1nc2c(N)nc(OCCCO)nc2n1Cc1ccccc1",
+      "l5_reag_used": "NaOMe, in MeOH, at room temperature, followed by aqueous workup"
+    },
+    {
+      "id": "NL_USPTO_002_US05149703",
+      "track": "Track_2_USPTO_Cond_NL",
+      "top1": 1,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "O=C(O)c1cccc(C=C2COc3ccc(OCc4ccccc4)cc3C2=O)c1",
+      "l5_reag_used": "在methanol和水溶液溶剂中，加入acetic acid与sodium hydroxide，常温反应"
+    },
+    {
+      "id": "NL_USPTO_003_US20100305091A1",
+      "track": "Track_2_USPTO_Cond_NL",
+      "top1": 0,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "Brc1cnc2c(-c3cccnc3)cnn2c1",
+      "l5_reag_used": "sodium bicarbonate, in DMF, at ambient temperature, followed by aqueous workup"
+    },
+    {
+      "id": "NL_USPTO_004_US20040132733A1",
+      "track": "Track_2_USPTO_Cond_NL",
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "pred_top1": "N#Cc1ccc(CC=O)cc1",
+      "l5_reag_used": "water, in acetone, at ambient temperature"
+    },
+    {
+      "id": "NL_USPTO_005_US20090062366A1",
+      "track": "Track_2_USPTO_Cond_NL",
+      "top1": 0,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "COC(=O)C1CNC(=O)C1",
+      "l5_reag_used": "aqueous HCl and 氢氧化钠, in methanol, at ambient temperature, followed by aqueous workup"
+    },
+    {
+      "id": "NL_USPTO_006_US20040058964A1",
+      "track": "Track_2_USPTO_Cond_NL",
+      "top1": 1,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "Cc1cc(OCc2ccc(F)cc2F)c(Br)c(=O)n1Cc1ccc(N)cc1",
+      "l5_reag_used": "1,4-dioxane, in Et2O/conc. HCl, at ambient temperature, followed by aqueous workup"
+    },
+    {
+      "id": "NL_USPTO_007_US04420476",
+      "track": "Track_2_USPTO_Cond_NL",
+      "top1": 1,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "Cn1nc2c(oc3ccccc32)c1NC=O",
+      "l5_reag_used": "在aqueous medium溶剂中，加入醋酐，常温反应"
+    },
+    {
+      "id": "NL_USPTO_008_US20060270856A1",
+      "track": "Track_2_USPTO_Cond_NL",
+      "top1": 1,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "O=S(=O)(NCc1csc2ccccc12)N1CCC(c2ccccc2)CC1",
+      "l5_reag_used": "在EtOH溶剂中，加入sodium borohydride，室温搅拌反应"
+    },
+    {
+      "id": "NL_USPTO_009_US20090221654A1",
+      "track": "Track_2_USPTO_Cond_NL",
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "pred_top1": "CC(C)(C)[Si](OC(C=CC1C(O)CC2OC(=O)CC21)c1cc2ccccc2s1)(c1ccccc1)c1ccccc1",
+      "l5_reag_used": "H2 atmosphere with catalytic Pd/C, in 乙酸乙酯, under heating (80 °C)"
+    },
+    {
+      "id": "NL_USPTO_010_US20050113439A1",
+      "track": "Track_2_USPTO_Cond_NL",
+      "top1": 0,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "CCOC(=O)C(CC(C)C)NC(=O)c1c(-c2ccccc2)c2cc(-n3c(C)ccc3C)ccc2n1Cc1ccccc1",
+      "l5_reag_used": "在water溶剂中，加入aqueous HCl，常温反应"
+    },
+    {
+      "id": "NL_USPTO_011_US04806685",
+      "track": "Track_2_USPTO_Cond_NL",
+      "top1": 1,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "NCCOc1ccc(C(=C(c2ccccc2)C(F)(F)F)c2ccccc2)cc1",
+      "l5_reag_used": "catalytic palladium on carbon, in 甲醇, at room temperature"
+    },
+    {
+      "id": "NL_USPTO_012_US04560701",
+      "track": "Track_2_USPTO_Cond_NL",
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "pred_top1": "O=C(O)c1ccsc1COc1ccc(CCCCOC(=O)C(F)(F)F)cc1",
+      "l5_reag_used": "在二氯甲烷溶剂中，加入H2O workup，常温反应，随后经水溶液淬灭后处理"
+    },
+    {
+      "id": "NL_USPTO_013_US20100010035A1",
+      "track": "Track_2_USPTO_Cond_NL",
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "pred_top1": "CCOCN(c1noc(C)c1C)S(=O)(=O)c1sccc1Br",
+      "l5_reag_used": "氢化钠, in ethyl acetate, at ambient temperature"
+    },
+    {
+      "id": "NL_USPTO_014_US20090076068A1",
+      "track": "Track_2_USPTO_Cond_NL",
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "pred_top1": "CCCCCCNC(=O)n1c(=O)n(C(=O)OC(C)(C)C)c2c(C)ccnc21",
+      "l5_reag_used": "catalytic 4-dimethylaminopyridine, in 甲苯, under heating (80 °C)"
+    },
+    {
+      "id": "NL_USPTO_015_US04745125",
+      "track": "Track_2_USPTO_Cond_NL",
+      "top1": 0,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "CCCCCC(=O)Nc1nc2ccccc2[nH]1",
+      "l5_reag_used": "TEA and 水, in acetone, at 0 °C, followed by aqueous workup"
+    },
+    {
+      "id": "NL_USPTO_016_US20120088750A1",
+      "track": "Track_2_USPTO_Cond_NL",
+      "top1": 1,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "CCNC(=O)Nc1nc2cc(OCc3ccccc3)cc(C=NOC)c2s1",
+      "l5_reag_used": "Hunig's base and aqueous HCl, in N,N-dimethylformamide, at 0 °C"
+    },
+    {
+      "id": "NL_USPTO_017_US20140294898A1",
+      "track": "Track_2_USPTO_Cond_NL",
+      "top1": 1,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "O=C(O)C1CC(OCc2ccccc2)CN1C(=O)OCC1c2ccccc2-c2ccccc21",
+      "l5_reag_used": "在dioxane和水溶剂中，加入三氟乙酸与potassium carbonate，常温反应"
+    },
+    {
+      "id": "NL_USPTO_018_US20160221998A1",
+      "track": "Track_2_USPTO_Cond_NL",
+      "top1": 1,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "CC1=C(c2cncnc2)C(=O)N(C(C)(C)C(=O)Nc2cccc(Cl)n2)CO1",
+      "l5_reag_used": "triethylamine and DCM, in aqueous medium, at ambient temperature"
+    },
+    {
+      "id": "NL_USPTO_019_US20030229094A1",
+      "track": "Track_2_USPTO_Cond_NL",
+      "top1": 1,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "CC(C)Oc1ccccc1[N+](=O)[O-]",
+      "l5_reag_used": "potassium carbonate, in acetone/N,N-dimethylformamide, at ambient temperature"
+    },
+    {
+      "id": "NL_USPTO_020_US20140171390A1",
+      "track": "Track_2_USPTO_Cond_NL",
+      "top1": 1,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "O=C(CC1CCC(NCCO)CC1)NC1Cc2cccc(C(=O)O)c2OB1O",
+      "l5_reag_used": "氯化氢气体, in 二氧六环, at ambient temperature"
+    },
+    {
+      "id": "NL_USPTO_021_US20140243288A1",
+      "track": "Track_2_USPTO_Cond_NL",
+      "top1": 1,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "Cn1nnc(N2Cc3ccc(-c4ccc(N5CC(CO)OC5=O)cc4F)cc3C2)n1",
+      "l5_reag_used": "碳酸铯, in dioxane/water, at room temperature"
+    },
+    {
+      "id": "NL_USPTO_022_US20080009435A1",
+      "track": "Track_2_USPTO_Cond_NL",
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "pred_top1": "CC(C)CC(C(=O)OCc1ccccc1)N1CCC2(CCCN2C(=O)C(C)C)C1=O",
+      "l5_reag_used": "H2O workup and sodium hydroxide, in MeOH, at -78 °C (ice/dry-ice bath)"
+    },
+    {
+      "id": "NL_USPTO_023_US20140371269A1",
+      "track": "Track_2_USPTO_Cond_NL",
+      "top1": 1,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "COC1CCN(C(=O)OC(C)(C)C)CC1c1ccccc1",
+      "l5_reag_used": "water and NaH (60% dispersion), in DMF, at ambient temperature"
+    },
+    {
+      "id": "NL_USPTO_024_US20020120148A1",
+      "track": "Track_2_USPTO_Cond_NL",
+      "top1": 1,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "CC(C)(C)OC(=O)N(Cc1ccccc1)C1CCCc2ccc(OCC(=O)O)cc2C1",
+      "l5_reag_used": "在EtOH溶剂中，加入aqueous NaOH，加热回流反应"
+    },
+    {
+      "id": "NL_USPTO_025_US20140094462A1",
+      "track": "Track_2_USPTO_Cond_NL",
+      "top1": 1,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "CC(=O)NC1CC=CCCCOC(=O)C2CCCN2C1=O",
+      "l5_reag_used": "在N,N-dimethylformamide溶剂中，加入triethylamine，加热回流反应"
+    },
+    {
+      "id": "NL_USPTO_026_US20130274253A1",
+      "track": "Track_2_USPTO_Cond_NL",
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "pred_top1": "Cn1c(CC(=O)N2CCc3c(OC(F)F)cccc32)nc(N2CCOCC2)cc1=O",
+      "l5_reag_used": "在N,N-dimethylformamide溶剂中，加入盐酸，于 80 °C 加热搅拌"
+    },
+    {
+      "id": "NL_USPTO_027_US20040204421A1",
+      "track": "Track_2_USPTO_Cond_NL",
+      "top1": 1,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "CCN1CCN(c2nc(-c3ccc(C4(O)CCOCC4)cc3)cc3ccccc23)CC1",
+      "l5_reag_used": "在四氢呋喃溶剂中，加入正丁基锂与ammonium chloride，室温搅拌反应"
+    },
+    {
+      "id": "NL_USPTO_028_US20090324569A1",
+      "track": "Track_2_USPTO_Cond_NL",
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "pred_top1": "NC(=O)c1ccc(Cc2ccc(OC(F)F)c(-c3cccc(Cl)c3)c2)cn1",
+      "l5_reag_used": "以palladium on carbon为催化剂，加入methanol，室温搅拌反应"
+    },
+    {
+      "id": "NL_USPTO_029_US04505922",
+      "track": "Track_2_USPTO_Cond_NL",
+      "top1": 1,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "CC(C)(C)C(O)(CC#CBr)C(Oc1ccc(Cl)cc1)n1cncn1",
+      "l5_reag_used": "氢氧化钠, in 1,4-dioxane, at reflux"
+    },
+    {
+      "id": "NL_USPTO_030_US06586617B1",
+      "track": "Track_2_USPTO_Cond_NL",
+      "top1": 1,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "CCN(c1ccc(Cl)cc1[N+](=O)[O-])S(=O)(=O)c1ccc(C#N)cc1",
+      "l5_reag_used": "在THF溶剂中，加入aqueous medium与氢化钠，加热回流反应"
+    },
+    {
+      "id": "NL_USPTO_031_US20150299120A1",
+      "track": "Track_2_USPTO_Cond_NL",
+      "top1": 1,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "N#Cc1ccc(CN)cc1",
+      "l5_reag_used": "三苯基膦, in DCM, at ambient temperature, followed by aqueous workup"
+    },
+    {
+      "id": "NL_USPTO_032_US05484880",
+      "track": "Track_2_USPTO_Cond_NL",
+      "top1": 0,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "O=[N+]([O-])c1cccc(O)c1",
+      "l5_reag_used": "在甲苯溶剂中，加入N,N-dimethylformamide与碳酸钾，低温(-78 °C)搅拌"
+    },
+    {
+      "id": "NL_USPTO_033_US20100056576A1",
+      "track": "Track_2_USPTO_Cond_NL",
+      "top1": 1,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "CS(=O)(=O)OC1CC=C(c2ccncc2[N+](=O)[O-])CC1",
+      "l5_reag_used": "N,N-diisopropylethylamine, in EtOAc/二氯甲烷, at ambient temperature"
+    },
+    {
+      "id": "NL_USPTO_034_US20040162285A1",
+      "track": "Track_2_USPTO_Cond_NL",
+      "top1": 1,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "CC(C)CNn1c(=O)c(C2=NS(=O)(=O)c3c(ccc4ocnc34)N2)c(O)c2ccccc21",
+      "l5_reag_used": "TsOH, in DMF, at ambient temperature, followed by aqueous workup"
+    },
+    {
+      "id": "NL_USPTO_035_US05719152",
+      "track": "Track_2_USPTO_Cond_NL",
+      "top1": 1,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "O=C(O)CC1CCc2cc(Br)cc3[nH]c(=O)c(=O)n1c23",
+      "l5_reag_used": "氢氧化钠, in tetrahydrofuran/甲醇, at room temperature"
+    },
+    {
+      "id": "NL_USPTO_036_US20100280024A1",
+      "track": "Track_2_USPTO_Cond_NL",
+      "top1": 1,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "COCCOC1CCN(C(=O)OC(C)(C)C)CC1",
+      "l5_reag_used": "NaH (60% dispersion), in N,N-dimethylformamide, at ambient temperature"
+    },
+    {
+      "id": "NL_USPTO_037_US20100210641A1",
+      "track": "Track_2_USPTO_Cond_NL",
+      "top1": 1,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "Fc1ccc(-c2cc(-c3cnc4cc(-c5cccc(OCCCN6CCCCC6)c5)ccn34)ccn2)cc1",
+      "l5_reag_used": "aqueous HCl and potassium carbonate, in DMF/二氯甲烷, at -78 °C (ice/dry-ice bath)"
+    },
+    {
+      "id": "NL_USPTO_038_US20050054851A1",
+      "track": "Track_2_USPTO_Cond_NL",
+      "top1": 1,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "CC(C)(C)Cn1c(Cn2cnc([N+](=O)[O-])n2)cc2cnc(C#N)nc21",
+      "l5_reag_used": "碳酸钾, in DMSO/water, at reflux"
+    },
+    {
+      "id": "NL_USPTO_039_US06355642B1",
+      "track": "Track_2_USPTO_Cond_NL",
+      "top1": 1,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "O=C1Nc2cccc3c2C1(CCCCN1CCC(O)(c2ccc(Cl)cc2)CC1)CCC3",
+      "l5_reag_used": "K2CO3, in N,N-dimethylformamide, at room temperature, followed by aqueous workup"
+    },
+    {
+      "id": "NL_USPTO_040_US20020002309A1",
+      "track": "Track_2_USPTO_Cond_NL",
+      "top1": 0,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "CSc1cc(C(F)(F)F)ccc1C(=O)NC(C)C1CC1",
+      "l5_reag_used": "NaOMe, in 甲苯, at reflux"
+    },
+    {
+      "id": "NL_USPTO_041_US20040087789A1",
+      "track": "Track_2_USPTO_Cond_NL",
+      "top1": 0,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "Nc1ncc(C#Cc2ccc(Cl)cc2)c(Sc2ccc(O)cc2)n1",
+      "l5_reag_used": "氢化钠, in tetrahydrofuran, at reflux"
+    },
+    {
+      "id": "NL_USPTO_042_US20100056524A1",
+      "track": "Track_2_USPTO_Cond_NL",
+      "top1": 1,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "O=[N+]([O-])c1cnn(CCN2CCOCC2)c1",
+      "l5_reag_used": "在乙醇溶剂中，加入hydrochloric acid与potassium hydroxide，于 80 °C 加热搅拌"
+    },
+    {
+      "id": "NL_USPTO_043_US20080207685A1",
+      "track": "Track_2_USPTO_Cond_NL",
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "pred_top1": "COC(=O)C(C)NC(=O)c1ccc(C(F)(F)F)cc1",
+      "l5_reag_used": "以N,N-dimethylformamide为催化剂，加入(COCl)2，室温搅拌反应，随后经水溶液淬灭后处理"
+    },
+    {
+      "id": "NL_USPTO_044_US20030144507A1",
+      "track": "Track_2_USPTO_Cond_NL",
+      "top1": 0,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "Cc1ccc(S(=O)(=O)Nc2ccc3c(c2)CCNC3)cc1",
+      "l5_reag_used": "m-CPBA, in 氯仿, at room temperature"
+    },
+    {
+      "id": "NL_USPTO_045_US04453972",
+      "track": "Track_2_USPTO_Cond_NL",
+      "top1": 1,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "CSc1cc(Cl)c(Oc2cc(C)nc(F)c2)cc1Cl",
+      "l5_reag_used": "K2CO3, in N,N-dimethylformamide, at room temperature"
+    },
+    {
+      "id": "NL_USPTO_046_US20160009666A1",
+      "track": "Track_2_USPTO_Cond_NL",
+      "top1": 1,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "CC(C)(C)OC(=O)c1ccc(CNc2nc(Nc3cc(Cl)cc(Cl)c3)n[nH]2)cc1",
+      "l5_reag_used": "在MeOH溶剂中，加入硼氢化钠，室温搅拌反应"
+    },
+    {
+      "id": "NL_USPTO_047_US20110224155A1",
+      "track": "Track_2_USPTO_Cond_NL",
+      "top1": 1,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "NC1=NS(=O)(=O)NC2=C1CCC2",
+      "l5_reag_used": "在ethanol溶剂中，加入conc. HCl与sodium hydroxide，室温搅拌反应"
+    },
+    {
+      "id": "NL_USPTO_048_US05998415",
+      "track": "Track_2_USPTO_Cond_NL",
+      "top1": 1,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "CC(c1ccccc1)N1CCNCC1=O",
+      "l5_reag_used": "在DCM溶剂中，加入TFA，室温搅拌反应"
+    },
+    {
+      "id": "NL_USPTO_049_US20070155779A1",
+      "track": "Track_2_USPTO_Cond_NL",
+      "top1": 1,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "Cn1cc(-c2ccncc2)c(-c2ccc(OCc3nc4ccccc4s3)cc2)n1",
+      "l5_reag_used": "aqueous medium and 碳酸铯, in DMF, at room temperature"
+    },
+    {
+      "id": "NL_USPTO_050_US20130203718A1",
+      "track": "Track_2_USPTO_Cond_NL",
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "pred_top1": "CC12CCC3C(CCC4CC(=O)CCC43C)C1CCC2=O",
+      "l5_reag_used": "在乙酸和aqueous medium溶剂中，以锌粉为催化剂，加入碳酸氢钠溶液，常温反应"
+    },
+    {
+      "id": "NL_USPTO_051_US20130102609A1",
+      "track": "Track_2_USPTO_Cond_NL",
+      "top1": 1,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "CC(C)(C)OC(=O)COc1ccc(C=O)cc1Br",
+      "l5_reag_used": "cesium carbonate, in N,N-dimethylformamide, at ambient temperature"
+    },
+    {
+      "id": "NL_USPTO_052_US20090023918A1",
+      "track": "Track_2_USPTO_Cond_NL",
+      "top1": 1,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "CCOC(=O)c1ccc(N2CCOCC2=O)cc1",
+      "l5_reag_used": "在四氢呋喃溶剂中，加入hydrochloric acid与氢化钠，常温反应"
+    },
+    {
+      "id": "NL_USPTO_053_US03995052",
+      "track": "Track_2_USPTO_Cond_NL",
+      "top1": 0,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "COC(=O)CC1(C)OCCc2cc3ccccc3cc21",
+      "l5_reag_used": "sodium hydroxide, in methanol/H2O workup, at ambient temperature"
+    },
+    {
+      "id": "NL_USPTO_054_US20100120798A1",
+      "track": "Track_2_USPTO_Cond_NL",
+      "top1": 1,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "Cn1cc(-c2cccc(C3(CN=C(c4ccccc4)c4ccccc4)CCN(C(=O)OC(C)(C)C)CC3)c2)cn1",
+      "l5_reag_used": "在二氯甲烷溶剂中，加入对甲苯磺酸，常温反应"
+    },
+    {
+      "id": "NL_USPTO_055_US05891901",
+      "track": "Track_2_USPTO_Cond_NL",
+      "top1": 1,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "CSc1ccc2ccn(C)c2c1",
+      "l5_reag_used": "NaH (60% dispersion), in N,N-dimethylformamide, at room temperature"
+    },
+    {
+      "id": "NL_USPTO_056_US04560447",
+      "track": "Track_2_USPTO_Cond_NL",
+      "top1": 1,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "COC(=O)C(c1ccccc1)C(C)C",
+      "l5_reag_used": "在N,N-dimethylformamide溶剂中，加入ammonium chloride，低温(-78 °C)搅拌"
+    },
+    {
+      "id": "NL_USPTO_057_US20090239847A1",
+      "track": "Track_2_USPTO_Cond_NL",
+      "top1": 1,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "Cc1ccc(S(=O)(=O)N2CCOCC2)cc1-c1cnc(N)c(C(=O)C2CC2)n1",
+      "l5_reag_used": "aqueous HCl, in 四氢呋喃, at room temperature"
+    },
+    {
+      "id": "NL_USPTO_058_US04636517",
+      "track": "Track_2_USPTO_Cond_NL",
+      "top1": 0,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "Cc1ccccc1SC1=NOCC1N1C(=O)c2ccccc2C1=O",
+      "l5_reag_used": "在三乙胺溶剂中，加入乙醇，常温反应"
+    },
+    {
+      "id": "NL_USPTO_059_US20110245287A1",
+      "track": "Track_2_USPTO_Cond_NL",
+      "top1": 1,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "C#CCOCCOCCO",
+      "l5_reag_used": "乙酸乙酯 and NaH (60% dispersion), in tetrahydrofuran, at ambient temperature"
+    },
+    {
+      "id": "NL_USPTO_060_US05744479",
+      "track": "Track_2_USPTO_Cond_NL",
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "pred_top1": "COc1ccc(-c2sc3c(c2CNCCc2ccccc2)c(=O)c(-c2cnco2)cn3Cc2ccccc2F)cc1",
+      "l5_reag_used": "Hunig's base, in DMF, under heating (80 °C)"
+    },
+    {
+      "id": "NL_USPTO_061_US20060234974A1",
+      "track": "Track_2_USPTO_Cond_NL",
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "pred_top1": "C=Cc1nc(Cl)nc2ncn(Cc3ccccc3)c12",
+      "l5_reag_used": "ammonium chloride, in THF, at reflux"
+    },
+    {
+      "id": "NL_USPTO_062_US20150239900A1",
+      "track": "Track_2_USPTO_Cond_NL",
+      "top1": 1,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "CN(C)CC1CN(c2ncnc3cc(Cl)c(-c4ccc(Cl)cc4)cc23)CCN1",
+      "l5_reag_used": "二异丙基乙胺, in 二氧六环, under heating (80 °C)"
+    },
+    {
+      "id": "NL_USPTO_063_US20040142996A1",
+      "track": "Track_2_USPTO_Cond_NL",
+      "top1": 1,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "O=C1c2ccccc2C(=O)N1CCCC(O)CO",
+      "l5_reag_used": "在THF溶剂中，加入氯化氢气体，室温搅拌反应"
+    },
+    {
+      "id": "NL_USPTO_064_US20090298826A1",
+      "track": "Track_2_USPTO_Cond_NL",
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "pred_top1": "O=c1oc2cc(O)c(F)cc2c2ccc([N+](=O)[O-])cc12",
+      "l5_reag_used": "在DMF和MeOH溶剂中，以钯碳催化剂为催化剂，于 80 °C 加热搅拌，随后经水溶液淬灭后处理"
+    },
+    {
+      "id": "NL_USPTO_065_US20040034064A1",
+      "track": "Track_2_USPTO_Cond_NL",
+      "top1": 0,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "Nc1c([N+](=O)[O-])ccc[n+]1Cc1ccc(Br)cc1",
+      "l5_reag_used": "sodium hydride, in DMF, at ambient temperature"
+    },
+    {
+      "id": "NL_USPTO_066_US05843942",
+      "track": "Track_2_USPTO_Cond_NL",
+      "top1": 1,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "C=CCOc1nc(N(CC)Cc2cc(Br)ccc2OCc2ccccc2)ccc1C(=O)OC(C)(C)C",
+      "l5_reag_used": "在toluene溶剂中，加入乙酸乙酯，常温反应"
+    },
+    {
+      "id": "NL_USPTO_067_US04129568",
+      "track": "Track_2_USPTO_Cond_NL",
+      "top1": 1,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "COC(=O)c1ccccc1C1CC(c2ccccc2)=NO1",
+      "l5_reag_used": "在Et2O溶剂中，加入N,N-diisopropylethylamine，常温反应"
+    },
+    {
+      "id": "NL_USPTO_068_US20090131467A1",
+      "track": "Track_2_USPTO_Cond_NL",
+      "top1": 1,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "O=C(Cc1cccc(C(F)(F)F)c1)c1c(O)c2cccnc2n(-c2ccccc2)c1=O",
+      "l5_reag_used": "在DMF溶剂中，加入NaH (60% dispersion)，常温反应"
+    },
+    {
+      "id": "NL_USPTO_069_US20070219210A1",
+      "track": "Track_2_USPTO_Cond_NL",
+      "top1": 1,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "CCSc1nnc(-n2nc(C(=O)O)cc2-c2ccccn2)s1",
+      "l5_reag_used": "aqueous HCl and aqueous NaOH, in 四氢呋喃/甲醇, at room temperature"
+    },
+    {
+      "id": "NL_USPTO_070_US20100216860A1",
+      "track": "Track_2_USPTO_Cond_NL",
+      "top1": 0,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "CC(C)(C)OC(=O)N(Cc1cccc(Cn2nc(NS(=O)(=O)c3ccc(Cl)s3)c3c(C(C)(C)O)cccc32)c1)C(C)(C)C",
+      "l5_reag_used": "在tetrahydrofuran和conc. HCl溶剂中，加入1,4-dioxane，常温反应"
+    },
+    {
+      "id": "NL_USPTO_071_US04622339",
+      "track": "Track_2_USPTO_Cond_NL",
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "pred_top1": "COC(=O)C=CCCCC1C2CCC(C2)C1C=O",
+      "l5_reag_used": "在MeOH溶剂中，以palladium on carbon为催化剂，低温(-78 °C)搅拌"
+    },
+    {
+      "id": "NL_USPTO_072_US20110275797A1",
+      "track": "Track_2_USPTO_Cond_NL",
+      "top1": 1,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "COC(=O)c1ccc(-c2ccco2)cc1N",
+      "l5_reag_used": "乙醇 and 饱和氯化铵 with catalytic 还原铁粉, in 水溶液, at -78 °C (ice/dry-ice bath)"
+    },
+    {
+      "id": "BLIND_GOLD_1",
+      "track": "Track_3_BlindGold_Cond",
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "pred_top1": "CN",
+      "l5_reag_used": "Base"
+    },
+    {
+      "id": "BLIND_GOLD_2",
+      "track": "Track_3_BlindGold_Cond",
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "pred_top1": "O=[N+]([O-])c1cc(-n2cccc2)cc([N+](=O)[O-])c1",
+      "l5_reag_used": "Polar solvent (e.g., water, ethanol)"
+    },
+    {
+      "id": "BLIND_GOLD_3",
+      "track": "Track_3_BlindGold_Cond",
+      "top1": 1,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "COC(=O)C1CCCC1=O",
+      "l5_reag_used": "Base"
+    },
+    {
+      "id": "BLIND_GOLD_4",
+      "track": "Track_3_BlindGold_Cond",
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "pred_top1": "C=CCCC(C)C",
+      "l5_reag_used": "hv"
+    },
+    {
+      "id": "BLIND_GOLD_5",
+      "track": "Track_3_BlindGold_Cond",
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "pred_top1": "O=C(Cc1ccccc1)c1ccccc1",
+      "l5_reag_used": "Reagents in reactants_smiles"
+    },
+    {
+      "id": "BLIND_GOLD_6",
+      "track": "Track_3_BlindGold_Cond",
+      "top1": 1,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "C=C(C)CC(O)c1ccccc1",
+      "l5_reag_used": "Lewis Acid"
+    },
+    {
+      "id": "BLIND_GOLD_7",
+      "track": "Track_3_BlindGold_Cond",
+      "top1": 1,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "CC(C)(C)C1=NOC(c2ccccc2)C1c1ccccc1",
+      "l5_reag_used": "Heat"
+    },
+    {
+      "id": "BLIND_GOLD_8",
+      "track": "Track_3_BlindGold_Cond",
+      "top1": 1,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "BrCc1ccccc1",
+      "l5_reag_used": "Heat or Light, Non-polar solvent (e.g. CCl4)"
+    },
+    {
+      "id": "BLIND_GOLD_9",
+      "track": "Track_3_BlindGold_Cond",
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "pred_top1": "CC(=O)CCOC(c1ccccc1)c1ccccc1",
+      "l5_reag_used": "NBS"
+    },
+    {
+      "id": "BLIND_GOLD_10",
+      "track": "Track_3_BlindGold_Cond",
+      "top1": 1,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "CCC(C)OC(=O)C(Cl)(Cl)Cl",
+      "l5_reag_used": "Ph3P, CCOC(=O)N=NC(=O)OCC"
+    },
+    {
+      "id": "BLIND_GOLD_11",
+      "track": "Track_3_BlindGold_Cond",
+      "top1": 0,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "CCOC(=O)C(=Cc1ccccc1)P(=O)(OCC(F)(F)F)OCC(F)(F)F",
+      "l5_reag_used": "Reagents in reactants_smiles"
+    },
+    {
+      "id": "BLIND_GOLD_12",
+      "track": "Track_3_BlindGold_Cond",
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "pred_top1": "CC(C)OCCCB(O)O",
+      "l5_reag_used": "1. n-BuLi; 2. H2O"
+    },
+    {
+      "id": "BLIND_GOLD_13",
+      "track": "Track_3_BlindGold_Cond",
+      "top1": 1,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "CC(C)=CC(C)(C)NC=O",
+      "l5_reag_used": "None"
+    },
+    {
+      "id": "BLIND_GOLD_14",
+      "track": "Track_3_BlindGold_Cond",
+      "top1": 0,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "CCC=C(C)C",
+      "l5_reag_used": "Heat"
+    },
+    {
+      "id": "BLIND_GOLD_15",
+      "track": "Track_3_BlindGold_Cond",
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "pred_top1": "CCCCN1CC(Cc2ccccc2)OC1=O",
+      "l5_reag_used": "Base (e.g., :N(i-Pr)2 as shown in mechanism), Chiral Auxiliary X = Bn (as in mechanism), i-Pr, Ph. Aldehyde R3 = Me (as in mechanism example)"
+    },
+    {
+      "id": "BLIND_GOLD_16",
+      "track": "Track_3_BlindGold_Cond",
+      "top1": 1,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "CCCCOC(C)CC",
+      "l5_reag_used": "Reagents in reactants_smiles"
+    },
+    {
+      "id": "BLIND_GOLD_17",
+      "track": "Track_3_BlindGold_Cond",
+      "top1": 1,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "COC(=O)C1C2C=CC(C2)C1C(=O)OC",
+      "l5_reag_used": "Heat"
+    },
+    {
+      "id": "BLIND_GOLD_18",
+      "track": "Track_3_BlindGold_Cond",
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "pred_top1": "Cn1cc(-c2ccccc2)cn1",
+      "l5_reag_used": "OsO4 (cat.), Chiral Ligand (L)"
+    },
+    {
+      "id": "BLIND_GOLD_19",
+      "track": "Track_3_BlindGold_Cond",
+      "top1": 1,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "c1ccc2[nH]ccc2c1",
+      "l5_reag_used": "[H]"
+    },
+    {
+      "id": "BLIND_GOLD_20",
+      "track": "Track_3_BlindGold_Cond",
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "pred_top1": "C=CC(=O)OC(C)CC",
+      "l5_reag_used": "heat"
+    },
+    {
+      "id": "BLIND_GOLD_21",
+      "track": "Track_3_BlindGold_Cond",
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "pred_top1": "CCC(CC)(CC=O)[Si](C)(C)C",
+      "l5_reag_used": "t-BuO-"
+    },
+    {
+      "id": "BLIND_GOLD_22",
+      "track": "Track_3_BlindGold_Cond",
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "pred_top1": "CC(=CCC1CCC(=O)C1)[Si](C)(C)C",
+      "l5_reag_used": "TiCl4"
+    },
+    {
+      "id": "BLIND_GOLD_23",
+      "track": "Track_3_BlindGold_Cond",
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "pred_top1": "Cc1ccc(C(=O)O)cc1",
+      "l5_reag_used": "SmI2, HMPA"
+    },
+    {
+      "id": "BLIND_GOLD_24",
+      "track": "Track_3_BlindGold_Cond",
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "pred_top1": "c1ccc(CCc2ccccc2)cc1",
+      "l5_reag_used": "Zn/Cu couple"
+    },
+    {
+      "id": "BLIND_GOLD_25",
+      "track": "Track_3_BlindGold_Cond",
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "pred_top1": "CC(C)C1CC(=O)CC1=O",
+      "l5_reag_used": "hv, Base"
+    },
+    {
+      "id": "BLIND_GOLD_26",
+      "track": "Track_3_BlindGold_Cond",
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "pred_top1": "CC=CC(=O)OC",
+      "l5_reag_used": "[Li+].[Cl-]"
+    },
+    {
+      "id": "BLIND_GOLD_27",
+      "track": "Track_3_BlindGold_Cond",
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "pred_top1": "C=C(c1ccccc1)c1ccccc1",
+      "l5_reag_used": "Base (e.g., LDA)"
+    },
+    {
+      "id": "BLIND_GOLD_28",
+      "track": "Track_3_BlindGold_Cond",
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "pred_top1": "O=C=CBr",
+      "l5_reag_used": "1. Zn dust; 2. Aqueous workup"
+    },
+    {
+      "id": "BLIND_GOLD_29",
+      "track": "Track_3_BlindGold_Cond",
+      "top1": 1,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "CON(C)C",
+      "l5_reag_used": "Heat"
+    },
+    {
+      "id": "BLIND_GOLD_30",
+      "track": "Track_3_BlindGold_Cond",
+      "top1": 1,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "CCOC(=O)C=Cc1ccccc1",
+      "l5_reag_used": "Base"
+    },
+    {
+      "id": "BLIND_GOLD_31",
+      "track": "Track_3_BlindGold_Cond",
+      "top1": 1,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "CCC1(CC)OC1c1ccccc1",
+      "l5_reag_used": "[Li+].CC(C)[N-]C(C)C"
+    },
+    {
+      "id": "BLIND_GOLD_32",
+      "track": "Track_3_BlindGold_Cond",
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "pred_top1": "O=S1(=O)CCCCC1S",
+      "l5_reag_used": "Strong base (e.g., t-BuOK)"
+    },
+    {
+      "id": "BLIND_GOLD_33",
+      "track": "Track_3_BlindGold_Cond",
+      "top1": 0,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "O=C(O)C(c1ccccc1)C(F)c1ccccc1",
+      "l5_reag_used": "LiCl, DMF (polar aprotic solvent)"
+    },
+    {
+      "id": "BLIND_GOLD_34",
+      "track": "Track_3_BlindGold_Cond",
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "pred_top1": "CCOC(=O)CC1=C(C(=O)OCC)C(c2ccccc2)C(C(=O)OCC)=C(N)N1",
+      "l5_reag_used": "acid"
+    },
+    {
+      "id": "BLIND_GOLD_35",
+      "track": "Track_3_BlindGold_Cond",
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "pred_top1": "CC(=O)CCB1CCC(=O)O1",
+      "l5_reag_used": "NaBH4, CeCl3, MeOH"
+    },
+    {
+      "id": "BLIND_GOLD_36",
+      "track": "Track_3_BlindGold_Cond",
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "pred_top1": "CC(=O)CC(C)(C)O",
+      "l5_reag_used": "Base"
+    },
+    {
+      "id": "BLIND_GOLD_37",
+      "track": "Track_3_BlindGold_Cond",
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "pred_top1": "CC(=O)CC(=O)CC(C)(C)C",
+      "l5_reag_used": "hv, Base"
+    },
+    {
+      "id": "BLIND_GOLD_38",
+      "track": "Track_3_BlindGold_Cond",
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "pred_top1": "CCC(C)C(=O)C(=O)C(C)(C)C",
+      "l5_reag_used": "Heat, light, or metal catalyst (e.g., Ag2O)"
+    },
+    {
+      "id": "BLIND_GOLD_39",
+      "track": "Track_3_BlindGold_Cond",
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "pred_top1": "CC=CC(=O)CC(C)=O",
+      "l5_reag_used": "H+ OSO2Me"
+    },
+    {
+      "id": "BLIND_GOLD_40",
+      "track": "Track_3_BlindGold_Cond",
+      "top1": 1,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "C=CCC(C#N)C#N",
+      "l5_reag_used": "Ligand, Base (e.g. NaH)"
+    },
+    {
+      "id": "BLIND_GOLD_41",
+      "track": "Track_3_BlindGold_Cond",
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "pred_top1": "O=C(O)CCCCCCCSSc1ccncc1-c1ccncc1P(c1ccccc1)c1ccccc1",
+      "l5_reag_used": "P(c1ccccc1)(c1ccccc1)c1ccccc1, c1cnccc1SSc1cncccc1"
+    },
+    {
+      "id": "BLIND_GOLD_42",
+      "track": "Track_3_BlindGold_Cond",
+      "top1": 0,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "CC(C)(C)[N+]1(OC([O-])(OC(=O)C(F)(F)F)C(F)(F)F)CCCCC1",
+      "l5_reag_used": "TFAA"
+    },
+    {
+      "id": "BLIND_GOLD_43",
+      "track": "Track_3_BlindGold_Cond",
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "pred_top1": "CC(C)=O",
+      "l5_reag_used": "Acid"
+    },
+    {
+      "id": "BLIND_GOLD_44",
+      "track": "Track_3_BlindGold_Cond",
+      "top1": 1,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "CC12CCCC(O)C1O2",
+      "l5_reag_used": "Acid-catalyzed"
+    },
+    {
+      "id": "BLIND_GOLD_45",
+      "track": "Track_3_BlindGold_Cond",
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "pred_top1": "CC(C)CCCN",
+      "l5_reag_used": "Heat or hv"
+    },
+    {
+      "id": "BLIND_GOLD_46",
+      "track": "Track_3_BlindGold_Cond",
+      "top1": 1,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "CC1(C)COCCC1=O",
+      "l5_reag_used": "Me2AlCl"
+    },
+    {
+      "id": "BLIND_GOLD_47",
+      "track": "Track_3_BlindGold_Cond",
+      "top1": 1,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "CCC(C)N=C=O",
+      "l5_reag_used": "Heat"
+    },
+    {
+      "id": "BLIND_GOLD_48",
+      "track": "Track_3_BlindGold_Cond",
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "pred_top1": "CC1(C)C2CC(ON)CC1C2",
+      "l5_reag_used": "hv (light)"
+    }
+  ]
+}
