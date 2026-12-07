@@ -1,0 +1,104 @@
+{
+  "elapsed_s": 85.5,
+  "leak_audit": {
+    "skipped_tier2_or_tier3_overlap": 213,
+    "tier2_overlap_final": 0,
+    "tier3_overlap_final": 0
+  },
+  "domain_counts": {
+    "fukuyama": 113,
+    "uspto": 80,
+    "human": 75,
+    "ome": 75,
+    "synepd": 75
+  },
+  "family_counts": {
+    "nucleophilic_addition": 209,
+    "nucleophilic_substitution": 47,
+    "cross_coupling_organometallic": 12,
+    "acyl_substitution_condensation": 4,
+    "elimination_dehydration": 13,
+    "redox_oxidation_reduction": 12,
+    "reductive_amination": 100,
+    "deprotection_hydrolysis": 13,
+    "cyclization_pericyclic": 7,
+    "rearrangement_isomerization": 1
+  },
+  "oof_cv_baseline": {
+    "n": 418,
+    "top1": 276,
+    "top1_pct": 66.03,
+    "top4": 308,
+    "top4_pct": 73.68,
+    "pool": 312,
+    "hard_neg_promoted_to_top1": 0,
+    "top1_ece": 0.0429,
+    "top1_brier": 0.181
+  },
+  "oof_cv_global": {
+    "n": 418,
+    "top1": 276,
+    "top1_pct": 66.03,
+    "top4": 308,
+    "top4_pct": 73.68,
+    "pool": 312,
+    "hard_neg_promoted_to_top1": 0,
+    "top1_ece": 0.0376,
+    "top1_brier": 0.1813
+  },
+  "oof_cv_variants": {
+    "global_only": {
+      "n": 418,
+      "top1": 276,
+      "top1_pct": 66.03,
+      "top4": 308,
+      "top4_pct": 73.68,
+      "pool": 312,
+      "hard_neg_promoted_to_top1": 0,
+      "top1_ece": 0.0376,
+      "top1_brier": 0.1813
+    },
+    "hier_cal_only": {
+      "n": 418,
+      "top1": 276,
+      "top1_pct": 66.03,
+      "top4": 308,
+      "top4_pct": 73.68,
+      "pool": 312,
+      "hard_neg_promoted_to_top1": 0,
+      "top1_ece": 0.0478,
+      "top1_brier": 0.1818
+    },
+    "hier_full": {
+      "n": 418,
+      "top1": 276,
+      "top1_pct": 66.03,
+      "top4": 308,
+      "top4_pct": 73.68,
+      "pool": 312,
+      "hard_neg_promoted_to_top1": 0,
+      "top1_ece": 0.0478,
+      "top1_brier": 0.1818
+    }
+  },
+  "chosen_variant": "global_only",
+  "feature_weights_global": {
+    "base_l6_z": 0.0,
+    "base_l6_gap_to_best": 0.0,
+    "plaus_prob": -0.00548,
+    "l5_prob": -0.00097,
+    "l5_vote_frac": -0.00133,
+    "is_consensus": -0.00224,
+    "is_astar_unfolded": 0.00129,
+    "is_macro_only": -0.00084,
+    "is_fuk_rc": 0.0,
+    "is_tpl_supp": -0.0,
+    "bu_rank_inv": -0.00149,
+    "mech_rxn_prob": -0.00138,
+    "mech_rc_cons": -0.0003,
+    "mech_data_prior": -0.00073,
+    "mech_composite": -0.00202,
+    "det_flag_pen": 0.00079
+  },
+  "family_params_summary": {}
+}

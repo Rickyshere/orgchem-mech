@@ -1,0 +1,510 @@
+{
+  "tag": "alias_probe10",
+  "suites": [
+    "fukuyama120_with_cond"
+  ],
+  "cond_mode": "deterministic",
+  "beam_search_only": true,
+  "overall": {
+    "n": 10,
+    "produced": 9,
+    "pool_hit": 0,
+    "pool_hit_pct": 0.0,
+    "top4": 0,
+    "top4_pct": 0.0,
+    "top1": 0,
+    "top1_pct": 0.0,
+    "mech_gate": 9,
+    "mech_gate_pct": 90.0,
+    "mech_plausibility_top1_hit_mean": 0.0,
+    "mech_plausibility_top1_miss_mean": 0.3842,
+    "mech_plausibility_auroc": 0.5,
+    "top1_calibrated_ece": 0.3842,
+    "top1_brier_score": 0.1682,
+    "outcomes": {
+      "joint_success": 0,
+      "mech_gate_false_reject": 0,
+      "top1_rank_error_in_top4": 0,
+      "rank_error_outside_top4": 0,
+      "pool_miss_cond_error": 0,
+      "pool_miss_generation_gap": 10
+    },
+    "elapsed_s": 46.9
+  },
+  "by_family": {
+    "reductive_amination": {
+      "n": 0,
+      "produced": 0,
+      "pool_hit": 0,
+      "top4": 0,
+      "top1": 0,
+      "mech_gate": 0,
+      "outcomes": {
+        "joint_success": 0,
+        "mech_gate_false_reject": 0,
+        "top1_rank_error_in_top4": 0,
+        "rank_error_outside_top4": 0,
+        "pool_miss_cond_error": 0,
+        "pool_miss_generation_gap": 0
+      },
+      "pool_hit_pct": 0.0,
+      "top4_pct": 0.0,
+      "top1_pct": 0.0,
+      "mech_gate_pct": 0.0
+    },
+    "thiol_thio_reaction": {
+      "n": 1,
+      "produced": 1,
+      "pool_hit": 0,
+      "top4": 0,
+      "top1": 0,
+      "mech_gate": 1,
+      "outcomes": {
+        "joint_success": 0,
+        "mech_gate_false_reject": 0,
+        "top1_rank_error_in_top4": 0,
+        "rank_error_outside_top4": 0,
+        "pool_miss_cond_error": 0,
+        "pool_miss_generation_gap": 1
+      },
+      "pool_hit_pct": 0.0,
+      "top4_pct": 0.0,
+      "top1_pct": 0.0,
+      "mech_gate_pct": 100.0
+    },
+    "deprotection_hydrolysis": {
+      "n": 0,
+      "produced": 0,
+      "pool_hit": 0,
+      "top4": 0,
+      "top1": 0,
+      "mech_gate": 0,
+      "outcomes": {
+        "joint_success": 0,
+        "mech_gate_false_reject": 0,
+        "top1_rank_error_in_top4": 0,
+        "rank_error_outside_top4": 0,
+        "pool_miss_cond_error": 0,
+        "pool_miss_generation_gap": 0
+      },
+      "pool_hit_pct": 0.0,
+      "top4_pct": 0.0,
+      "top1_pct": 0.0,
+      "mech_gate_pct": 0.0
+    },
+    "cross_coupling_organometallic": {
+      "n": 1,
+      "produced": 1,
+      "pool_hit": 0,
+      "top4": 0,
+      "top1": 0,
+      "mech_gate": 1,
+      "outcomes": {
+        "joint_success": 0,
+        "mech_gate_false_reject": 0,
+        "top1_rank_error_in_top4": 0,
+        "rank_error_outside_top4": 0,
+        "pool_miss_cond_error": 0,
+        "pool_miss_generation_gap": 1
+      },
+      "pool_hit_pct": 0.0,
+      "top4_pct": 0.0,
+      "top1_pct": 0.0,
+      "mech_gate_pct": 100.0
+    },
+    "multistep_tandem": {
+      "n": 7,
+      "produced": 6,
+      "pool_hit": 0,
+      "top4": 0,
+      "top1": 0,
+      "mech_gate": 6,
+      "outcomes": {
+        "joint_success": 0,
+        "mech_gate_false_reject": 0,
+        "top1_rank_error_in_top4": 0,
+        "rank_error_outside_top4": 0,
+        "pool_miss_cond_error": 0,
+        "pool_miss_generation_gap": 7
+      },
+      "pool_hit_pct": 0.0,
+      "top4_pct": 0.0,
+      "top1_pct": 0.0,
+      "mech_gate_pct": 85.71
+    },
+    "acyl_substitution_condensation": {
+      "n": 0,
+      "produced": 0,
+      "pool_hit": 0,
+      "top4": 0,
+      "top1": 0,
+      "mech_gate": 0,
+      "outcomes": {
+        "joint_success": 0,
+        "mech_gate_false_reject": 0,
+        "top1_rank_error_in_top4": 0,
+        "rank_error_outside_top4": 0,
+        "pool_miss_cond_error": 0,
+        "pool_miss_generation_gap": 0
+      },
+      "pool_hit_pct": 0.0,
+      "top4_pct": 0.0,
+      "top1_pct": 0.0,
+      "mech_gate_pct": 0.0
+    },
+    "nucleophilic_substitution": {
+      "n": 0,
+      "produced": 0,
+      "pool_hit": 0,
+      "top4": 0,
+      "top1": 0,
+      "mech_gate": 0,
+      "outcomes": {
+        "joint_success": 0,
+        "mech_gate_false_reject": 0,
+        "top1_rank_error_in_top4": 0,
+        "rank_error_outside_top4": 0,
+        "pool_miss_cond_error": 0,
+        "pool_miss_generation_gap": 0
+      },
+      "pool_hit_pct": 0.0,
+      "top4_pct": 0.0,
+      "top1_pct": 0.0,
+      "mech_gate_pct": 0.0
+    },
+    "nucleophilic_addition": {
+      "n": 0,
+      "produced": 0,
+      "pool_hit": 0,
+      "top4": 0,
+      "top1": 0,
+      "mech_gate": 0,
+      "outcomes": {
+        "joint_success": 0,
+        "mech_gate_false_reject": 0,
+        "top1_rank_error_in_top4": 0,
+        "rank_error_outside_top4": 0,
+        "pool_miss_cond_error": 0,
+        "pool_miss_generation_gap": 0
+      },
+      "pool_hit_pct": 0.0,
+      "top4_pct": 0.0,
+      "top1_pct": 0.0,
+      "mech_gate_pct": 0.0
+    },
+    "elimination_dehydration": {
+      "n": 0,
+      "produced": 0,
+      "pool_hit": 0,
+      "top4": 0,
+      "top1": 0,
+      "mech_gate": 0,
+      "outcomes": {
+        "joint_success": 0,
+        "mech_gate_false_reject": 0,
+        "top1_rank_error_in_top4": 0,
+        "rank_error_outside_top4": 0,
+        "pool_miss_cond_error": 0,
+        "pool_miss_generation_gap": 0
+      },
+      "pool_hit_pct": 0.0,
+      "top4_pct": 0.0,
+      "top1_pct": 0.0,
+      "mech_gate_pct": 0.0
+    },
+    "cyclization_pericyclic": {
+      "n": 1,
+      "produced": 1,
+      "pool_hit": 0,
+      "top4": 0,
+      "top1": 0,
+      "mech_gate": 1,
+      "outcomes": {
+        "joint_success": 0,
+        "mech_gate_false_reject": 0,
+        "top1_rank_error_in_top4": 0,
+        "rank_error_outside_top4": 0,
+        "pool_miss_cond_error": 0,
+        "pool_miss_generation_gap": 1
+      },
+      "pool_hit_pct": 0.0,
+      "top4_pct": 0.0,
+      "top1_pct": 0.0,
+      "mech_gate_pct": 100.0
+    },
+    "rearrangement_isomerization": {
+      "n": 0,
+      "produced": 0,
+      "pool_hit": 0,
+      "top4": 0,
+      "top1": 0,
+      "mech_gate": 0,
+      "outcomes": {
+        "joint_success": 0,
+        "mech_gate_false_reject": 0,
+        "top1_rank_error_in_top4": 0,
+        "rank_error_outside_top4": 0,
+        "pool_miss_cond_error": 0,
+        "pool_miss_generation_gap": 0
+      },
+      "pool_hit_pct": 0.0,
+      "top4_pct": 0.0,
+      "top1_pct": 0.0,
+      "mech_gate_pct": 0.0
+    },
+    "redox_oxidation_reduction": {
+      "n": 0,
+      "produced": 0,
+      "pool_hit": 0,
+      "top4": 0,
+      "top1": 0,
+      "mech_gate": 0,
+      "outcomes": {
+        "joint_success": 0,
+        "mech_gate_false_reject": 0,
+        "top1_rank_error_in_top4": 0,
+        "rank_error_outside_top4": 0,
+        "pool_miss_cond_error": 0,
+        "pool_miss_generation_gap": 0
+      },
+      "pool_hit_pct": 0.0,
+      "top4_pct": 0.0,
+      "top1_pct": 0.0,
+      "mech_gate_pct": 0.0
+    },
+    "aromatic_substitution": {
+      "n": 0,
+      "produced": 0,
+      "pool_hit": 0,
+      "top4": 0,
+      "top1": 0,
+      "mech_gate": 0,
+      "outcomes": {
+        "joint_success": 0,
+        "mech_gate_false_reject": 0,
+        "top1_rank_error_in_top4": 0,
+        "rank_error_outside_top4": 0,
+        "pool_miss_cond_error": 0,
+        "pool_miss_generation_gap": 0
+      },
+      "pool_hit_pct": 0.0,
+      "top4_pct": 0.0,
+      "top1_pct": 0.0,
+      "mech_gate_pct": 0.0
+    },
+    "other": {
+      "n": 0,
+      "produced": 0,
+      "pool_hit": 0,
+      "top4": 0,
+      "top1": 0,
+      "mech_gate": 0,
+      "outcomes": {
+        "joint_success": 0,
+        "mech_gate_false_reject": 0,
+        "top1_rank_error_in_top4": 0,
+        "rank_error_outside_top4": 0,
+        "pool_miss_cond_error": 0,
+        "pool_miss_generation_gap": 0
+      },
+      "pool_hit_pct": 0.0,
+      "top4_pct": 0.0,
+      "top1_pct": 0.0,
+      "mech_gate_pct": 0.0
+    }
+  },
+  "top_condition_conflicts": [],
+  "top_unparsed_reagent_motifs": [],
+  "samples": [
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_C031",
+      "family": "multistep_tandem",
+      "outcome": "pool_miss_generation_gap",
+      "hit1": false,
+      "hit4": false,
+      "hit_pool": false,
+      "mech_gate": false,
+      "mech_plausibility": 0.0,
+      "calibrated_prob": 0.0,
+      "n_cands": 0,
+      "cond_reasons": [],
+      "conditions": "CC(C)N=C=NC(C)C, benzene, reflux, C1=CCCC=CCC1",
+      "pred_top1": "",
+      "targets": [
+        "c1ccc(C23SC4(c5ccccc5)C5CCC4C2CCC53)cc1"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_C095",
+      "family": "multistep_tandem",
+      "outcome": "pool_miss_generation_gap",
+      "hit1": false,
+      "hit4": false,
+      "hit_pool": false,
+      "mech_gate": true,
+      "mech_plausibility": 0.5314,
+      "calibrated_prob": 0.5314,
+      "n_cands": 1,
+      "cond_reasons": [],
+      "conditions": "TMSOTf, toluene, rt",
+      "pred_top1": "CC1(C)CCC2(C)CC(O)=CC3(C)CC3C12",
+      "targets": [
+        "CC1=C2C(C1)C(O[Si](C)(C)C)CC1(C)CCC(C)(C)C21"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_C023",
+      "family": "multistep_tandem",
+      "outcome": "pool_miss_generation_gap",
+      "hit1": false,
+      "hit4": false,
+      "hit_pool": false,
+      "mech_gate": true,
+      "mech_plausibility": 0.2955,
+      "calibrated_prob": 0.2955,
+      "n_cands": 2,
+      "cond_reasons": [],
+      "conditions": "1) LiI, EtOAc, reflux; 2) Ac2O, 70 to 125 °C",
+      "pred_top1": "COC(=O)C1CCCN1C1(CC(C)CC(=O)C#C[Si](C)(C)C)OC(C)(OC(C)=O)O1",
+      "targets": [
+        "CC1CC(=O)c2cc3n(c2C1)CCC3"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_B109",
+      "family": "cyclization_pericyclic",
+      "outcome": "pool_miss_generation_gap",
+      "hit1": false,
+      "hit4": false,
+      "hit_pool": false,
+      "mech_gate": true,
+      "mech_plausibility": 0.4708,
+      "calibrated_prob": 0.4708,
+      "n_cands": 2,
+      "cond_reasons": [],
+      "conditions": "[Cl][Ru]([Cl])(=[CH]c1ccccc1)([PH](C1CCCCC1)(C1CCCCC1)C1CCCCC1)[PH](C1CCCCC1)(C1CCCCC1)C1CCCCC1; Cl[Ru](Cl)(=Cc1ccccc1)(P(C1CCCCC1)(C1CCCCC1)C1CCCCC1)(P(C1CCCCC1)(C1CCCCC1)C1CCCCC1), CH2Cl2, reflux",
+      "pred_top1": "C=CCCCC1C(O)CCC1C#CC(=O)OC",
+      "targets": [
+        "C=C(C(=O)OC)C1=CCCCC2C(=O)CCC12"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_A073",
+      "family": "multistep_tandem",
+      "outcome": "pool_miss_generation_gap",
+      "hit1": false,
+      "hit4": false,
+      "hit_pool": false,
+      "mech_gate": true,
+      "mech_plausibility": 0.4697,
+      "calibrated_prob": 0.4697,
+      "n_cands": 8,
+      "cond_reasons": [],
+      "conditions": "1) NaH, THF, PhSeCl, 0 °C; 2) aq H2O2, CH2Cl2, rt",
+      "pred_top1": "CC(O)(OO)C1CCCCC1=O",
+      "targets": [
+        "CC(=O)C1=CCCCC1=O"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_B058",
+      "family": "multistep_tandem",
+      "outcome": "pool_miss_generation_gap",
+      "hit1": false,
+      "hit4": false,
+      "hit_pool": false,
+      "mech_gate": true,
+      "mech_plausibility": 0.4957,
+      "calibrated_prob": 0.4957,
+      "n_cands": 8,
+      "cond_reasons": [],
+      "conditions": "1) I2, MeCN-H2O, rt; 2) KOH, DMF, 60 °C; 3) MeI, rt",
+      "pred_top1": "COC(O)(OC)C1CC2C=CC1O2",
+      "targets": [
+        "COC(=O)C1CC2OC1C1OC21"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_A037",
+      "family": "multistep_tandem",
+      "outcome": "pool_miss_generation_gap",
+      "hit1": false,
+      "hit4": false,
+      "hit_pool": false,
+      "mech_gate": true,
+      "mech_plausibility": 0.3967,
+      "calibrated_prob": 0.3967,
+      "n_cands": 8,
+      "cond_reasons": [],
+      "conditions": "1) HCl, NaNO2, H2O, 0 °C; 2) PhNMe2, 0 °C",
+      "pred_top1": "Nc1ccccc1N(O)OC(=O)O",
+      "targets": [
+        "CN(C)c1ccc(N=Nc2ccccc2C(=O)O)cc1"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_B086",
+      "family": "thiol_thio_reaction",
+      "outcome": "pool_miss_generation_gap",
+      "hit1": false,
+      "hit4": false,
+      "hit_pool": false,
+      "mech_gate": true,
+      "mech_plausibility": 0.3717,
+      "calibrated_prob": 0.3717,
+      "n_cands": 8,
+      "cond_reasons": [],
+      "conditions": "1) B2H6, THF; 2) aq NaOH, reflux",
+      "pred_top1": "CC12CCCC=C1CCCC2CS(=O)(=O)O",
+      "targets": [
+        "CC1=CCCCC=CCCC1"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_C084",
+      "family": "multistep_tandem",
+      "outcome": "pool_miss_generation_gap",
+      "hit1": false,
+      "hit4": false,
+      "hit_pool": false,
+      "mech_gate": true,
+      "mech_plausibility": 0.3904,
+      "calibrated_prob": 0.3904,
+      "n_cands": 8,
+      "cond_reasons": [],
+      "conditions": "1) [C-]#[N+]Cc1ccccc1, C#CC(=O)O, MeOH, toluene; 2) reflux",
+      "pred_top1": "C#CC(=O)OC(c1cccn1S(=O)(=O)c1ccccc1[N+](=O)[O-])N(Cc1ccccc1)Cc1ccccc1",
+      "targets": [
+        "O=C(NCc1ccccc1)C1c2ccc(NS(=O)(=O)c3ccccc3[N+](=O)[O-])cc2C(=O)N1Cc1ccccc1"
+      ]
+    },
+    {
+      "suite": "fukuyama120_with_cond",
+      "id": "BLIND_C_B107",
+      "family": "cross_coupling_organometallic",
+      "outcome": "pool_miss_generation_gap",
+      "hit1": false,
+      "hit4": false,
+      "hit_pool": false,
+      "mech_gate": true,
+      "mech_plausibility": 0.4199,
+      "calibrated_prob": 0.4199,
+      "n_cands": 1,
+      "cond_reasons": [],
+      "conditions": "SmI2 (4 eq), THF-HMPA, 0 °C to rt",
+      "pred_top1": "C=CCOCC1(C)CCC[I]2C1(OC)[O][Sm]2([I])[I]",
+      "targets": [
+        "CC1COCC2(C)CCCC12O"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "fukuyama_unsealed_chains": 113,
+  "art_unsealed_chains": 18,
+  "elem_train_steps": 12000,
+  "atom_examples": 299457,
+  "intermediate_examples": 12774,
+  "overlap_skipped": 376,
+  "zero_tier2_tier3_leakage": true
+}

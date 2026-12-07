@@ -1,0 +1,226 @@
+{
+  "tag": "round15_det20",
+  "parser_mode": "deterministic",
+  "intrinsic_json_metrics": {
+    "n": 20,
+    "json_valid_pct": 100.0,
+    "active_reagent_f1_pct": 53.17,
+    "active_reagent_exact_pct": 40.0,
+    "alpb_solvent_acc_pct": 75.0,
+    "switch_macro_f1_pct": 41.45,
+    "reagent_tag_f1_pct": 45.0,
+    "mech_prior_top3_recall_pct": 0.0
+  },
+  "pure_results": {
+    "Track_1_Textbook_NL": {
+      "n": 20,
+      "produced": 20,
+      "top1": 4,
+      "top4": 8,
+      "mech_gate": 20,
+      "joint": 4,
+      "top1_pct": 20.0,
+      "top4_pct": 40.0,
+      "mech_gate_pct": 100.0,
+      "joint_pct": 20.0
+    },
+    "OVERALL": {
+      "n": 20,
+      "produced": 20,
+      "top1": 4,
+      "top1_pct": 20.0,
+      "top4": 8,
+      "top4_pct": 40.0,
+      "mech_gate": 20,
+      "mech_gate_pct": 100.0,
+      "joint": 4,
+      "joint_pct": 20.0,
+      "elapsed_s": 27.7
+    }
+  },
+  "curated_track1_results": null,
+  "curated_t1_vec": [],
+  "significance_vs_baseline": {},
+  "items": [
+    {
+      "id": "NL_TB_01",
+      "track": "Track_1_Textbook_NL",
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "pred_top1": "CC1CCCCC1",
+      "l5_reag_used": "[H][H]"
+    },
+    {
+      "id": "NL_TB_02",
+      "track": "Track_1_Textbook_NL",
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "pred_top1": "CC1(Br)CCCCC1Br",
+      "l5_reag_used": "CC(C)(C)OOC(C)(C)C.Br.BrBr"
+    },
+    {
+      "id": "NL_TB_03",
+      "track": "Track_1_Textbook_NL",
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "pred_top1": "CCC(C)C",
+      "l5_reag_used": "Cl.[H][H]"
+    },
+    {
+      "id": "NL_TB_04",
+      "track": "Track_1_Textbook_NL",
+      "top1": 0,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "CC1(O)CCCCC1",
+      "l5_reag_used": "OO.B"
+    },
+    {
+      "id": "NL_TB_05",
+      "track": "Track_1_Textbook_NL",
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "pred_top1": "CC(=O)C1CCCCC1",
+      "l5_reag_used": ""
+    },
+    {
+      "id": "NL_TB_06",
+      "track": "Track_1_Textbook_NL",
+      "top1": 0,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "BrCC=C1CCCCC1",
+      "l5_reag_used": "BrBr"
+    },
+    {
+      "id": "NL_TB_07",
+      "track": "Track_1_Textbook_NL",
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "pred_top1": "CC(Br)C(C)Br",
+      "l5_reag_used": "BrBr"
+    },
+    {
+      "id": "NL_TB_08",
+      "track": "Track_1_Textbook_NL",
+      "top1": 0,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "C[C+]1CCCCC1",
+      "l5_reag_used": "O=S(=O)(O)O"
+    },
+    {
+      "id": "NL_TB_09",
+      "track": "Track_1_Textbook_NL",
+      "top1": 1,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "CCc1ccccc1",
+      "l5_reag_used": "[H][H]"
+    },
+    {
+      "id": "NL_TB_10",
+      "track": "Track_1_Textbook_NL",
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "pred_top1": "O=S(=O)([O-])O",
+      "l5_reag_used": "O=S(=O)(O)O"
+    },
+    {
+      "id": "NL_TB_11",
+      "track": "Track_1_Textbook_NL",
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "pred_top1": "CC(=O)CC(C)C",
+      "l5_reag_used": "C.O=[O+][O-]"
+    },
+    {
+      "id": "NL_TB_12",
+      "track": "Track_1_Textbook_NL",
+      "top1": 1,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "COC(=O)C1CC2C=CC1C2",
+      "l5_reag_used": ""
+    },
+    {
+      "id": "NL_TB_13",
+      "track": "Track_1_Textbook_NL",
+      "top1": 0,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "CCC(C)O",
+      "l5_reag_used": "[K+].[OH-]"
+    },
+    {
+      "id": "NL_TB_14",
+      "track": "Track_1_Textbook_NL",
+      "top1": 1,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "C=CCC",
+      "l5_reag_used": ""
+    },
+    {
+      "id": "NL_TB_15",
+      "track": "Track_1_Textbook_NL",
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "pred_top1": "C=CCC",
+      "l5_reag_used": ""
+    },
+    {
+      "id": "NL_TB_16",
+      "track": "Track_1_Textbook_NL",
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "pred_top1": "CC(O)Cn1onnc1=S",
+      "l5_reag_used": ""
+    },
+    {
+      "id": "NL_TB_17",
+      "track": "Track_1_Textbook_NL",
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "pred_top1": "CCC=O",
+      "l5_reag_used": ""
+    },
+    {
+      "id": "NL_TB_18",
+      "track": "Track_1_Textbook_NL",
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "pred_top1": "CCCCOCCCC",
+      "l5_reag_used": "C"
+    },
+    {
+      "id": "NL_TB_19",
+      "track": "Track_1_Textbook_NL",
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "pred_top1": "CC(C)C=O",
+      "l5_reag_used": "C"
+    },
+    {
+      "id": "NL_TB_20",
+      "track": "Track_1_Textbook_NL",
+      "top1": 1,
+      "top4": 1,
+      "mech_gate": 1,
+      "pred_top1": "O=Cc1ccccc1",
+      "l5_reag_used": "CC(=O)OI1(OC(C)=O)(OC(C)=O)OC(=O)c2ccccc21"
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 {
   "schema": "orgchem_mech.hf_manifest.v1",
-  "generated_at_unix": 1796067664,
+  "generated_at_unix": 1796636828,
   "files": [
     {
       "filename": "l5_macro_transformer_149m.pt",
@@ -31,6 +31,42 @@
       "size_bytes": 59799987,
       "size_mb": 57.03,
       "sha256": "b8ad446ed0ba2ea96f9dc94d9fb4e1b7fbcce603bfb18d0e1e551f104d1c3a36"
+    },
+    {
+      "filename": "qwen3_4b_cond_lora/adapter_config.json",
+      "size_bytes": 1314,
+      "size_mb": 0.0,
+      "sha256": "203f92bee8b136946c0940d5bf6c36a714d061b98b3551810be1847c02162ba7"
+    },
+    {
+      "filename": "qwen3_4b_cond_lora/adapter_model.safetensors",
+      "size_bytes": 132187888,
+      "size_mb": 126.06,
+      "sha256": "ea8328d8aa295177a84aa622cf840b593b9d4faeb68162bf31f709bc2d82007c"
+    },
+    {
+      "filename": "qwen3_4b_cond_lora/chat_template.jinja",
+      "size_bytes": 4769,
+      "size_mb": 0.0,
+      "sha256": "5c30191b3dadbe48c185f7acc1730437ab20b608259a2ee4fdf0e950c09f5ca4"
+    },
+    {
+      "filename": "qwen3_4b_cond_lora/README.md",
+      "size_bytes": 5286,
+      "size_mb": 0.01,
+      "sha256": "fc4bf564ec38c76ca6a2250b8c59a04b93cdaf93c32288292a4e73da10640d29"
+    },
+    {
+      "filename": "qwen3_4b_cond_lora/tokenizer.json",
+      "size_bytes": 11422818,
+      "size_mb": 10.89,
+      "sha256": "035e84034e240f0aea24a0c034801801d23ac0506250099f017982ec808ac7d3"
+    },
+    {
+      "filename": "qwen3_4b_cond_lora/tokenizer_config.json",
+      "size_bytes": 750,
+      "size_mb": 0.0,
+      "sha256": "7b6f750ff7a9c25ce2ce5214a656b5fe6f3af6fd0b884d7dec340eeeb59b645d"
     }
   ]
 }

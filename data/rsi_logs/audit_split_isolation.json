@@ -1,0 +1,162 @@
+{
+  "tier1_summary": {
+    "l4c_dual_oof_pool": {
+      "exists": true,
+      "n_rows": 1200,
+      "reag_nonempty": 569,
+      "cond_nonempty": 0,
+      "cond_pct": 0.0
+    },
+    "rsi_train_pool_head400": {
+      "exists": true,
+      "n_rows": 400,
+      "reag_nonempty": 17,
+      "cond_nonempty": 0,
+      "cond_pct": 0.0
+    },
+    "jev_10x_oof_pool": {
+      "exists": true,
+      "n_rows": 9925,
+      "reag_nonempty": 3936,
+      "cond_nonempty": 1366,
+      "cond_pct": 13.8
+    },
+    "llm_cond_sft_train": {
+      "exists": true,
+      "n_rows": 3000,
+      "reag_nonempty": 0,
+      "cond_nonempty": 3000,
+      "cond_pct": 100.0
+    },
+    "llm_cond_sft_val": {
+      "exists": true,
+      "n_rows": 250,
+      "reag_nonempty": 0,
+      "cond_nonempty": 250,
+      "cond_pct": 100.0
+    }
+  },
+  "tier2_summary": {
+    "blind_test_300": {
+      "exists": true,
+      "n_rows": 298,
+      "reag_nonempty": 24,
+      "cond_nonempty": 48,
+      "cond_pct": 16.1
+    },
+    "blind_suite_b_human_150": {
+      "exists": true,
+      "n_rows": 150,
+      "reag_nonempty": 31,
+      "cond_nonempty": 0,
+      "cond_pct": 0.0
+    },
+    "blind_suite_c_fukuyama_120": {
+      "exists": true,
+      "n_rows": 120,
+      "reag_nonempty": 26,
+      "cond_nonempty": 0,
+      "cond_pct": 0.0
+    },
+    "blind_suite_c_fukuyama_120_with_cond": {
+      "exists": true,
+      "n_rows": 120,
+      "reag_nonempty": 26,
+      "cond_nonempty": 120,
+      "cond_pct": 100.0
+    },
+    "blind_suite_d_ome_200": {
+      "exists": true,
+      "n_rows": 200,
+      "reag_nonempty": 19,
+      "cond_nonempty": 0,
+      "cond_pct": 0.0
+    },
+    "blind_suite_e_synepd_150": {
+      "exists": true,
+      "n_rows": 150,
+      "reag_nonempty": 0,
+      "cond_nonempty": 0,
+      "cond_pct": 0.0
+    },
+    "nl_cond_bench": {
+      "exists": true,
+      "n_rows": 180,
+      "reag_nonempty": 130,
+      "cond_nonempty": 180,
+      "cond_pct": 100.0
+    }
+  },
+  "tier3_vault_audit": {
+    "vault_a_uspto_300": {
+      "n_rows": 300,
+      "cond_nonempty": 0,
+      "cond_pct": 0.0,
+      "overlap_tier1_sub_keys": 0,
+      "overlap_tier2_sub_keys": 0,
+      "overlap_tier1_ids": 0,
+      "overlap_tier2_ids": 0
+    },
+    "vault_b_ome_gold": {
+      "n_rows": 137,
+      "cond_nonempty": 0,
+      "cond_pct": 0.0,
+      "overlap_tier1_sub_keys": 0,
+      "overlap_tier2_sub_keys": 0,
+      "overlap_tier1_ids": 0,
+      "overlap_tier2_ids": 0
+    },
+    "vault_c_fukuyama_80": {
+      "n_rows": 80,
+      "cond_nonempty": 80,
+      "cond_pct": 100.0,
+      "overlap_tier1_sub_keys": 0,
+      "overlap_tier2_sub_keys": 0,
+      "overlap_tier1_ids": 0,
+      "overlap_tier2_ids": 0
+    },
+    "vault_d_elem_mech_200": {
+      "n_rows": 200,
+      "cond_nonempty": 0,
+      "cond_pct": 0.0,
+      "overlap_tier1_sub_keys": 0,
+      "overlap_tier2_sub_keys": 0,
+      "overlap_tier1_ids": 0,
+      "overlap_tier2_ids": 0
+    },
+    "vault_e_art_grossman": {
+      "n_rows": 35,
+      "cond_nonempty": 30,
+      "cond_pct": 85.7,
+      "overlap_tier1_sub_keys": 0,
+      "overlap_tier2_sub_keys": 0,
+      "overlap_tier1_ids": 0,
+      "overlap_tier2_ids": 0
+    },
+    "vault_f_nl_cond_150": {
+      "n_rows": 150,
+      "cond_nonempty": 150,
+      "cond_pct": 100.0,
+      "overlap_tier1_sub_keys": 0,
+      "overlap_tier2_sub_keys": 0,
+      "overlap_tier1_ids": 0,
+      "overlap_tier2_ids": 0
+    }
+  },
+  "tier1_vs_tier2_sub_key_overlaps": {
+    "l4c_dual_oof_pool": 0,
+    "rsi_train_pool_head400": 0,
+    "jev_10x_oof_pool": 0,
+    "llm_cond_sft_train": 0,
+    "llm_cond_sft_val": 0
+  },
+  "fukuyama_mechanisms_audit": {
+    "total_external_mechanisms": 319,
+    "tier2_blind_c_count": 120,
+    "tier3_vault_c_count": 80,
+    "tier2_tier3_id_overlap": 0,
+    "remaining_unsealed_count": 119
+  },
+  "total_tier3_leak_count": 0,
+  "tier3_zero_leakage_ok": true
+}
