@@ -16,6 +16,7 @@ Design notes
 from __future__ import annotations
 
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -34,13 +35,14 @@ GUTTER = 17.0
 FULL_W = PW - M_L - M_R
 COL_W = (FULL_W - GUTTER) / 2.0
 
+FONT_DIR = Path(os.environ.get("ORGCHEM_FONTS_DIR", str(Path(os.environ.get("WINDIR", ".")) / "Fonts")))
 FONTS = {
-    "times": "C:/Windows/Fonts/times.ttf",
-    "timesbd": "C:/Windows/Fonts/timesbd.ttf",
-    "timesi": "C:/Windows/Fonts/timesi.ttf",
-    "arial": "C:/Windows/Fonts/arial.ttf",
-    "arialbd": "C:/Windows/Fonts/arialbd.ttf",
-    "cjk": "C:/Windows/Fonts/simsun.ttc",
+    "times": str(FONT_DIR / "times.ttf"),
+    "timesbd": str(FONT_DIR / "timesbd.ttf"),
+    "timesi": str(FONT_DIR / "timesi.ttf"),
+    "arial": str(FONT_DIR / "arial.ttf"),
+    "arialbd": str(FONT_DIR / "arialbd.ttf"),
+    "cjk": str(FONT_DIR / "simsun.ttc"),
 }
 JUSTIFY = getattr(fitz, "TEXT_ALIGN_JUSTIFY", 3)
 LEFT = 0

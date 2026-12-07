@@ -15,10 +15,10 @@ const reportDir = path.join(root, "out", "tmp", "presentations_validation");
 await fs.mkdir(reportDir, { recursive: true });
 const pythonExecutable =
   process.env.ORGCHEM_PYTHON ||
-  "C:/Program Files/WindowsApps/OpenAI.CodexPrimaryRuntime.v26-1201-1055-0_26.1201.1055.0_x64__3k8sg7r9htsxt/dependencies/python/python.exe";
+  "python";
 process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES =
   process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES ||
-  "C:/Program Files/WindowsApps/OpenAI.CodexPrimaryRuntime.v26-1201-1055-0_26.1201.1055.0_x64__3k8sg7r9htsxt/dependencies/node/node_modules";
+  path.join(root, "node_modules");
 const expectedSlideSizeEmu = "12192000,6858000";
 
 async function finalize(name, count, chartSlides, chartSources) {

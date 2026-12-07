@@ -5,7 +5,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const artifactToolPath =
   process.env.CODEX_ARTIFACT_TOOL_PATH ||
-  "C:/Program Files/WindowsApps/OpenAI.CodexPrimaryRuntime.v26-1201-1055-0_26.1201.1055.0_x64__3k8sg7r9htsxt/dependencies/node/node_modules/@oai/artifact-tool/dist/artifact_tool.mjs";
+  path.join(root, "node_modules", "@oai", "artifact-tool", "dist", "artifact_tool.mjs");
 const { Presentation, PresentationFile } = await import(pathToFileURL(artifactToolPath).href);
 const { buildAcademicDeck } = await import("./presentations_academic.mjs");
 const { buildPublicDeck } = await import("./presentations_public.mjs");
