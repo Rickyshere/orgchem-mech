@@ -44,6 +44,41 @@ def test_extract_initial_reagent_frags_prose_bug_fix() -> None:
     assert "O=C(OO)c1cccc(Cl)c1" in frags_zh
 
 
+def test_condition_profile_respects_smiles_token_boundaries() -> None:
+    chloroform = parse_condition_profile("CHCl3")
+    dichloromethane = parse_condition_profile("CH2Cl2")
+    hydrochloric_acid = parse_condition_profile("HCl")
+
+    assert chloroform.is_strong_acid is False
+    assert chloroform.detected_reagent_tags == ["chloroform"]
+    assert dichloromethane.is_strong_acid is False
+    assert "cl2" not in dichloromethane.detected_reagent_tags
+    assert hydrochloric_acid.is_strong_acid is True
+    assert "hcl" in hydrochloric_acid.detected_reagent_tags
+
+
+def test_canonical_smiles_conditions_recover_reagent_aliases() -> None:
+    dcc = deterministic_condition_parse("CC(C)N=C=NC(C)C, benzene, reflux")
+    smi2 = deterministic_condition_parse("[I][Sm][I], THF")
+    assert "amide_coupling" in dcc.detected_reagent_tags
+    assert dcc.switches["is_heated"] is True
+    assert "smi2" in smi2.detected_reagent_tags
+    assert smi2.switches["has_reductant"] is True
+    assert smi2.switches["is_radical_or_photo"] is True
+
+
+def test_condition_json_merge_preserves_existing_redox_flags() -> None:
+    profile = parse_condition_profile("")
+    profile.has_oxidant = True
+    profile.has_reductant = True
+    apply_condition_json_to_profile(
+        profile,
+        {"switches": {"has_oxidant": False, "has_reductant": False}},
+    )
+    assert profile.has_oxidant is True
+    assert profile.has_reductant is True
+
+
 def test_validate_and_canonicalize_condition_json() -> None:
     raw_obj = {
         "active_reagent_smiles": ["[Na+].[BH4-]", "NOT_A_SMILES!!!", "NaBH4"],
@@ -122,3 +157,35 @@ def test_apply_condition_json_to_forward_predictor() -> None:
     assert det.alpb_solvent == "methanol"
     assert det.switches["is_cold"] is True
     assert det.switches["has_reductant"] is True
+
+
+def test_extract_step_sequence_handles_numbered_and_chinese_delimiters() -> None:
+    p1 = deterministic_condition_parse("1) HCl, NaNO2; 2) PhNMe2")
+    p2 = deterministic_condition_parse("1、NaOH；2、HCl")
+    p3 = deterministic_condition_parse("Step 1: Me3SiI; Step 2: MeOH")
+
+    assert len(p1.step_sequence) == 2
+    assert "HCl" in p1.step_sequence[0] and "PhNMe2" in p1.step_sequence[1]
+    assert len(p2.step_sequence) == 2
+    assert "NaOH" in p2.step_sequence[0] and "HCl" in p2.step_sequence[1]
+    assert len(p3.step_sequence) == 2
+    assert "Me3SiI" in p3.step_sequence[0] and "MeOH" in p3.step_sequence[1]
+
+
+def test_forward_predictor_defaults_to_deterministic_without_llm_loading(monkeypatch) -> None:
+    monkeypatch.delenv("ORGCHEM_LLM_COND_PARSER", raising=False)
+    import orgchem_mech.chem.llm_condition_parser as lcp
+
+    def _forbid_llm(*_args, **_kwargs):
+        raise AssertionError("get_llm_condition_parser should not be called by default")
+
+    monkeypatch.setattr(lcp, "get_llm_condition_parser", _forbid_llm)
+    _, prof, cands = predict_substrate_reaction_pathways(
+        "CC(=O)C",
+        "NaBH4, MeOH",
+        beam_search_only=True,
+        run_visual_gate=False,
+    )
+    assert "[BH4-]" in prof.active_reagent_smiles
+    assert cands
+

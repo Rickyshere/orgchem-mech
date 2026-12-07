@@ -22,6 +22,7 @@ build/
 dist/
 .cache/
 torchinductor_*/
+pytest-of-*/
 
 # ---------------------------------------------------------------------------
 # Vendored runtimes (xTB binaries, etc.)
@@ -37,6 +38,9 @@ models/*
 !models/l4c_pathway_reranker.json
 !models/l4c_dual_track_reranker.json
 !models/manifest_hf.json
+!models/rc_multistep_predictor.json
+!models/tier1_rc_templates.json
+!models/l6_family_calibration.json
 dist_release/
 *.pt
 *.onnx
@@ -73,3 +77,4 @@ frontend/.vite/
 *.log
 Thumbs.db
 .DS_Store
+*.local.md

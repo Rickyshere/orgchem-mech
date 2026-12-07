@@ -163,6 +163,10 @@ class BeamSearchPathway:
     jev_top_mechanisms: list[tuple[str, float]] = field(default_factory=list)
     jev_red_flags: list[str] = field(default_factory=list)
     macro_audit_flags: list[str] = field(default_factory=list)
+    mech_plausibility_score: float = 0.0
+    mech_plausibility_breakdown: dict[str, float] = field(default_factory=dict)
+    routed_family: str = ""
+    calibrated_prob: float = 0.0
 
 
 def _canon(smi: str) -> str:
@@ -436,6 +440,378 @@ def _extract_initial_reagent_frags(reagent_smiles_str: str) -> list[str]:
     return frags
 
 
+_PROTIC_SOLVENT_SMILES: frozenset[str] = frozenset({"O", "CO", "CCO", "CC(=O)O"})
+_APROTIC_SOLVENT_SMILES: frozenset[str] = frozenset(
+    {
+        "ClCCl",
+        "ClC(Cl)Cl",
+        "ClC(Cl)(Cl)Cl",
+        "Cc1ccccc1",
+        "CCCCCC",
+        "C1CCOC1",
+        "CN(C)C=O",
+        "CS(C)=O",
+        "CC#N",
+        "CCOCC",
+        "CC(C)=O",
+        "C1COCCO1",
+        "CCOC(C)=O",
+    }
+)
+
+
+def _bond_hist(mol: Chem.Mol) -> Counter[tuple[int, int, int]]:
+    hist: Counter[tuple[int, int, int]] = Counter()
+    for b in mol.GetBonds():
+        z1 = b.GetBeginAtom().GetAtomicNum()
+        z2 = b.GetEndAtom().GetAtomicNum()
+        if z1 == 1 or z2 == 1:
+            continue
+        bo2 = int(round(b.GetBondTypeAsDouble() * 2.0))
+        hist[(min(z1, z2), max(z1, z2), bo2)] += 1
+    return hist
+
+
+def _combined_bond_hist(smiles_list: list[str]) -> Counter[tuple[int, int, int]]:
+    total: Counter[tuple[int, int, int]] = Counter()
+    for s in smiles_list:
+        m = Chem.MolFromSmiles(s) if s else None
+        if m is not None:
+            total.update(_bond_hist(m))
+    return total
+
+
+def _reaction_center_signature(
+    init_sub_frags: list[str],
+    cur_frags: list[str],
+    history: list[ElementaryPolarCandidate],
+    *,
+    init_bond_hist: Counter[tuple[int, int, int]] | None = None,
+    init_max_heavy: int | None = None,
+) -> str:
+    """Compute a fast site/bond-change signature to preserve reaction-center diversity in beam search."""
+    first_step = history[0].step_type if history else "macro"
+    major = _largest_organic_frag(".".join(cur_frags), set(init_sub_frags)) or (cur_frags[0] if cur_frags else "")
+    m = Chem.MolFromSmiles(major) if major else None
+    if m is None:
+        return first_step
+    if init_bond_hist is None:
+        init_bond_hist = _combined_bond_hist(init_sub_frags)
+    if init_max_heavy is None:
+        init_max_heavy = max(
+            (Chem.MolFromSmiles(s).GetNumHeavyAtoms() for s in init_sub_frags if Chem.MolFromSmiles(s) is not None),
+            default=0,
+        )
+    prod_hist = _bond_hist(m)
+    deltas: list[tuple[int, int, int, int]] = []
+    for k in set(prod_hist.keys()) | set(init_bond_hist.keys()):
+        d = prod_hist.get(k, 0) - init_bond_hist.get(k, 0)
+        if d != 0:
+            deltas.append((k[0], k[1], k[2], d))
+    deltas.sort()
+    h_bucket = (m.GetNumHeavyAtoms() - init_max_heavy) // 2
+    delta_str = ",".join(f"{z1}-{z2}:{bo}:{d}" for z1, z2, bo, d in deltas[:6])
+    return f"{first_step}|{delta_str}|hd:{h_bucket}"
+
+
+def _select_beam_with_rc_quota(
+    next_beam: list[tuple[float, str, list[str], list[ElementaryPolarCandidate], int, int]],
+    beam_width: int,
+    init_sub_frags: list[str],
+    *,
+    min_distinct_rc_frac: float = 0.5,
+    init_bond_hist: Counter[tuple[int, int, int]] | None = None,
+    init_max_heavy: int | None = None,
+) -> list[tuple[float, str, list[str], list[ElementaryPolarCandidate], int, int]]:
+    """Deduplicate frontier states by `cur_key` and reserve quota for distinct reaction centers."""
+    if not next_beam or beam_width <= 0:
+        return []
+    best_by_key: dict[str, tuple[float, str, list[str], list[ElementaryPolarCandidate], int, int]] = {}
+    for item in next_beam:
+        cur_k = item[1]
+        prev = best_by_key.get(cur_k)
+        if prev is None or item[0] > prev[0]:
+            best_by_key[cur_k] = item
+    deduped = list(best_by_key.values())
+    deduped.sort(key=lambda item: item[0], reverse=True)
+    if len(deduped) <= beam_width and min_distinct_rc_frac <= 0.0:
+        return deduped[:beam_width]
+
+    if init_bond_hist is None:
+        init_bond_hist = _combined_bond_hist(init_sub_frags)
+    if init_max_heavy is None:
+        init_max_heavy = max(
+            (Chem.MolFromSmiles(s).GetNumHeavyAtoms() for s in init_sub_frags if Chem.MolFromSmiles(s) is not None),
+            default=0,
+        )
+
+    groups: dict[str, list[tuple[float, str, list[str], list[ElementaryPolarCandidate], int, int]]] = {}
+    for item in deduped:
+        sig = _reaction_center_signature(
+            init_sub_frags,
+            item[2],
+            item[3],
+            init_bond_hist=init_bond_hist,
+            init_max_heavy=init_max_heavy,
+        )
+        groups.setdefault(sig, []).append(item)
+
+    ordered_groups = sorted(groups.values(), key=lambda g: g[0][0], reverse=True)
+    quota = min(len(ordered_groups), max(2, int(beam_width * min_distinct_rc_frac))) if beam_width >= 2 else 1
+
+    selected: list[tuple[float, str, list[str], list[ElementaryPolarCandidate], int, int]] = []
+    chosen_keys: set[str] = set()
+    for grp in ordered_groups[:quota]:
+        rep = grp[0]
+        selected.append(rep)
+        chosen_keys.add(rep[1])
+
+    for item in deduped:
+        if len(selected) >= beam_width:
+            break
+        if item[1] not in chosen_keys:
+            selected.append(item)
+            chosen_keys.add(item[1])
+
+    selected.sort(key=lambda item: item[0], reverse=True)
+    return selected[:beam_width]
+
+
+def _dedup_and_diversify_terminal(
+    out: list[BeamSearchPathway],
+    init_sub_frags: list[str],
+    *,
+    pool_limit: int = 14,
+    rc_reserve: int = 3,
+) -> list[BeamSearchPathway]:
+    """Deduplicate identical products (preferring verified chains within 0.25) and reserve RC diversity."""
+    if not out:
+        return []
+    by_prod: dict[str, BeamSearchPathway] = {}
+    for bp in out:
+        psmi = _canon(getattr(bp, "major_product_smiles", "") or "") or getattr(bp, "major_product_smiles", "")
+        prev = by_prod.get(psmi)
+        if prev is None:
+            by_prod[psmi] = bp
+            continue
+        bp_macro = bool(getattr(bp, "is_macro_only", False))
+        prev_macro = bool(getattr(prev, "is_macro_only", False))
+        if prev_macro and not bp_macro and float(bp.total_score) >= float(prev.total_score) - 0.25:
+            by_prod[psmi] = bp
+        elif bp_macro and not prev_macro and float(prev.total_score) >= float(bp.total_score) - 0.25:
+            continue
+        elif float(bp.total_score) > float(prev.total_score):
+            by_prod[psmi] = bp
+
+    deduped = sorted(by_prod.values(), key=lambda p: float(p.total_score), reverse=True)
+    if len(deduped) <= pool_limit or rc_reserve <= 0:
+        return deduped
+
+    init_bh = _combined_bond_hist(init_sub_frags)
+    init_mh = max(
+        (Chem.MolFromSmiles(s).GetNumHeavyAtoms() for s in init_sub_frags if Chem.MolFromSmiles(s) is not None),
+        default=0,
+    )
+    sigs = [
+        _reaction_center_signature(
+            init_sub_frags,
+            [getattr(bp, "major_product_smiles", "")],
+            list(getattr(bp, "steps", []) or []),
+            init_bond_hist=init_bh,
+            init_max_heavy=init_mh,
+        )
+        for bp in deduped
+    ]
+
+    head = list(deduped[:pool_limit])
+    head_sigs = set(sigs[:pool_limit])
+    head_ids = {id(bp) for bp in head}
+
+    tail_reps: list[BeamSearchPathway] = []
+    for bp, sig in zip(deduped[pool_limit:], sigs[pool_limit:]):
+        if sig not in head_sigs:
+            tail_reps.append(bp)
+            head_sigs.add(sig)
+            if len(tail_reps) >= rc_reserve:
+                break
+
+    if not tail_reps:
+        return deduped
+
+    # Replace lowest-scoring duplicate-RC tail entries inside head[:pool_limit] so L6 sees diverse reaction centers
+    sig_counts: Counter[str] = Counter(sigs[:pool_limit])
+    replace_idxs: list[int] = []
+    for idx in range(len(head) - 1, -1, -1):
+        if sig_counts[sigs[idx]] > 1:
+            replace_idxs.append(idx)
+            sig_counts[sigs[idx]] -= 1
+            if len(replace_idxs) >= len(tail_reps):
+                break
+
+    if replace_idxs:
+        replaced_set = set(replace_idxs)
+        kept_head = [bp for idx, bp in enumerate(head) if idx not in replaced_set] + tail_reps
+        kept_ids = {id(bp) for bp in kept_head}
+        rem_tail = [bp for bp in deduped if id(bp) not in kept_ids]
+        return kept_head + rem_tail
+    return deduped
+
+
+def _extract_role_aware_reagent_frags(
+    reagent_smiles_str: str,
+    parsed_cond_json: dict[str, Any] | None = None,
+) -> dict[str, list[str]]:
+    """Split reagents into 5 explicit chemical roles and build clean L2/L5/L6 fragment lists."""
+    from .llm_condition_parser import _SPECTATOR_ION_SMILES
+
+    roles: dict[str, list[str]] = {
+        "active": [],
+        "catalyst": [],
+        "solvent": [],
+        "workup": [],
+        "spectator": [],
+        "l2_frags": [],
+    }
+
+    def _add_unique(bucket: str, smi: str) -> None:
+        cs = _canon(smi)
+        if cs and cs not in roles[bucket]:
+            roles[bucket].append(cs)
+
+    is_anhydrous = False
+    has_parsed_roles = False
+    if isinstance(parsed_cond_json, dict) and parsed_cond_json:
+        sw = parsed_cond_json.get("switches") if isinstance(parsed_cond_json.get("switches"), dict) else {}
+        is_anhydrous = bool(sw.get("is_anhydrous", False))
+        for tok in parsed_cond_json.get("spectator_ions") or []:
+            _add_unique("spectator", str(tok))
+        for k, target_role in (
+            ("active_reagent_smiles", "active"),
+            ("catalyst_smiles", "catalyst"),
+            ("solvent_smiles", "solvent"),
+            ("workup_smiles", "workup"),
+        ):
+            for tok in parsed_cond_json.get(k) or []:
+                cs = _canon(str(tok))
+                if not cs:
+                    continue
+                if cs in _SPECTATOR_ION_SMILES:
+                    _add_unique("spectator", cs)
+                elif target_role == "active" and cs in _APROTIC_SOLVENT_SMILES:
+                    _add_unique("solvent", cs)
+                else:
+                    _add_unique(target_role, cs)
+        has_parsed_roles = any(roles[r] for r in ("active", "catalyst", "solvent", "workup"))
+
+    if not has_parsed_roles and reagent_smiles_str:
+        for tok in _extract_initial_reagent_frags(reagent_smiles_str):
+            cs = _canon(tok)
+            if not cs:
+                continue
+            if cs in _SPECTATOR_ION_SMILES:
+                _add_unique("spectator", cs)
+            elif cs in _APROTIC_SOLVENT_SMILES:
+                _add_unique("solvent", cs)
+            else:
+                _add_unique("active", cs)
+
+    # Build L2 elementary reactant co-fragments: active + small catalysts + protic solvents (exclude aprotic & spectators)
+    for s in roles["active"]:
+        _add_unique("l2_frags", s)
+    for s in roles["catalyst"]:
+        m = Chem.MolFromSmiles(s)
+        if m is not None and m.GetNumHeavyAtoms() <= 24:
+            _add_unique("l2_frags", s)
+    for s in roles["solvent"]:
+        if s in _PROTIC_SOLVENT_SMILES:
+            _add_unique("l2_frags", s)
+    if not roles["l2_frags"] and not is_anhydrous:
+        for s in roles["workup"]:
+            _add_unique("l2_frags", s)
+
+    # Ensure minimal proton-shuttle pair when ionic acid/base is present in l2_frags
+    l2_set = set(roles["l2_frags"])
+    if ("[OH3+]" in l2_set or "[OH-]" in l2_set) and "O" not in l2_set:
+        _add_unique("l2_frags", "O")
+    if "C[O-]" in l2_set and "CO" not in l2_set:
+        _add_unique("l2_frags", "CO")
+    if "CC[O-]" in l2_set and "CCO" not in l2_set:
+        _add_unique("l2_frags", "CCO")
+    return roles
+
+
+def _count_substrate_reactive_centers(init_sub_frags: list[str]) -> int:
+    count = 0
+    for s in init_sub_frags:
+        m = Chem.MolFromSmiles(s)
+        if m is None:
+            continue
+        for a in m.GetAtoms():
+            z = a.GetAtomicNum()
+            if z in (7, 8, 9, 15, 16, 17, 35, 53) and not a.GetIsAromatic():
+                count += 1
+        for b in m.GetBonds():
+            if not b.GetIsAromatic() and b.GetBondTypeAsDouble() >= 1.9:
+                count += 1
+    return count
+
+
+def _compute_adaptive_beam_budget(
+    init_sub_frags: list[str],
+    parsed_cond_json: dict[str, Any] | None,
+    base_beam_width: int,
+    base_max_depth: int,
+    base_expand: int,
+    base_elapsed_ms: float,
+) -> dict[str, Any]:
+    """Scale beam width/depth/time and L5 admission based on substrate complexity & condition confidence."""
+    max_heavy = max(
+        (Chem.MolFromSmiles(s).GetNumHeavyAtoms() for s in init_sub_frags if Chem.MolFromSmiles(s) is not None),
+        default=0,
+    )
+    n_steps_hint = 0
+    cond_conf = 1.0
+    has_cat = False
+    if isinstance(parsed_cond_json, dict) and parsed_cond_json:
+        n_steps_hint = len(parsed_cond_json.get("step_sequence") or [])
+        try:
+            cond_conf = float(parsed_cond_json.get("confidence", 1.0))
+        except Exception:
+            cond_conf = 1.0
+        has_cat = bool(parsed_cond_json.get("catalyst_smiles"))
+    n_reactive_fg = _count_substrate_reactive_centers(init_sub_frags)
+
+    if max_heavy <= 14 and n_steps_hint <= 1 and cond_conf >= 0.80 and not has_cat and n_reactive_fg <= 2:
+        return {
+            "tier": "simple",
+            "beam_width": min(base_beam_width, 6),
+            "max_depth": min(base_max_depth, 5),
+            "max_expand": min(base_expand, 6),
+            "elapsed_ms": float(base_elapsed_ms) * 0.85,
+            "l5_admit_k": 4,
+            "astar_k": 4,
+        }
+    if max_heavy >= 22 or n_steps_hint >= 2 or cond_conf < 0.70 or (has_cat and n_reactive_fg >= 3):
+        return {
+            "tier": "complex",
+            "beam_width": max(base_beam_width, 10),
+            "max_depth": max(base_max_depth, 7),
+            "max_expand": max(base_expand, 8),
+            "elapsed_ms": min(max(float(base_elapsed_ms) * 1.55, 800.0), 1000.0),
+            "l5_admit_k": 6,
+            "astar_k": 5,
+        }
+    return {
+        "tier": "standard",
+        "beam_width": base_beam_width,
+        "max_depth": base_max_depth,
+        "max_expand": base_expand,
+        "elapsed_ms": float(base_elapsed_ms),
+        "l5_admit_k": 4,
+        "astar_k": 4,
+    }
+
+
 def run_elementary_beam_search(
     frag_smiles_list: list[str],
     reagent_smiles_str: str = "",
@@ -453,6 +829,7 @@ def run_elementary_beam_search(
     admit_low_conf_macro: bool = False,
     use_l5_macro: bool = True,
     parsed_cond_json: dict[str, Any] | None = None,
+    adaptive_beam: bool = True,
 ) -> list[BeamSearchPathway]:
     """Run bottom-up multi-step polar elementary Beam Search (L2).
 
@@ -483,7 +860,66 @@ def run_elementary_beam_search(
             l5_reag = str(parsed_cond_json.get("l5_reagent_smiles") or "").strip()
             if l5_reag:
                 effective_reag_str = l5_reag
-        reag_frags = _extract_initial_reagent_frags(effective_reag_str)
+        role_map = _extract_role_aware_reagent_frags(effective_reag_str, parsed_cond_json)
+        reag_frags = role_map["l2_frags"]
+        l5_solvent_str = ".".join(role_map["solvent"])
+
+        is_complex_tier = False
+        if adaptive_beam:
+            budget = _compute_adaptive_beam_budget(
+                init_sub_frags,
+                parsed_cond_json,
+                beam_width,
+                max_depth,
+                max_expand_per_state,
+                max_elapsed_ms,
+            )
+            beam_width = int(budget["beam_width"])
+            max_depth = int(budget["max_depth"])
+            max_expand_per_state = int(budget["max_expand"])
+            max_elapsed_ms = float(budget["elapsed_ms"])
+            l5_admit_k = int(budget["l5_admit_k"])
+            astar_k = int(budget["astar_k"])
+            is_complex_tier = budget.get("tier") == "complex"
+        else:
+            l5_admit_k = 4
+            astar_k = 4
+
+        from .rc_multistep_predictor import predict_intermediate_progress
+        from .reaction_center_constraints import (
+            compute_reaction_center_priors,
+            modulate_l4b_matrices_with_rc_prior,
+            score_candidate_rc_alignment,
+        )
+        from .reaction_family_router import classify_reaction_families
+
+        raw_cond_for_routing = str(
+            (parsed_cond_json or {}).get("raw_conditions") if isinstance(parsed_cond_json, dict) else ""
+        ).strip() or effective_reag_str
+        family_weights = classify_reaction_families(
+            init_sub_frags,
+            raw_cond_for_routing,
+            parsed_cond_json,
+            top_k=3,
+        )
+        main_sub_mol = max(
+            (m for s in init_sub_frags for m in [Chem.MolFromSmiles(s)] if m is not None),
+            key=lambda m: m.GetNumHeavyAtoms(),
+            default=None,
+        )
+        init_rc_priors = compute_reaction_center_priors(
+            main_sub_mol,
+            raw_cond_for_routing,
+            parsed_cond_json,
+            family_weights=family_weights,
+        )
+        init_sub_rings = sum(
+            m.GetRingInfo().NumRings() for s in init_sub_frags for m in [Chem.MolFromSmiles(s)] if m is not None
+        )
+        init_sub_heavy_sum = max(
+            1,
+            sum(m.GetNumHeavyAtoms() for s in init_sub_frags for m in [Chem.MolFromSmiles(s)] if m is not None),
+        )
 
         init_frags = list(init_sub_frags)
         for rf in reag_frags:
@@ -492,6 +928,11 @@ def run_elementary_beam_search(
 
         init_frag_set = set(init_frags)
         init_abs_q, init_arom, init_max_heavy = _mol_stats(init_frags)
+        init_bond_hist = _combined_bond_hist(init_sub_frags)
+        init_sub_max_heavy = max(
+            (Chem.MolFromSmiles(s).GetNumHeavyAtoms() for s in init_sub_frags if Chem.MolFromSmiles(s) is not None),
+            default=0,
+        )
         init_skeletons: set[tuple[tuple[int, int], ...]] = set()
         for s in init_sub_frags:
             m = Chem.MolFromSmiles(s)
@@ -552,10 +993,19 @@ def run_elementary_beam_search(
                                 gnn_cache[cache_k] = cached_v4
                             if cached_v4 is not None:
                                 mol_h, brk_p_ens, frm_p_ens, state_v_prog, state_p_stop = cached_v4
+                                brk_p_mod, frm_p_mod = modulate_l4b_matrices_with_rc_prior(
+                                    mol_h,
+                                    brk_p_ens,
+                                    frm_p_ens,
+                                    conditions_text=raw_cond_for_routing,
+                                    parsed_cond_json=parsed_cond_json,
+                                    family_weights=family_weights,
+                                    strength=0.26,
+                                )
 
                                 for c in cands:
                                     gnn_prior = compute_gnn_transition_prior(
-                                        mol_h, brk_p_ens, frm_p_ens, c.all_product_smiles
+                                        mol_h, brk_p_mod, frm_p_mod, c.all_product_smiles
                                     )
                                     c.score = round(c.score + 0.95 * gnn_prior + 0.35 * (state_v_prog - 0.5), 4)
 
@@ -569,7 +1019,7 @@ def run_elementary_beam_search(
                                     cur_frags,
                                     effective_reag_str,
                                     max_proposals=6,
-                                    cached_preds=(mol_h, brk_p_ens, frm_p_ens, state_v_prog, state_p_stop),
+                                    cached_preds=(mol_h, brk_p_mod, frm_p_mod, state_v_prog, state_p_stop),
                                 )
                                 for gp in gnn_props:
                                     rhs_key = ".".join(
@@ -665,7 +1115,24 @@ def run_elementary_beam_search(
                     pt_loop_pen = -1.2 if (prev_step_type == "proton_transfer" and cand.step_type == "proton_transfer") else 0.0
 
                     # Normalize step score around ~8.5 baseline so cumulative path score reflects genuine thermodynamic progress
-                    step_delta = (cand.score - 7.8) * 0.55 + charge_gain + arom_gain + expelled_bonus + pt_loop_pen - 0.30
+                    rc_prog_bonus = 0.0
+                    major_preview = _largest_organic_frag(cand.all_product_smiles, init_frag_set)
+                    if major_preview and major_preview not in init_frag_set:
+                        pm_prev = Chem.MolFromSmiles(major_preview)
+                        if pm_prev is not None:
+                            prog_val = predict_intermediate_progress(
+                                next_abs_q,
+                                init_abs_q,
+                                next_arom - init_arom,
+                                pm_prev.GetRingInfo().NumRings() - init_sub_rings,
+                                float(pm_prev.GetNumHeavyAtoms() - init_sub_heavy_sum) / float(init_sub_heavy_sum),
+                                depth,
+                                next_abs_q == 0,
+                            )
+                            rc_al = score_candidate_rc_alignment(init_sub_frags, major_preview, init_rc_priors)
+                            rc_prog_bonus = 0.25 * (prog_val - 0.5) + 0.25 * (rc_al - 0.5)
+
+                    step_delta = (cand.score - 7.8) * 0.55 + charge_gain + arom_gain + expelled_bonus + pt_loop_pen + rc_prog_bonus - 0.30
                     new_score = cur_score + step_delta
 
                     if next_key in visited_best and visited_best[next_key] >= new_score - 1e-4:
@@ -761,8 +1228,13 @@ def run_elementary_beam_search(
 
             if not next_beam:
                 break
-            next_beam.sort(key=lambda item: item[0], reverse=True)
-            beam = next_beam[:beam_width]
+            beam = _select_beam_with_rc_quota(
+                next_beam,
+                beam_width,
+                init_sub_frags,
+                init_bond_hist=init_bond_hist,
+                init_max_heavy=init_sub_max_heavy,
+            )
 
     out = list(terminal_by_prod.values())
     out.sort(key=lambda p: p.total_score, reverse=True)
@@ -801,6 +1273,7 @@ def run_elementary_beam_search(
         jev_active = get_l6_chem_jev_lite() is not None
     min_macro_prob = 0.15 if (admit_low_conf_macro or dual_reranker is not None or jev_active) else 0.45
 
+    l5_top_prob = 0.0
     if use_l5_macro:
         try:
             from .l5_macro_transformer import get_l5_macro_predictor, predict_macro_products_beam
@@ -813,13 +1286,18 @@ def run_elementary_beam_search(
                 l5_preds = predict_macro_products_beam(
                     l5_rct_smi,
                     effective_reag_str,
-                    beam_size=l5_beam_sz,
+                    beam_size=max(l5_beam_sz, l5_admit_k),
                     max_new_tokens=112,
                     length_penalty=l5_lp,
                     tta_views=l5_tta_views,
                     include_merged_reagent_view=True,
                     return_rich=True,
+                    solvent_smiles=l5_solvent_str,
                 )
+                if l5_preds:
+                    l5_top_prob = float(l5_preds[0]["prob"])
+                    if l5_top_prob < 0.50:
+                        l5_admit_k = min(len(l5_preds), max(l5_admit_k, 6))
                 by_prod = {bp.major_product_smiles: bp for bp in out}
                 top_bu_score = float(out[0].total_score) if out else 9.0
                 init_net_q = 0
@@ -828,7 +1306,7 @@ def run_elementary_beam_search(
                     if ms is not None:
                         init_net_q += sum(a.GetFormalCharge() for a in ms.GetAtoms())
 
-                for rank_i, pred_item in enumerate(l5_preds[:4]):
+                for rank_i, pred_item in enumerate(l5_preds[:l5_admit_k]):
                     p_smi = str(pred_item["smiles"])
                     p_prob = float(pred_item["prob"])
                     p_max_prob = float(pred_item.get("max_prob", p_prob))
@@ -854,9 +1332,9 @@ def run_elementary_beam_search(
                             bp_hit.rationale_zh += f"（获 L5 1.49亿参数 Macro Transformer 共识验证，置信度 {p_prob:.2f}）"
                         continue
 
-                    # Case 2 (A* Elementary Unfolding): verify Top-4 L5 proposals via real electron-pushing steps
+                    # Case 2 (A* Elementary Unfolding): verify Top-K L5 proposals via real electron-pushing steps
                     chain = None
-                    if rank_i < 4:
+                    if rank_i < astar_k:
                         chain = unfold_macro_pathway_to_elementary_chain(
                             init_sub_frags,
                             effective_reag_str,
@@ -936,16 +1414,133 @@ def run_elementary_beam_search(
                             out.append(bp_mac)
                             by_prod[p_smi] = bp_mac
 
-                out.sort(key=lambda p: p.total_score, reverse=True)
         except Exception:
             pass
+
+    # Phase 2 Supplemental Generators: #1 Fukuyama/Multi-Step RC Generator & #12 Tier-1 Template Supplement
+    # Ionic activating reagents can make a complex total-synthesis substrate
+    # look like an elementary polar input.  Keep the polar beam, while also
+    # admitting the condition-routed macro/RC generators whenever the input
+    # carries explicit multi-step or named total-synthesis cues.
+    parsed_tags = {
+        str(t).strip().lower()
+        for t in ((parsed_cond_json or {}).get("detected_reagent_tags") or [])
+        if t
+    }
+    has_total_synthesis_cue = (
+        len((parsed_cond_json or {}).get("step_sequence") or []) >= 2
+        or bool(
+            parsed_tags
+            & {
+                "curtius",
+                "diazotization",
+                "azo_coupling",
+                "diazomethane",
+                "methyl_esterification",
+                "phsecl",
+                "selenoxide",
+                "metathesis",
+                "smi2",
+            }
+        )
+    )
+    if (not is_elem_input) or is_complex_tier or has_total_synthesis_cue:
+        top_bu_ref = max((float(bp.total_score) for bp in out), default=9.0)
+        existing_prods_set = {
+            _canon(getattr(bp, "major_product_smiles", "") or "")
+            for bp in out
+            if getattr(bp, "major_product_smiles", "")
+        }
+        def _admit_target_proposal_with_astar(
+            cand_bp: BeamSearchPathway,
+            *,
+            attempt_unfold: bool,
+            budget_ms: float = 95.0,
+        ) -> None:
+            cs = _canon(getattr(cand_bp, "major_product_smiles", "") or "")
+            if not cs or cs in existing_prods_set:
+                return
+            if attempt_unfold:
+                interms = [
+                    str(getattr(st, "major_product_smiles", "") or "").strip()
+                    for st in (getattr(cand_bp, "steps", []) or [])[:-1]
+                    if str(getattr(st, "major_product_smiles", "") or "").strip()
+                ]
+                chain = _unfold_staged_macro_pathway_to_elementary_chain(
+                    init_sub_frags,
+                    effective_reag_str,
+                    cs,
+                    parsed_cond_json=parsed_cond_json,
+                    intermediate_smiles=interms,
+                    beam_width=6,
+                    max_depth=6,
+                    max_elapsed_ms=budget_ms,
+                    gnn_cache=gnn_cache,
+                )
+                if chain:
+                    step_names = " → ".join(s.name_zh for s in chain)
+                    cand_bp.steps = chain
+                    cand_bp.depth = len(chain)
+                    cand_bp.all_product_smiles = chain[-1].all_product_smiles
+                    cand_bp.is_astar_unfolded = True
+                    cand_bp.is_macro_only = False
+                    cand_bp.total_score = round(float(cand_bp.total_score) + 0.35, 4)
+                    cand_bp.rationale_zh += f"（已通过 A* ΔBE 基元展开验证：{step_names}）"
+                else:
+                    cand_bp.is_macro_only = True
+                    cand_bp.is_astar_unfolded = False
+            else:
+                cand_bp.is_macro_only = True
+                cand_bp.is_astar_unfolded = False
+            out.append(cand_bp)
+            existing_prods_set.add(cs)
+
+        try:
+            from .fukuyama_rc_generator import generate_fukuyama_rc_candidates
+
+            rc_cands = generate_fukuyama_rc_candidates(
+                init_sub_frags,
+                effective_reag_str,
+                parsed_cond_json,
+                family_weights=family_weights,
+                rc_priors=init_rc_priors,
+                top_bu_score=top_bu_ref,
+                max_candidates=8 if has_total_synthesis_cue else (6 if is_complex_tier else 4),
+                existing_prods=existing_prods_set,
+            )
+            for idx, rcp in enumerate(rc_cands):
+                _admit_target_proposal_with_astar(rcp, attempt_unfold=(idx < 3))
+        except Exception:
+            pass
+
+        if l5_top_prob < 0.75 or is_complex_tier:
+            try:
+                from .template_retrieval_supplement import propose_template_supplement_pathways
+
+                tpl_cands = propose_template_supplement_pathways(
+                    init_sub_frags,
+                    effective_reag_str,
+                    parsed_cond_json,
+                    family_weights=family_weights,
+                    rc_priors=init_rc_priors,
+                    top_bu_score=top_bu_ref,
+                    max_proposals=3,
+                    existing_prods=existing_prods_set,
+                )
+                for idx, tp in enumerate(tpl_cands):
+                    _admit_target_proposal_with_astar(tp, attempt_unfold=(idx < 2))
+            except Exception:
+                pass
+
+    l6_pool_cap = 18 if (is_complex_tier or len(out) > 14) else 14
+    out = _dedup_and_diversify_terminal(out, init_sub_frags, pool_limit=l6_pool_cap, rc_reserve=3)
 
     # Unified Post-Fusion Decision Stage: L6 Chem-Jev-Lite (preferred) or L4c-v2 fallback
     jev_reranked = None
     if jev_active and len(out) >= 2:
         from .l6_chem_jev_lite import score_and_route_with_chem_jev
 
-        pool = out[:14]
+        pool = out[:l6_pool_cap]
         try:
             v6_scores = compute_v6_terminal_scores(pool, effective_reag_str)
             jev_reranked = score_and_route_with_chem_jev(
@@ -960,11 +1555,11 @@ def run_elementary_beam_search(
             jev_reranked = None
 
     if jev_reranked is not None:
-        out = jev_reranked + out[14:]
+        out = jev_reranked + out[l6_pool_cap:]
     elif use_l4c_dual_reranker and dual_reranker is not None and len(out) >= 2:
         from .l4_pathway_reranker import extract_dual_track_group_features
 
-        pool = out[:14]
+        pool = out[:l6_pool_cap]
         try:
             v6_scores = compute_v6_terminal_scores(pool, effective_reag_str)
             feats = extract_dual_track_group_features(pool, init_frags, v6_scores=v6_scores)
@@ -974,7 +1569,7 @@ def run_elementary_beam_search(
             for bp, ns in zip(pool, nn_sc):
                 bp.total_score = round(raw_w * float(bp.total_score) + alpha * float(ns), 4)
             pool.sort(key=lambda p: p.total_score, reverse=True)
-            out = pool + out[14:]
+            out = pool + out[l6_pool_cap:]
         except Exception:
             pass
 
@@ -994,18 +1589,6 @@ def _tanimoto_to_target(smi: str, target_fp: Any) -> float:
         return float(DataStructs.TanimotoSimilarity(fp, target_fp))
     except Exception:
         return 0.0
-
-
-def _bond_hist(mol: Chem.Mol) -> Counter[tuple[int, int, int]]:
-    hist: Counter[tuple[int, int, int]] = Counter()
-    for b in mol.GetBonds():
-        z1 = b.GetBeginAtom().GetAtomicNum()
-        z2 = b.GetEndAtom().GetAtomicNum()
-        if z1 == 1 or z2 == 1:
-            continue
-        bo2 = int(round(b.GetBondTypeAsDouble() * 2.0))
-        hist[(min(z1, z2), max(z1, z2), bo2)] += 1
-    return hist
 
 
 def _bond_hist_sim(smi: str, tgt_hist: Counter[tuple[int, int, int]]) -> float:
@@ -1105,7 +1688,7 @@ def unfold_macro_pathway_to_elementary_chain(
         init_sub_frags = [_canon(s) for s in frag_smiles_list if Chem.MolFromSmiles(s) is not None]
         if not init_sub_frags:
             return None
-        reag_frags = _extract_initial_reagent_frags(reagent_smiles_str)
+        reag_frags = _extract_role_aware_reagent_frags(reagent_smiles_str, None)["l2_frags"]
         init_frags = list(init_sub_frags)
         for rf in reag_frags:
             if rf not in init_frags:
@@ -1114,12 +1697,16 @@ def unfold_macro_pathway_to_elementary_chain(
         init_frag_set = set(init_frags)
         init_key = ".".join(sorted(init_frags))
         beam: list[tuple[float, str, list[str], list[ElementaryPolarCandidate]]] = [(0.0, init_key, init_frags, [])]
-        visited: set[str] = {init_key}
+        # Keep the best goal-directed score seen for each state.  A plain set
+        # permanently discarded a state after its first arrival, even when a
+        # later path reached the same state with a better target similarity.
+        visited_best: dict[str, float] = {init_key: 0.0}
 
         for depth in range(1, max_depth + 1):
             if depth > 1 and (time.perf_counter() - t0) * 1000.0 > max_elapsed_ms:
                 break
             next_beam: list[tuple[float, str, list[str], list[ElementaryPolarCandidate]]] = []
+            next_best_by_key: dict[str, tuple[float, str, list[str], list[ElementaryPolarCandidate]]] = {}
             for cur_h, cur_key, cur_frags, history in beam:
                 if depth > 1 and (time.perf_counter() - t0) * 1000.0 > max_elapsed_ms:
                     break
@@ -1185,9 +1772,6 @@ def unfold_macro_pathway_to_elementary_chain(
                     if not next_frags:
                         continue
                     next_key = ".".join(sorted(next_frags))
-                    if next_key in visited:
-                        continue
-                    visited.add(next_key)
                     new_hist = history + [cand]
 
                     # Direct exact hit on target product (or via balanced workup neutralization)
@@ -1204,10 +1788,75 @@ def unfold_macro_pathway_to_elementary_chain(
                     sim_fp = _tanimoto_to_target(major, tgt_fp)
                     sim_bh = _bond_hist_sim(major, tgt_hist)
                     h_score = 3.2 * sim_fp + 1.4 * sim_bh + 0.15 * cand.score
-                    next_beam.append((h_score, next_key, next_frags, new_hist))
+                    if visited_best.get(next_key, float("-inf")) >= h_score - 1e-4:
+                        continue
+                    visited_best[next_key] = h_score
+                    next_best_by_key[next_key] = (h_score, next_key, next_frags, new_hist)
 
+            next_beam = list(next_best_by_key.values())
             if not next_beam:
                 break
             next_beam.sort(key=lambda x: x[0], reverse=True)
             beam = next_beam[:beam_width]
     return None
+
+
+def _unfold_staged_macro_pathway_to_elementary_chain(
+    init_sub_frags: list[str],
+    effective_reag_str: str,
+    target_product_smiles: str,
+    *,
+    parsed_cond_json: dict[str, Any] | None = None,
+    intermediate_smiles: list[str] | None = None,
+    beam_width: int = 6,
+    max_depth: int = 6,
+    max_elapsed_ms: float = 110.0,
+    gnn_cache: dict[str, tuple[Any, Any, Any, float, float] | None] | None = None,
+) -> list[ElementaryPolarCandidate] | None:
+    """Unfold multi-stage macro proposals stage-by-stage via ΔBE A*, falling back to direct A* unfolding."""
+    if gnn_cache is None:
+        gnn_cache = {}
+    step_seq = [
+        str(s).strip()
+        for s in ((parsed_cond_json or {}).get("step_sequence") or [])
+        if str(s).strip()
+    ]
+    interms = [str(s).strip() for s in (intermediate_smiles or []) if str(s).strip()]
+    if len(step_seq) >= 2 and interms:
+        from .llm_condition_parser import deterministic_condition_parse
+
+        r1 = deterministic_condition_parse(step_seq[0]).l5_reagent_smiles.strip() or effective_reag_str
+        r2 = deterministic_condition_parse("; ".join(step_seq[1:])).l5_reagent_smiles.strip() or effective_reag_str
+        sub_depth = max(4, max_depth - 1)
+        half_ms = max(20.0, float(max_elapsed_ms) * 0.5)
+        chain1 = unfold_macro_pathway_to_elementary_chain(
+            init_sub_frags,
+            r1,
+            interms[0],
+            beam_width=beam_width,
+            max_depth=sub_depth,
+            max_elapsed_ms=half_ms,
+            gnn_cache=gnn_cache,
+        )
+        if chain1:
+            chain2 = unfold_macro_pathway_to_elementary_chain(
+                [interms[0]],
+                r2,
+                target_product_smiles,
+                beam_width=beam_width,
+                max_depth=sub_depth,
+                max_elapsed_ms=half_ms,
+                gnn_cache=gnn_cache,
+            )
+            if chain2:
+                return chain1 + chain2
+
+    return unfold_macro_pathway_to_elementary_chain(
+        init_sub_frags,
+        effective_reag_str,
+        target_product_smiles,
+        beam_width=beam_width,
+        max_depth=max_depth,
+        max_elapsed_ms=max_elapsed_ms,
+        gnn_cache=gnn_cache,
+    )

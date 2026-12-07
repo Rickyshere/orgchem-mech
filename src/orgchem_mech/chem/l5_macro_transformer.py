@@ -20,6 +20,7 @@ from pathlib import Path
 import random
 import re
 from typing import Any
+import warnings
 
 from rdkit import Chem
 import torch
@@ -327,7 +328,17 @@ def get_l5_macro_predictor() -> tuple[MacroReactionTransformer, SmilesVocab, tor
         model.load_state_dict(ckpt["model_state"])
         dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
         if dev.type == "cuda":
-            model = model.to(dev, dtype=torch.bfloat16)
+            try:
+                model = model.to(dev, dtype=torch.bfloat16)
+            except RuntimeError:
+                warnings.warn(
+                    "L5 Macro Transformer CUDA allocation failed; falling back to CPU.",
+                    RuntimeWarning,
+                    stacklevel=2,
+                )
+                torch.cuda.empty_cache()
+                dev = torch.device("cpu")
+                model = model.to(dev)
         else:
             model = model.to(dev)
         model.eval()
@@ -343,10 +354,12 @@ def _build_tta_input_views(
     *,
     tta_views: int,
     include_merged_reagent_view: bool,
+    solvent_smiles: str = "",
 ) -> list[str]:
-    """Construct canonical + optional reagent-merged + randomized-SMILES views."""
+    """Construct canonical + optional reagent-merged + optional solvent + randomized-SMILES views."""
     rct_clean = reactant_smiles.strip()
     reag_clean = reagent_smiles.strip()
+    solv_clean = (solvent_smiles or "").strip()
     views: list[str] = []
     primary = f"{rct_clean}>{reag_clean}" if reag_clean else rct_clean
     views.append(primary)
@@ -354,6 +367,14 @@ def _build_tta_input_views(
         merged = f"{rct_clean}.{reag_clean}"
         if merged not in views:
             views.append(merged)
+    if solv_clean and tta_views >= 3:
+        reag_toks = [t for t in reag_clean.split(".") if t]
+        solv_toks = [t for t in solv_clean.split(".") if t and t not in reag_toks]
+        if solv_toks:
+            full_reag = ".".join(reag_toks + solv_toks)
+            solv_view = f"{rct_clean}>{full_reag}"
+            if solv_view not in views:
+                views.append(solv_view)
 
     if tta_views <= len(views):
         return views[: max(1, tta_views)]
@@ -531,6 +552,7 @@ def predict_macro_products_beam(
     include_merged_reagent_view: bool = True,
     canonical_isomeric: bool = False,
     return_rich: bool = False,
+    solvent_smiles: str = "",
 ) -> list[Any]:
     """Run KV-cached batched Beam Search (+ optional multi-view / TTA voting) on L5 Macro Transformer.
 
@@ -546,6 +568,7 @@ def predict_macro_products_beam(
         reagent_smiles,
         tta_views=tta_views,
         include_merged_reagent_view=include_merged_reagent_view,
+        solvent_smiles=solvent_smiles,
     )
     per_view = _beam_decode_batch(
         model,

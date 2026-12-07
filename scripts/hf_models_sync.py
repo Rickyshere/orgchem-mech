@@ -34,6 +34,11 @@ LARGE_PRODUCTION_MODELS = [
     "l4b_v4_explicit_h.onnx",
     "l4b_v6_graph_transformer.onnx",
     "l4b_bond_flow_gnn.onnx",
+    "l6_chem_jev_lite.pt",
+]
+
+LARGE_PRODUCTION_DIRS = [
+    "qwen3_4b_cond_lora",
 ]
 
 
@@ -48,11 +53,37 @@ def _sha256_file(path: Path) -> str:
     return h.hexdigest()
 
 
-def cmd_manifest(include_extra: list[str]) -> None:
-    targets = list(LARGE_PRODUCTION_MODELS)
+def _iter_target_relpaths(include_extra: list[str]) -> list[str]:
+    relpaths: list[str] = []
+    seen: set[str] = set()
+
+    def _add(rel: str) -> None:
+        norm = rel.replace("\\", "/")
+        if norm and norm not in seen:
+            seen.add(norm)
+            relpaths.append(norm)
+
+    for fname in LARGE_PRODUCTION_MODELS:
+        _add(fname)
+    for dname in LARGE_PRODUCTION_DIRS:
+        dpath = MODELS_DIR / dname
+        if dpath.is_dir():
+            for child in sorted(dpath.rglob("*")):
+                if child.is_file():
+                    _add(child.relative_to(MODELS_DIR).as_posix())
     for name in include_extra:
-        if name and name not in targets:
-            targets.append(name)
+        p = MODELS_DIR / name
+        if p.is_dir():
+            for child in sorted(p.rglob("*")):
+                if child.is_file():
+                    _add(child.relative_to(MODELS_DIR).as_posix())
+        else:
+            _add(name)
+    return relpaths
+
+
+def cmd_manifest(include_extra: list[str]) -> None:
+    targets = _iter_target_relpaths(include_extra)
 
     entries: list[dict[str, Any]] = []
     for fname in targets:
@@ -163,6 +194,7 @@ def cmd_download(repo_id: str, *, revision: str) -> None:
         fname = item["filename"]
         expected_sha = item["sha256"]
         dst = MODELS_DIR / fname
+        dst.parent.mkdir(parents=True, exist_ok=True)
         if dst.exists() and _sha256_file(dst) == expected_sha:
             print(f"[OK] {fname} already up-to-date (sha256 match).")
             continue

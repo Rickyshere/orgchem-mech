@@ -24,6 +24,7 @@ import math
 import os
 from pathlib import Path
 from typing import Any
+import warnings
 
 import numpy as np
 from rdkit import Chem
@@ -1166,7 +1167,18 @@ def get_l6_chem_jev_lite() -> tuple[nn.Module, JevRouterConfig, torch.device] | 
             )
             model.load_state_dict(ckpt["model_state"])
 
-        model = model.to(dev)
+        try:
+            model = model.to(dev)
+        except RuntimeError:
+            warnings.warn(
+                "L6 Chem-Jev-Lite CUDA allocation failed; falling back to CPU.",
+                RuntimeWarning,
+                stacklevel=2,
+            )
+            if dev.type == "cuda":
+                torch.cuda.empty_cache()
+            dev = torch.device("cpu")
+            model = model.to(dev)
         model.eval()
         _JEV_MODEL = model
         _JEV_CFG = JevRouterConfig.from_dict(ckpt.get("router_config"))
@@ -1317,9 +1329,22 @@ def _check_pathway_electronic_integrity(
     )
 
     cond_switches = (parsed_cond_json or {}).get("switches", {}) if isinstance(parsed_cond_json, dict) else {}
-    allow_radical = bool(cond_switches.get("is_radical")) if isinstance(cond_switches, dict) else False
+    allow_radical = bool(cond_switches.get("is_radical_or_photo")) if isinstance(cond_switches, dict) else False
     if not allow_radical:
-        rad_kws = ("aibn", "nbs", "peroxide", "bu3snh", "hnu", "hv", "自由基", "radical")
+        rad_kws = (
+            "aibn",
+            "nbs",
+            "peroxide",
+            "过氧化物",
+            "过氧苯甲酰",
+            "bu3snh",
+            "hnu",
+            "hv",
+            "光照",
+            "紫外",
+            "自由基",
+            "radical",
+        )
         haystack = " ".join(
             [
                 str(reagent_smiles_str or ""),
@@ -1379,6 +1404,7 @@ def score_and_route_with_chem_jev(
     model, rcfg, dev = bundle
 
     from .l5_macro_transformer import encode_smiles_pooled_l5
+    from .llm_condition_parser import _SPECTATOR_ION_SMILES
 
     ctx_str = format_l5_context_smiles(init_sub_frags, reagent_smiles_str)
     cand_strs = [_canon_no_map(getattr(bp, "major_product_smiles", "") or "") for bp in pathways]
@@ -1386,10 +1412,26 @@ def score_and_route_with_chem_jev(
     if embs is None or embs.size(0) != 1 + len(pathways):
         return None
 
+    cons_reag_str = reagent_smiles_str
+    if isinstance(parsed_cond_json, dict) and parsed_cond_json:
+        protic_solvents = {"O", "CO", "CCO", "CC(=O)O"}
+        cons_toks: list[str] = []
+        for k in ("active_reagent_smiles", "catalyst_smiles", "workup_smiles"):
+            for tok in parsed_cond_json.get(k) or []:
+                ts = str(tok).strip()
+                if ts and ts not in _SPECTATOR_ION_SMILES and ts not in cons_toks:
+                    cons_toks.append(ts)
+        for tok in parsed_cond_json.get("solvent_smiles") or []:
+            ts = str(tok).strip()
+            if ts in protic_solvents and ts not in cons_toks:
+                cons_toks.append(ts)
+        if cons_toks:
+            cons_reag_str = ".".join(cons_toks)
+
     feats_np, reports = extract_dual_track_v3_features(
         pathways,
         init_all_frags,
-        reagent_smiles_str=reagent_smiles_str,
+        reagent_smiles_str=cons_reag_str,
         v6_scores=v6_scores,
         parsed_cond_json=parsed_cond_json,
     )
@@ -1515,9 +1557,60 @@ def score_and_route_with_chem_jev(
             margin_gate=margin_gate,
             elec_ok=elec_ok,
         )
+
+    # Phase 3 (#13 + #8 + #9): Discriminative MechanismPlausibilityScore & Per-Family Hierarchical Calibration
+    family_weights: list[tuple[str, float]] = [("other", 1.0)]
+    primary_family = "other"
+    try:
+        from .reaction_family_router import classify_reaction_families
+
+        fw = classify_reaction_families(init_sub_frags, reagent_smiles_str, parsed_cond_json)
+        if fw:
+            family_weights = fw
+            primary_family = str(fw[0][0])
+    except Exception:
+        pass
+
+    from .mechanism_chain_validator import build_multi_frag_rc_priors, score_pathway_mechanism_plausibility
+
+    rc_priors = build_multi_frag_rc_priors(
+        init_sub_frags,
+        conditions_text=reagent_smiles_str,
+        parsed_cond_json=parsed_cond_json,
+        family_weights=family_weights,
+    )
+    mech_reports = [
+        score_pathway_mechanism_plausibility(
+            bp,
+            init_sub_frags,
+            effective_reag_str=reagent_smiles_str,
+            parsed_cond_json=parsed_cond_json,
+            family_weights=family_weights,
+            rc_priors=rc_priors,
+            red_flags=det_flags_list[i],
+            hard_gate_passed=elec_ok[i],
+        )
+        for i, bp in enumerate(pathways)
+    ]
+
+    cal_probs = plaus_probs.copy()
+    try:
+        from .l6_family_calibrator import extract_l6_calibrator_features, get_l6_family_calibrator
+
+        calibrator = get_l6_family_calibrator()
+        if calibrator is not None and len(comb) >= 2:
+            feats_cal = extract_l6_calibrator_features(
+                pathways, comb, plaus_probs, mech_reports, det_counts
+            )
+            comb, cal_probs = calibrator.calibrate_group(
+                comb, feats_cal, family_weights=family_weights, elec_ok=elec_ok
+            )
+    except Exception:
+        cal_probs = plaus_probs.copy()
+
     order, decisions, active_flags = route_jev_group(
         comb,
-        plaus_probs,
+        cal_probs,
         flag_probs,
         det_flags_list,
         rcfg,
@@ -1532,5 +1625,9 @@ def score_and_route_with_chem_jev(
         bp.jev_top_mechanisms = list(top_mechs)
         bp.jev_red_flags = list(active_flags[idx])
         bp.macro_audit_flags = list(det_flags_list[idx])
+        bp.mech_plausibility_score = float(mech_reports[idx].composite_plausibility)
+        bp.mech_plausibility_breakdown = dict(mech_reports[idx].details)
+        bp.routed_family = primary_family
+        bp.calibrated_prob = round(float(cal_probs[idx]), 4)
         reordered.append(bp)
     return reordered

@@ -23,7 +23,9 @@ chain against strict physical-organic conservation laws:
 
 from __future__ import annotations
 
+from collections import Counter
 from dataclasses import dataclass, field
+import math
 from typing import Any
 
 from rdkit import Chem
@@ -55,6 +57,18 @@ class StepElectronAudit:
 
 
 @dataclass
+class MechanismPlausibilityReport:
+    hard_gate_passed: bool
+    reaction_probability_score: float
+    rc_consistency_score: float
+    data_prior_score: float
+    composite_plausibility: float
+    red_flag_count: int = 0
+    primary_family: str = "other"
+    details: dict[str, float] = field(default_factory=dict)
+
+
+@dataclass
 class MechanismChainAuditReport:
     passed_strict_gate: bool
     valence_octet_ok: bool
@@ -68,6 +82,8 @@ class MechanismChainAuditReport:
     issues: list[str] = field(default_factory=list)
     macro_conservation_ok: bool = True
     macro_conservation_issues: list[str] = field(default_factory=list)
+    mech_plausibility_score: float = 0.0
+    mech_plausibility_breakdown: dict[str, float] = field(default_factory=dict)
 
 
 def _canon(smi: str) -> str:
@@ -204,6 +220,263 @@ def audit_reaction_step(
         )
 
 
+def _sigmoid_scalar(x: float) -> float:
+    xc = max(-20.0, min(20.0, float(x)))
+    return 1.0 / (1.0 + math.exp(-xc))
+
+
+def build_multi_frag_rc_priors(
+    init_sub_frags: list[str],
+    conditions_text: str = "",
+    parsed_cond_json: dict[str, Any] | None = None,
+    family_weights: list[tuple[str, float]] | dict[str, float] | None = None,
+) -> dict[str, Any]:
+    """Compute merged reactive atom-environment priors across all substrate fragments."""
+    merged_env: Counter[tuple[int, int, int, int]] = Counter()
+    top_sites: list[dict[str, Any]] = []
+    fw_list = (
+        list(family_weights.items())
+        if isinstance(family_weights, dict)
+        else list(family_weights or [])
+    )
+    try:
+        from .reaction_center_constraints import compute_reaction_center_priors
+
+        with suppress_rdkit_warnings():
+            for idx, smi in enumerate(init_sub_frags or []):
+                m = Chem.MolFromSmiles(smi) if smi else None
+                if m is None or m.GetNumAtoms() == 0:
+                    continue
+                comp = compute_reaction_center_priors(
+                    m,
+                    conditions_text=conditions_text,
+                    parsed_cond_json=parsed_cond_json,
+                    family_weights=fw_list,
+                )
+                merged_env.update(comp.get("reactive_env_counts") or Counter())
+                if idx == 0:
+                    top_sites = list(comp.get("top_sites") or [])
+    except Exception:
+        pass
+    return {"reactive_env_counts": merged_env, "top_sites": top_sites}
+
+
+def score_pathway_mechanism_plausibility(
+    pathway: Any,
+    init_sub_frags: list[str],
+    effective_reag_str: str = "",
+    parsed_cond_json: dict[str, Any] | None = None,
+    *,
+    family_weights: list[tuple[str, float]] | dict[str, float] | None = None,
+    rc_priors: dict[str, Any] | None = None,
+    red_flags: list[str] | None = None,
+    hard_gate_passed: bool = True,
+) -> MechanismPlausibilityReport:
+    """Compute discriminative mechanism plausibility in `[0, 1]` (#13).
+
+    Decouples the binary conservation gate (`passed_strict_gate`) from continuous
+    ranking quality across three physical-organic signals:
+      1. `reaction_probability_score`: L5 + bottom-up L2 + consensus/A* provenance
+      2. `rc_consistency_score`: substrate-to-product RC alignment & family consistency
+      3. `data_prior_score`: Tier-1 bond-change prior + conservation cleanliness + neutrality
+    """
+    sub_list = [str(s).strip() for s in (init_sub_frags or []) if str(s).strip()]
+    major_prod = str(getattr(pathway, "major_product_smiles", "") or "").strip()
+    pathway_id = str(getattr(pathway, "pathway_id", "") or "").lower()
+    l5_prob = float(getattr(pathway, "l5_prob", 0.0) or 0.0)
+    l5_vote = float(getattr(pathway, "l5_vote_frac", 0.0) or 0.0)
+    bu_raw = float(getattr(pathway, "bu_raw_score", 0.0) or 0.0)
+    total_sc = float(
+        getattr(pathway, "total_score", getattr(pathway, "klopman_salem_score", 0.0)) or 0.0
+    )
+    is_cons = bool(getattr(pathway, "is_consensus", False))
+    is_astar = bool(getattr(pathway, "is_astar_unfolded", False))
+    is_macro = bool(getattr(pathway, "is_macro_only", False))
+    is_neutral_flag = bool(getattr(pathway, "is_closed_shell_neutral", True))
+    arom_gain = int(getattr(pathway, "aromaticity_gain", 0) or 0)
+
+    flags_list = list(red_flags) if red_flags is not None else list(
+        getattr(pathway, "macro_audit_flags", None)
+        or getattr(pathway, "jev_red_flags", None)
+        or []
+    )
+    n_flags = len(flags_list)
+
+    if family_weights is None:
+        try:
+            from .reaction_family_router import classify_reaction_families
+
+            fw_pairs = classify_reaction_families(sub_list, effective_reag_str, parsed_cond_json)
+        except Exception:
+            fw_pairs = [("other", 1.0)]
+    elif isinstance(family_weights, dict):
+        fw_pairs = sorted(family_weights.items(), key=lambda kv: kv[1], reverse=True) or [("other", 1.0)]
+    else:
+        fw_pairs = list(family_weights) or [("other", 1.0)]
+
+    primary_family = str(fw_pairs[0][0]) if fw_pairs else "other"
+    fw_dict = {str(k): float(v) for k, v in fw_pairs}
+
+    if rc_priors is None:
+        rc_priors = build_multi_frag_rc_priors(
+            sub_list,
+            conditions_text=effective_reag_str,
+            parsed_cond_json=parsed_cond_json,
+            family_weights=fw_pairs,
+        )
+
+    # 1. Reaction probability score [0.02, 0.99]
+    l5_sig = (0.65 * min(1.0, max(0.0, l5_prob)) + 0.35 * min(1.0, max(0.0, l5_vote))) if l5_prob > 0.0 else 0.28
+    bu_sig = _sigmoid_scalar((bu_raw - 7.5) / 2.5) if bu_raw > 0.0 else _sigmoid_scalar((total_sc - 7.5) / 3.0)
+    rxn_prob = 0.52 * l5_sig + 0.48 * bu_sig if l5_prob > 0.0 else 0.72 * bu_sig + 0.28 * 0.35
+    if is_cons:
+        rxn_prob += 0.18
+    if is_astar:
+        rxn_prob += 0.10
+    if pathway_id.startswith(("fuk_rc_", "tpl_supp_")):
+        rxn_prob += 0.05
+    if is_macro and l5_prob < 0.12:
+        rxn_prob -= 0.12
+    rxn_prob = max(0.02, min(0.99, rxn_prob))
+
+    # 2. Reaction-center & family structural consistency [0.02, 0.99]
+    rc_cons = 0.50
+    sub_heavy = 0
+    prod_heavy = 0
+    sub_rings = 0
+    prod_rings = 0
+    sub_s = 0
+    prod_s = 0
+    sub_cn = 0
+    prod_cn = 0
+    sub_hal = 0
+    prod_hal = 0
+    is_unchanged = False
+    prod_neutral_cs = is_neutral_flag
+
+    with suppress_rdkit_warnings():
+        can_subs = {_canon(s) for s in sub_list if s}
+        can_prod = _canon(major_prod) if major_prod else ""
+        if can_prod and can_prod in can_subs:
+            is_unchanged = True
+
+        try:
+            from .reaction_center_constraints import score_candidate_rc_alignment
+
+            raw_align = float(score_candidate_rc_alignment(sub_list, major_prod, rc_priors))
+            # raw_align is in [0.05, 1.0]; center around 0.5
+            rc_cons = 0.35 * 0.50 + 0.65 * _sigmoid_scalar((raw_align - 0.50) / 0.22)
+        except Exception:
+            rc_cons = 0.50
+
+        sub_mols = [Chem.MolFromSmiles(s) for s in sub_list if s]
+        sub_mols = [m for m in sub_mols if m is not None]
+        pm = Chem.MolFromSmiles(major_prod) if major_prod else None
+        for sm in sub_mols:
+            sub_heavy += sm.GetNumHeavyAtoms()
+            sub_rings += sm.GetRingInfo().NumRings()
+            for a in sm.GetAtoms():
+                if a.GetAtomicNum() == 16:
+                    sub_s += 1
+                elif a.GetAtomicNum() in (17, 35, 53):
+                    sub_hal += 1
+            for b in sm.GetBonds():
+                zs = {b.GetBeginAtom().GetAtomicNum(), b.GetEndAtom().GetAtomicNum()}
+                if zs == {6, 7}:
+                    sub_cn += 1
+
+        if pm is not None:
+            prod_heavy = pm.GetNumHeavyAtoms()
+            prod_rings = pm.GetRingInfo().NumRings()
+            has_q = any(a.GetFormalCharge() != 0 for a in pm.GetAtoms())
+            has_rad = any(a.GetNumRadicalElectrons() != 0 for a in pm.GetAtoms())
+            prod_neutral_cs = is_neutral_flag and (not has_q) and (not has_rad)
+            for a in pm.GetAtoms():
+                if a.GetAtomicNum() == 16:
+                    prod_s += 1
+                elif a.GetAtomicNum() in (17, 35, 53):
+                    prod_hal += 1
+            for b in pm.GetBonds():
+                zs = {b.GetBeginAtom().GetAtomicNum(), b.GetEndAtom().GetAtomicNum()}
+                if zs == {6, 7}:
+                    prod_cn += 1
+
+        # Family-structural compatibility modulation
+        if pm is not None and sub_mols:
+            dh = prod_heavy - sub_heavy
+            if primary_family == "deprotection_hydrolysis" or fw_dict.get("deprotection_hydrolysis", 0.0) >= 0.45:
+                if dh < 0:
+                    rc_cons += 0.12
+                elif dh > 4:
+                    rc_cons -= 0.12
+            if primary_family == "cyclization_pericyclic" or fw_dict.get("cyclization_pericyclic", 0.0) >= 0.40:
+                if prod_rings > sub_rings:
+                    rc_cons += 0.14
+            if primary_family == "reductive_amination" or fw_dict.get("reductive_amination", 0.0) >= 0.40:
+                if prod_cn > sub_cn:
+                    rc_cons += 0.14
+            if primary_family == "thiol_thio_reaction" or fw_dict.get("thiol_thio_reaction", 0.0) >= 0.40:
+                if prod_s != sub_s or (prod_s > 0 and sub_s > 0):
+                    rc_cons += 0.10
+            if primary_family == "cross_coupling_organometallic" or fw_dict.get("cross_coupling_organometallic", 0.0) >= 0.40:
+                if (sub_hal > prod_hal) or dh != 0:
+                    rc_cons += 0.10
+
+    if is_unchanged:
+        rc_cons = min(rc_cons, 0.15)
+    rc_cons = max(0.02, min(0.99, rc_cons))
+
+    # 3. Data prior & conservation cleanliness [0.02, 0.99]
+    try:
+        from .rc_multistep_predictor import predict_bond_change_prior
+
+        bond_prior = float(
+            predict_bond_change_prior(
+                sub_list,
+                major_prod,
+                family=primary_family,
+                parsed_cond_json=parsed_cond_json,
+            )
+        )
+    except Exception:
+        bond_prior = 0.50
+
+    data_prior = bond_prior
+    data_prior -= 0.22 * min(3, n_flags)
+    if prod_neutral_cs:
+        data_prior += 0.08
+    else:
+        data_prior -= 0.25
+    if arom_gain > 0:
+        data_prior += 0.06
+    if is_unchanged:
+        data_prior -= 0.25
+    data_prior = max(0.02, min(0.99, data_prior))
+
+    raw_comp = 0.42 * rxn_prob + 0.30 * rc_cons + 0.28 * data_prior
+    composite = 0.25 * raw_comp if not hard_gate_passed else raw_comp
+    composite = round(max(0.01, min(0.99, composite)), 4)
+
+    details = {
+        "hard_gate": 1.0 if hard_gate_passed else 0.0,
+        "reaction_probability_score": round(rxn_prob, 4),
+        "rc_consistency_score": round(rc_cons, 4),
+        "data_prior_score": round(data_prior, 4),
+        "bond_change_prior": round(bond_prior, 4),
+        "red_flag_count": float(n_flags),
+    }
+    return MechanismPlausibilityReport(
+        hard_gate_passed=bool(hard_gate_passed),
+        reaction_probability_score=round(rxn_prob, 4),
+        rc_consistency_score=round(rc_cons, 4),
+        data_prior_score=round(data_prior, 4),
+        composite_plausibility=composite,
+        red_flag_count=n_flags,
+        primary_family=primary_family,
+        details=details,
+    )
+
+
 def audit_predicted_pathway(candidate: Any, *, require_charge_conservation_on_elementary: bool = True) -> MechanismChainAuditReport:
     """Strictly audit a `PredictedPathwayCandidate` (both its product and full mechanism step chain)."""
     issues: list[str] = []
@@ -325,6 +598,27 @@ def audit_predicted_pathway(candidate: Any, *, require_charge_conservation_on_el
     except Exception:
         pass
 
+    existing_mp = float(getattr(candidate, "mech_plausibility_score", 0.0) or 0.0)
+    existing_bd = dict(getattr(candidate, "mech_plausibility_breakdown", {}) or {})
+    if existing_mp > 0.0:
+        final_mp = round(existing_mp if passed_strict_gate else 0.25 * existing_mp, 4)
+        if existing_bd:
+            existing_bd["hard_gate"] = 1.0 if passed_strict_gate else 0.0
+    else:
+        init_frags_mp = [s.strip() for s in rct_smi.split(".") if s.strip()]
+        reag_disp_mp = (getattr(candidate, "reagents_display", "") or "").strip()
+        if reag_disp_mp in ("极性基元多步推导", "基元极性电子流", "极性基元步骤"):
+            reag_disp_mp = ""
+        mp_rep = score_pathway_mechanism_plausibility(
+            candidate,
+            init_frags_mp,
+            effective_reag_str=reag_disp_mp,
+            red_flags=macro_conservation_issues,
+            hard_gate_passed=passed_strict_gate,
+        )
+        final_mp = float(mp_rep.composite_plausibility)
+        existing_bd = dict(mp_rep.details)
+
     return MechanismChainAuditReport(
         passed_strict_gate=passed_strict_gate,
         valence_octet_ok=valence_octet_ok,
@@ -338,4 +632,6 @@ def audit_predicted_pathway(candidate: Any, *, require_charge_conservation_on_el
         issues=issues,
         macro_conservation_ok=macro_conservation_ok,
         macro_conservation_issues=macro_conservation_issues,
+        mech_plausibility_score=final_mp,
+        mech_plausibility_breakdown=existing_bd,
     )
