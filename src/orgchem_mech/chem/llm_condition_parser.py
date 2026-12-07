@@ -360,7 +360,7 @@ REAGENT_NAME_TO_SMILES: dict[str, str] = {
     "edc": "CCN=C=NCCCN(C)C",
     "edci": "CCN=C=NCCCN(C)C",
     "hatu": "CN(C)C(On1nnc2cccnc21)=[N+](C)C.F[P-](F)(F)(F)(F)F",
-    "hobt": "Oc1nnc2ccccc12",
+    "hobt": "On1nnc2ccccc12",
     "dead": "CCOC(=O)N=NC(=O)OCC",
     "diad": "CC(C)OC(=O)N=NC(=O)OC(C)C",
     "pph3": "c1ccc(P(c2ccccc2)c2ccccc2)cc1",
@@ -385,12 +385,73 @@ REAGENT_NAME_TO_SMILES: dict[str, str] = {
     "氯仿": "ClC(Cl)Cl",
     "co2": "O=C=O",
     "二氧化碳": "O=C=O",
+    # Silicon / Halide / Phosphorus / Mercury / Tin / Metal / Total-Synthesis Reagents
+    "me3sii": "C[Si](C)(C)I",
+    "tmsi": "C[Si](C)(C)I",
+    "me3sicl": "C[Si](C)(C)Cl",
+    "tmscl": "C[Si](C)(C)Cl",
+    "tbscl": "CC(C)(C)[Si](C)(C)Cl",
+    "tbdmscl": "CC(C)(C)[Si](C)(C)Cl",
+    "pcl5": "ClP(Cl)(Cl)(Cl)Cl",
+    "pcl3": "ClP(Cl)Cl",
+    "hgcl2": "Cl[Hg]Cl",
+    "hgo": "O=[Hg]",
+    "hg(oac)2": "CC(=O)O[Hg]OC(C)=O",
+    "(meo)3p": "COP(OC)OC",
+    "p(ome)3": "COP(OC)OC",
+    "(eto)3p": "CCOP(OCC)OCC",
+    "p(oet)3": "CCOP(OCC)OCC",
+    "ph3p": "c1ccc(P(c2ccccc2)c2ccccc2)cc1",
+    "bu3snh": "CCCC[SnH](CCCC)CCCC",
+    "n-bu3snh": "CCCC[SnH](CCCC)CCCC",
+    "sncl4": "Cl[Sn](Cl)(Cl)Cl",
+    "bf3-oet2": "FB(F)F",
+    "bf3·et2o": "FB(F)F",
+    "bf3.et2o": "FB(F)F",
+    "smi2": "I[Sm]I",
+    "al(oi-pr)3": "CC(C)O[Al](OC(C)C)OC(C)C",
+    "i-pr2net": "CCN(C(C)C)C(C)C",
+    "ipr2net": "CCN(C(C)C)C(C)C",
+    "etn(i-pr)2": "CCN(C(C)C)C(C)C",
+    "nmo": "C[N+]1([O-])CCOCC1",
+    "tpap": "O=[Ru](=O)(=O)[O-]",
+    "mno2": "O=[Mn]=O",
+    "seo2": "O=[Se]=O",
+    "naio4": "O=I(=O)(=O)[O-].[Na+]",
+    "pb(oac)4": "CC(=O)O[Pb](OC(C)=O)(OC(C)=O)OC(C)=O",
+    "me2s": "CSC",
+    "dms": "CSC",
+    "tf2o": "O=S(=O)(OS(=O)(=O)C(F)(F)F)C(F)(F)F",
+    "lawesson": "COc1ccc(P2(=S)SP(=S)(c3ccc(OC)cc3)S2)cc1",
+    "lawesson's reagent": "COc1ccc(P2(=S)SP(=S)(c3ccc(OC)cc3)S2)cc1",
+    "p4s10": "S=P12SP3(=S)SP(=S)(S1)SP(=S)(S2)S3",
+    "p2s5": "S=P12SP3(=S)SP(=S)(S1)SP(=S)(S2)S3",
+    "cs2": "S=C=S",
+    "cdi": "O=C(n1ccnc1)n1ccnc1",
+    "tcdi": "S=C(n1ccnc1)n1ccnc1",
+    "liq nh3": "N",
+    "nh3(l)": "N",
+    "ch2n2": "C=[N+]=[N-]",
+    "diazomethane": "C=[N+]=[N-]",
+    "b2h6": "B",
+    "nan3": "[Na+].[N-]=[N+]=N",
+    "phsecl": "Cl[Se]c1ccccc1",
+    "phnme2": "CN(C)c1ccccc1",
+    # Workup / Drying / Brine
     "nh4cl": "[NH4+].[Cl-]",
     "氯化铵": "[NH4+].[Cl-]",
+    "na2so4": "O=S(=O)([O-])[O-].[Na+].[Na+]",
+    "mgso4": "O=S(=O)([O-])[O-].[Mg+2]",
+    "brine": "[Na+].[Cl-].O",
+    "nacl": "[Na+].[Cl-]",
+    "khco3": "O=C([O-])O.[K+]",
+    "na2s2o3": "O=S(=O)([O-])[S-].[Na+].[Na+]",
     # Catalysts
     "pd": "[Pd]",
     "pd/c": "[Pd]",
     "pd-c": "[Pd]",
+    "pd(oh)2": "[Pd]",
+    "pd(oh)2/c": "[Pd]",
     "pd(pph3)4": "c1ccc([P](c2ccccc2)(c2ccccc2)[Pd]([P](c2ccccc2)(c2ccccc2)c2ccccc2)([P](c2ccccc2)(c2ccccc2)c2ccccc2)[P](c2ccccc2)(c2ccccc2)c2ccccc2)cc1",
     "pd(pph3)2cl2": "Cl[Pd](Cl)([P](c1ccccc1)(c1ccccc1)c1ccccc1)[P](c1ccccc1)(c1ccccc1)c1ccccc1",
     "pd(oac)2": "CC(=O)O[Pd]OC(C)=O",
@@ -527,6 +588,45 @@ def _canon_smi(smi: str) -> str:
         return Chem.MolToSmiles(m, isomericSmiles=False, canonical=True)
 
 
+# Canonical SMILES occur frequently in the Fukuyama split, where reagent names
+# are unavailable.  Recover a small alias vocabulary so family routing can use
+# the same condition cues as the textual parser.
+_CANONICAL_CONDITION_ALIASES: dict[str, tuple[str, ...]] = {
+    "CC(C)N=C=NC(C)C": ("amide_coupling",),
+    "C[Si](C)(C)OS(=O)(=O)C(F)(F)F": ("tmsotf", "lewis", "silyl"),
+    "[I][Sm][I]": ("smi2", "reductant", "radical"),
+    "O=C1CCC(=O)N1Br": ("nbs", "radical", "bromination"),
+    "O=C1CCC(=O)N1Cl": ("ncs", "radical", "chlorination"),
+    "O=C1CCC(=O)N1I": ("nis", "radical", "iodination"),
+    "O=C(OO)c1cccc(Cl)c1": ("mcpba", "peracid", "oxidant"),
+    "OO": ("h2o2", "peroxide", "oxidant"),
+    "BrBr": ("br2", "bromination", "oxidant"),
+    "ClCl": ("cl2", "chlorination", "oxidant"),
+    "II": ("i2", "iodination", "oxidant"),
+    "C1CCC(N=C=NC2CCCCC2)CC1": ("dcc", "amide_coupling"),
+    "CCN=C=NCCCN(C)C": ("edc", "amide_coupling"),
+    "CC(C)(C)[O-]": ("tbuok", "strong_base", "elimination"),
+    "[H-]": ("nah", "strong_base"),
+    "[BH4-]": ("nabh4", "reductant"),
+    "[AlH4-]": ("lialh4", "reductant"),
+    "B": ("bh3", "hydroboration", "reductant"),
+    "C=[N+]=[N-]": ("diazomethane", "methyl_esterification"),
+    "[CH2-][N+]#N": ("diazomethane", "methyl_esterification"),
+    "[N-]=[N+]=N": ("azide", "curtius"),
+    "Cl[Se]c1ccccc1": ("phsecl", "selenoxide"),
+    "CN(C)c1ccccc1": ("phnme2", "azo_coupling"),
+}
+
+
+def _canonical_condition_aliases(reagent_smiles: list[str]) -> list[str]:
+    aliases: list[str] = []
+    for smi in reagent_smiles:
+        for alias in _CANONICAL_CONDITION_ALIASES.get(str(smi), ()):
+            if alias not in aliases:
+                aliases.append(alias)
+    return aliases
+
+
 def is_already_pure_smiles_condition(text: str) -> bool:
     """Return True only if `text` is empty or strictly pure dot-separated SMILES."""
     raw = (text or "").strip()
@@ -608,6 +708,119 @@ def _normalize_alpb_solvent(val: str, solvent_smiles: list[str], raw_conditions:
     return ""
 
 
+# Chemically inert spectator counterions / non-nucleophilic counter-anions.
+# Never include active nucleophiles/bases/acids ([Cl-], [Br-], [I-], [F-], [OH-], [NH2-], [NH4+], [BH4-], etc.).
+_SPECTATOR_ION_SMILES: frozenset[str] = frozenset(
+    {
+        "[Na+]",
+        "[K+]",
+        "[Li+]",
+        "[Cs+]",
+        "[Rb+]",
+        "[Mg+2]",
+        "[Ca+2]",
+        "[Ba+2]",
+        "CCCC[N+](CCCC)(CCCC)CCCC",
+        "[BF4-]",
+        "F[P-](F)(F)(F)(F)F",
+        "[ClO4-]",
+        "[SbF6-]",
+    }
+)
+
+# Alkali counterions expected by L5 Macro Transformer (USPTO-2M format, e.g. [H-].[Na+], O=N[O-].[Na+]).
+# L2 elementary search and L6 conservation audit still strip all _SPECTATOR_ION_SMILES.
+_L5_KEEP_COUNTERIONS: frozenset[str] = frozenset({"[Na+]", "[K+]", "[Li+]"})
+
+_KEY_HETEROATOMS: frozenset[int] = frozenset(
+    {5, 14, 15, 16, 9, 17, 35, 53, 22, 24, 25, 26, 27, 28, 29, 30, 34, 44, 45, 46, 50, 62, 76, 78, 80, 82}
+)
+
+_HALOGEN_Z: frozenset[int] = frozenset({9, 17, 35, 53})
+
+_CATALYST_LEXICON_KEYS: frozenset[str] = frozenset(
+    {
+        "pd",
+        "pd/c",
+        "pd-c",
+        "pd(oh)2",
+        "pd(oh)2/c",
+        "pd(pph3)4",
+        "pd(pph3)2cl2",
+        "pd(oac)2",
+        "pd2(dba)3",
+        "pt",
+        "pto2",
+        "ni",
+        "raney ni",
+        "cui",
+        "cu",
+        "dmap",
+        "tpap",
+    }
+)
+
+_SOLVENT_LEXICON_KEYS: frozenset[str] = frozenset(
+    {
+        "h2o",
+        "water",
+        "水",
+        "meoh",
+        "ch3oh",
+        "methanol",
+        "甲醇",
+        "etoh",
+        "c2h5oh",
+        "ethanol",
+        "乙醇",
+        "thf",
+        "四氢呋喃",
+        "dcm",
+        "ch2cl2",
+        "二氯甲烷",
+        "dmf",
+        "dmso",
+        "二甲基亚砜",
+        "mecn",
+        "ch3cn",
+        "acetonitrile",
+        "乙腈",
+        "toluene",
+        "甲苯",
+        "et2o",
+        "ether",
+        "乙醚",
+        "acetone",
+        "丙酮",
+        "dioxane",
+        "1,4-dioxane",
+        "etoac",
+        "乙酸乙酯",
+        "ccl4",
+        "hexane",
+        "t-buoh",
+        "tbuoh",
+        "叔丁醇",
+        "chcl3",
+        "氯仿",
+    }
+)
+
+_WORKUP_LEXICON_KEYS: frozenset[str] = frozenset(
+    {"nh4cl", "氯化铵", "na2so4", "mgso4", "brine", "nacl", "khco3", "na2s2o3"}
+)
+
+
+def _extract_spectator_ions(smiles_lists: list[list[str]]) -> list[str]:
+    out: list[str] = []
+    for lst in smiles_lists:
+        for s in lst or []:
+            cs = _canon_smi(s)
+            if cs and cs in _SPECTATOR_ION_SMILES and cs not in out:
+                out.append(cs)
+    return out
+
+
 @dataclass
 class ConditionParseResult:
     schema: str = COND_JSON_SCHEMA
@@ -616,6 +829,7 @@ class ConditionParseResult:
     catalyst_smiles: list[str] = field(default_factory=list)
     solvent_smiles: list[str] = field(default_factory=list)
     workup_smiles: list[str] = field(default_factory=list)
+    spectator_ions: list[str] = field(default_factory=list)
     l5_reagent_smiles: str = ""
     alpb_solvent: str = ""
     switches: dict[str, bool] = field(default_factory=lambda: {k: False for k in SWITCH_NAMES})
@@ -625,6 +839,10 @@ class ConditionParseResult:
     step_sequence: list[str] = field(default_factory=list)
     confidence: float = 1.0
     source: str = "deterministic"
+    conflicts: list[str] = field(default_factory=list)
+
+    def non_spectator_active_smiles(self) -> list[str]:
+        return [s for s in self.active_reagent_smiles if s not in _SPECTATOR_ION_SMILES]
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -634,6 +852,7 @@ class ConditionParseResult:
             "catalyst_smiles": list(self.catalyst_smiles),
             "solvent_smiles": list(self.solvent_smiles),
             "workup_smiles": list(self.workup_smiles),
+            "spectator_ions": list(self.spectator_ions),
             "l5_reagent_smiles": self.l5_reagent_smiles,
             "alpb_solvent": self.alpb_solvent,
             "switches": {k: bool(self.switches.get(k, False)) for k in SWITCH_NAMES},
@@ -643,6 +862,7 @@ class ConditionParseResult:
             "step_sequence": list(self.step_sequence),
             "confidence": round(float(self.confidence), 4),
             "source": self.source,
+            "conflicts": list(self.conflicts),
         }
 
 
@@ -651,15 +871,16 @@ def _build_l5_reagent_smiles(
     catalyst_smiles: list[str],
     workup_smiles: list[str] | None = None,
 ) -> str:
+    l5_skip = _SPECTATOR_ION_SMILES - _L5_KEEP_COUNTERIONS
     toks: list[str] = []
     for s in active_reagent_smiles + catalyst_smiles:
         sc = _canon_smi(s)
-        if sc and sc not in toks:
+        if sc and sc not in l5_skip and sc not in toks:
             toks.append(sc)
     if not toks and workup_smiles:
         for s in workup_smiles:
             sc = _canon_smi(s)
-            if sc and sc not in toks:
+            if sc and sc not in l5_skip and sc not in toks:
                 toks.append(sc)
     return ".".join(toks)
 
@@ -668,6 +889,20 @@ def _match_word_or_cjk(text_low: str, pat: str) -> bool:
     if any(ord(c) > 127 for c in pat):
         return pat in text_low
     return bool(re.search(rf"(?<![a-z0-9]){re.escape(pat)}(?![a-z0-9])", text_low))
+
+
+def _extract_step_sequence(raw_conditions: str) -> list[str]:
+    """Extract short numbered condition steps for deterministic multi-step routing."""
+    raw = str(raw_conditions or "").strip()
+    if not raw:
+        return []
+    chunks = re.split(r"(?:^|[;；\n])\s*(?=(?:\d+\s*[.)、]|step\s*\d+\s*[:.)]?))", raw, flags=re.I)
+    steps: list[str] = []
+    for chunk in chunks:
+        text = re.sub(r"\s+", " ", chunk).strip()
+        if re.match(r"^(?:\d+\s*[.)、]|step\s*\d+\s*[:.)]?)", text, flags=re.I) and len(text) > 3:
+            steps.append(text[:240])
+    return steps[:6]
 
 
 def deterministic_condition_parse(
@@ -690,12 +925,15 @@ def deterministic_condition_parse(
                 alpb = SOLVENT_SMILES_TO_ALPB[r]
                 break
         sw = {k: False for k in SWITCH_NAMES}
-        joined_low = ".".join(reags).lower()
+        aliases = _canonical_condition_aliases(reags)
+        joined_low = (".".join(reags) + " " + " ".join(aliases)).lower()
         sw["is_strong_acid"] = any(r in ("[H+]", "[OH3+]", "Cl", "Br", "I", "O=S(=O)(O)O") for r in reags)
         sw["is_strong_base"] = any(r in ("[OH-]", "[H-]", "C[O-]", "CC[O-]", "CC(C)(C)[O-]", "CC(C)[N-]C(C)C", "[NH2-]") for r in reags)
         sw["is_bulky_base"] = any(r in ("CC(C)(C)[O-]", "CC(C)[N-]C(C)C") for r in reags)
-        sw["has_reductant"] = any(r in ("[BH4-]", "[AlH4-]", "[H][H]") for r in reags)
-        sw["has_oxidant"] = any(r in ("O=C(OO)c1cccc(Cl)c1", "OO", "BrBr", "ClCl", "II", "O=[Os](=O)(=O)=O") for r in reags)
+        sw["is_lewis_acid"] = any(a in aliases for a in ("lewis", "tmsotf"))
+        sw["is_radical_or_photo"] = any(a in aliases for a in ("radical", "nbs", "ncs", "nis"))
+        sw["has_reductant"] = any(r in ("[BH4-]", "[AlH4-]", "[H][H]") for r in reags) or any(a in aliases for a in ("reductant", "hydroboration", "smi2"))
+        sw["has_oxidant"] = any(r in ("O=C(OO)c1cccc(Cl)c1", "OO", "BrBr", "ClCl", "II", "O=[Os](=O)(=O)=O") for r in reags) or any(a in aliases for a in ("oxidant", "peroxide", "peracid"))
         sw["is_polar_protic"] = any(r in ("O", "CO", "CCO") for r in reags)
         sw["is_polar_aprotic"] = any(r in ("C1CCOC1", "CN(C)C=O", "CS(C)=O", "CC#N", "CC(C)=O") for r in reags)
         softness = 0.78 if any(r in ("BrBr", "Br", "[C-]#N") for r in reags) else (0.28 if sw["has_reductant"] or "[OH-]" in reags else 0.5)
@@ -705,13 +943,14 @@ def deterministic_condition_parse(
             catalyst_smiles=[],
             solvent_smiles=solv,
             workup_smiles=[],
+            spectator_ions=_extract_spectator_ions([act]),
             l5_reagent_smiles=_build_l5_reagent_smiles(act, []),
             alpb_solvent=alpb,
             switches=sw,
             hsab_softness=softness,
-            detected_reagent_tags=[],
+            detected_reagent_tags=[a for a in aliases if a not in ("strong_base", "lewis", "silyl", "reductant", "oxidant")],
             mechanism_family_priors=[],
-            step_sequence=[],
+            step_sequence=_extract_step_sequence(raw),
             confidence=1.0,
             source="fast_path_smiles",
         )
@@ -746,24 +985,30 @@ def deterministic_condition_parse(
                 cs = _canon_smi(sub)
                 if not cs:
                     continue
-                if key in ("pd", "pd/c", "pd-c", "pd(pph3)4", "pd(pph3)2cl2", "pd(oac)2", "pd2(dba)3", "pt", "pto2", "ni", "raney ni", "cui", "cu", "dmap"):
+                if key in _CATALYST_LEXICON_KEYS:
                     if cs not in cat_smi:
                         cat_smi.append(cs)
-                elif key in ("h2o", "water", "水", "meoh", "ch3oh", "methanol", "甲醇", "etoh", "c2h5oh", "ethanol", "乙醇", "thf", "四氢呋喃", "dcm", "ch2cl2", "二氯甲烷", "dmf", "dmso", "二甲基亚砜", "mecn", "ch3cn", "acetonitrile", "乙腈", "toluene", "甲苯", "et2o", "ether", "乙醚", "acetone", "丙酮", "dioxane", "1,4-dioxane", "etoac", "乙酸乙酯", "ccl4", "hexane", "t-buoh", "tbuoh", "叔丁醇"):
+                elif key in _SOLVENT_LEXICON_KEYS:
                     if cs not in solv_smi:
                         solv_smi.append(cs)
-                elif key in ("nh4cl", "氯化铵"):
+                elif key in _WORKUP_LEXICON_KEYS:
                     if cs not in workup_smi:
                         workup_smi.append(cs)
                 else:
                     if cs not in active_smi:
                         active_smi.append(cs)
 
+    # The mixed prose path also accepts embedded canonical SMILES.  Feed their
+    # recovered aliases into the same switches and tag rules below.
+    canonical_aliases = _canonical_condition_aliases(active_smi + cat_smi + solv_smi + workup_smi)
+    if canonical_aliases:
+        norm = f"{norm} {' '.join(canonical_aliases)}"
+
     # Physical-organic switches
     has_peroxide = any(_match_word_or_cjk(norm, k) for k in ("roor", "过氧化物", "h2o2", "双氧水", "过氧化氢", "bpo", "过氧苯甲酰"))
     is_rad = has_peroxide or any(
         _match_word_or_cjk(norm, k)
-        for k in ("hv", "光照", "紫外", "uv", "nbs", "aibn", "自由基", "500c", "500 c", "高温氯代", "light")
+        for k in ("hv", "光照", "紫外", "uv", "nbs", "aibn", "radical", "自由基", "500c", "500 c", "高温氯代", "light")
     )
     is_strong_acid = any(
         _match_word_or_cjk(norm, k)
@@ -773,7 +1018,7 @@ def deterministic_condition_parse(
         _match_word_or_cjk(norm, k) for k in ("nh4cl", "ch3cooh", "acoh", "hoac", "乙酸", "醋酸", "ph 4", "ph4", "弱酸", "稀酸")
     )
     is_lewis_acid = any(
-        _match_word_or_cjk(norm, k) for k in ("febr3", "fecl3", "alcl3", "bf3", "zncl2", "sncl4", "ticl4", "路易斯酸", "lewis acid")
+        _match_word_or_cjk(norm, k) for k in ("febr3", "fecl3", "alcl3", "bf3", "zncl2", "sncl4", "ticl4", "tmsotf", "路易斯酸", "lewis acid", "lewis")
     )
     is_bulky_base = any(_match_word_or_cjk(norm, k) for k in ("t-buok", "tbuok", "kotbu", "叔丁醇钾", "lda", "二异丙基氨基锂", "lihmds"))
     is_strong_base = is_bulky_base or any(
@@ -784,8 +1029,8 @@ def deterministic_condition_parse(
     is_cold = any(_match_word_or_cjk(norm, k) for k in ("-80", "-78", "0c", "0 c", "0 °c", "0°c", "冰浴", "低温", "稀冷", "cold", "ice bath"))
     is_protic = any(_match_word_or_cjk(norm, k) for k in ("h2o", "水", "乙醇", "etoh", "c2h5oh", "ethanol", "甲醇", "meoh", "ch3oh", "methanol"))
     is_aprotic = any(_match_word_or_cjk(norm, k) for k in ("dmso", "dmf", "丙酮", "acetone", "乙腈", "mecn", "ch3cn", "thf", "四氢呋喃", "ch2cl2", "dcm", "ccl4"))
-    has_oxidant = has_peroxide or any(_match_word_or_cjk(norm, k) for k in ("mcpba", "m-cpba", "过氧酸", "kmno4", "pcc", "dmp", "cro3", "o3", "臭氧", "oso4", "br2", "cl2", "oxon", "氧化"))
-    has_reductant = any(_match_word_or_cjk(norm, k) for k in ("nabh4", "硼氢化钠", "lialh4", "lah", "氢化铝锂", "dibal", "bh3", "9-bbn", "h2", "zn", "sncl2", "还原", "氢化"))
+    has_oxidant = has_peroxide or any(_match_word_or_cjk(norm, k) for k in ("mcpba", "m-cpba", "过氧酸", "peracid", "oxidant", "kmno4", "pcc", "dmp", "cro3", "o3", "臭氧", "oso4", "br2", "cl2", "oxon", "氧化"))
+    has_reductant = any(_match_word_or_cjk(norm, k) for k in ("nabh4", "硼氢化钠", "lialh4", "lah", "氢化铝锂", "dibal", "bh3", "9-bbn", "smi2", "reductant", "h2", "zn", "sncl2", "还原", "氢化"))
     has_aq_workup = any(_match_word_or_cjk(norm, k) for k in ("workup", "quench", "nh4cl", "h2o", "水洗", "后处理", "淬灭", "aqueous"))
     is_anhydrous = any(_match_word_or_cjk(norm, k) for k in ("无水", "干燥", "dry", "anhydrous", "分子筛"))
 
@@ -819,7 +1064,14 @@ def deterministic_condition_parse(
         ("acyl_chloride", ("cocl", "酰氯", "ch3cocl")),
         ("diazotization", ("nano2", "亚硝酸钠", "hno2")),
         ("mitsunobu", ("dead", "diad", "mitsunobu")),
-        ("amide_coupling", ("dcc", "edc", "edci", "hatu", "hobt")),
+        ("amide_coupling", ("dcc", "edc", "edci", "hatu", "hobt", "amide_coupling")),
+        ("tmsotf", ("tmsotf",)),
+        ("smi2", ("smi2",)),
+        ("diazomethane", ("diazomethane", "ch2n2", "methyl_esterification")),
+        ("curtius", ("nan3", "curtius")),
+        ("phsecl", ("phsecl", "selenoxide")),
+        ("azo_coupling", ("phnme2", "azo_coupling")),
+        ("metathesis", ("grubbs", "metathesis", "ring-closing", "[ru]")),
         ("desilylation", ("tbaf", "四丁基氟化铵")),
         ("boc_deprotection", ("tfa", "三氟乙酸")),
     ]
@@ -856,7 +1108,9 @@ def deterministic_condition_parse(
         "has_aqueous_workup": has_aq_workup,
         "is_anhydrous": is_anhydrous,
     }
+    step_seq = _extract_step_sequence(raw)
     l5_str = _build_l5_reagent_smiles(active_smi, cat_smi, workup_smi)
+    spectators = _extract_spectator_ions([active_smi, cat_smi, workup_smi])
 
     return ConditionParseResult(
         raw_conditions=raw,
@@ -864,16 +1118,293 @@ def deterministic_condition_parse(
         catalyst_smiles=cat_smi,
         solvent_smiles=solv_smi,
         workup_smiles=workup_smi,
+        spectator_ions=spectators,
         l5_reagent_smiles=l5_str,
         alpb_solvent=alpb,
         switches=switches,
         hsab_softness=softness,
         detected_reagent_tags=tags,
         mechanism_family_priors=[],
-        step_sequence=[],
-        confidence=0.75 if (active_smi or tags or any(switches.values())) else 0.4,
+        step_sequence=step_seq,
+        confidence=0.75 if (active_smi or cat_smi or tags or any(switches.values())) else 0.4,
         source="deterministic",
     )
+
+
+def _heteroatom_map(smiles_list: list[str]) -> dict[int, list[str]]:
+    """Map characteristic heteroatom atomic number -> list of SMILES containing it."""
+    by_z: dict[int, list[str]] = {}
+    pt = Chem.GetPeriodicTable()
+    for smi in smiles_list:
+        if not smi or smi in _SPECTATOR_ION_SMILES:
+            continue
+        m = Chem.MolFromSmiles(smi)
+        if m is None:
+            continue
+        seen_z = {a.GetAtomicNum() for a in m.GetAtoms() if a.GetAtomicNum() in _KEY_HETEROATOMS}
+        for z in seen_z:
+            by_z.setdefault(z, []).append(smi)
+    _ = pt
+    return by_z
+
+
+def reconcile_llm_and_deterministic_parse(
+    llm_res: ConditionParseResult,
+    det_res: ConditionParseResult,
+    raw_conditions: str = "",
+) -> ConditionParseResult:
+    """Detect element/hallucination/polarity conflicts between LLM and deterministic parses and repair safely."""
+    raw = (raw_conditions or llm_res.raw_conditions or det_res.raw_conditions or "").strip()
+    norm_raw = raw.translate(_SUBSCRIPT_MAP).lower()
+
+    llm_act = [s for s in llm_res.active_reagent_smiles if s]
+    llm_cat = [s for s in llm_res.catalyst_smiles if s]
+    llm_solv = [s for s in llm_res.solvent_smiles if s]
+    llm_work = [s for s in llm_res.workup_smiles if s]
+
+    llm_non_spec = llm_res.non_spectator_active_smiles() + llm_cat
+    det_non_spec = det_res.non_spectator_active_smiles() + det_res.catalyst_smiles
+
+    det_z_map = _heteroatom_map(det_non_spec)
+    llm_z_map = _heteroatom_map(llm_non_spec)
+    pt = Chem.GetPeriodicTable()
+
+    conflicts: list[str] = []
+    severe_count = 0
+    switch_count = 0
+
+    missing_z: set[int] = set()
+    for z in sorted(det_z_map.keys()):
+        if z not in llm_z_map:
+            missing_z.add(z)
+            conflicts.append(f"missing_det_heteroatom:{pt.GetElementSymbol(z)}")
+            severe_count += 1
+
+    has_hallucinated_phosgene = False
+    if "O=C(Cl)Cl" in (llm_act + llm_cat) and not any(
+        _match_word_or_cjk(norm_raw, k) for k in ("cocl2", "phosgene", "triphosgene", "diphosgene", "光气")
+    ):
+        has_hallucinated_phosgene = True
+        conflicts.append("hallucinated_phosgene")
+        severe_count += 1
+
+    dropped_all = False
+    if det_non_spec and not llm_non_spec:
+        dropped_all = True
+        conflicts.append("dropped_all_det_reagents")
+        severe_count += 1
+
+    has_bare_anion = False
+    if det_res.non_spectator_active_smiles() and any(s in ("[N-]", "[O-]", "[C-]") for s in (llm_act + llm_cat)):
+        has_bare_anion = True
+        conflicts.append("invalid_bare_anion")
+        severe_count += 1
+
+    switches = dict(llm_res.switches)
+    for k in ("is_strong_acid", "is_strong_base", "is_radical_or_photo"):
+        if det_res.switches.get(k, False) and not switches.get(k, False):
+            conflicts.append(f"switch_polarity_conflict:{k}")
+            switches[k] = True
+            switch_count += 1
+    if (
+        not det_res.switches.get("is_strong_acid", False)
+        and not det_res.switches.get("is_strong_base", False)
+        and switches.get("is_strong_acid", False)
+        and switches.get("is_strong_base", False)
+        and len(llm_res.step_sequence or det_res.step_sequence) <= 1
+    ):
+        conflicts.append("switch_polarity_conflict:acid_base_contradiction")
+        switch_count += 1
+
+    conf = float(llm_res.confidence) - 0.30 * severe_count - 0.12 * switch_count
+    conf = round(max(0.15, min(1.0, conf)), 4)
+
+    if not conflicts:
+        spectators = _extract_spectator_ions([llm_act, llm_cat, llm_work])
+        return ConditionParseResult(
+            schema=llm_res.schema,
+            raw_conditions=raw,
+            active_reagent_smiles=llm_act,
+            catalyst_smiles=llm_cat,
+            solvent_smiles=llm_solv,
+            workup_smiles=llm_work,
+            spectator_ions=spectators,
+            l5_reagent_smiles=_build_l5_reagent_smiles(llm_act, llm_cat, llm_work),
+            alpb_solvent=llm_res.alpb_solvent or det_res.alpb_solvent,
+            switches=switches,
+            hsab_softness=llm_res.hsab_softness,
+            detected_reagent_tags=list(llm_res.detected_reagent_tags),
+            mechanism_family_priors=list(llm_res.mechanism_family_priors),
+            step_sequence=list(llm_res.step_sequence or det_res.step_sequence),
+            confidence=conf,
+            source=llm_res.source,
+            conflicts=[],
+        )
+
+    # Remove clearly hallucinated LLM tokens before merging deterministic anchors
+    if has_hallucinated_phosgene:
+        llm_act = [s for s in llm_act if s != "O=C(Cl)Cl"]
+        llm_cat = [s for s in llm_cat if s != "O=C(Cl)Cl"]
+
+    if has_bare_anion:
+        bad_ions = {"[N-]", "[O-]", "[C-]"}
+        if not any(_match_word_or_cjk(norm_raw, k) for k in ("nh4", "ammonium", "氯化铵", "乙酸铵")):
+            bad_ions.add("[NH4+]")
+        llm_act = [s for s in llm_act if s not in bad_ions]
+        llm_cat = [s for s in llm_cat if s not in bad_ions]
+
+    if missing_z:
+        # Collect non-missing characteristic atoms (e.g. halogens) present on the missing-heteroatom det reagents
+        # so wrong-element substitutions like Me3SiI -> CC(C)(C)I are removed cleanly.
+        mismatched_partner_z: set[int] = set()
+        for mz in missing_z:
+            for d_smi in det_z_map.get(mz, []):
+                dm = Chem.MolFromSmiles(d_smi)
+                if dm is not None:
+                    for a in dm.GetAtoms():
+                        az = a.GetAtomicNum()
+                        if az in _KEY_HETEROATOMS and az != mz:
+                            mismatched_partner_z.add(az)
+        filtered_act: list[str] = []
+        for s in llm_act:
+            m = Chem.MolFromSmiles(s)
+            if m is None:
+                continue
+            zs = {a.GetAtomicNum() for a in m.GetAtoms() if a.GetAtomicNum() in _KEY_HETEROATOMS}
+            if zs and not (zs & missing_z) and (zs & mismatched_partner_z):
+                continue
+            filtered_act.append(s)
+        llm_act = filtered_act
+
+    full_fallback = (conf < 0.45 and severe_count > 0) or dropped_all
+    if full_fallback:
+        new_act = list(det_res.active_reagent_smiles)
+        new_cat = list(det_res.catalyst_smiles)
+        src_tag = f"{llm_res.source}_det_fallback" if not llm_res.source.endswith("_det_fallback") else llm_res.source
+    else:
+        new_act = list(llm_act)
+        for s in det_res.active_reagent_smiles:
+            if s and s not in new_act:
+                new_act.append(s)
+        new_cat = list(llm_cat)
+        for s in det_res.catalyst_smiles:
+            if s and s not in new_cat:
+                new_cat.append(s)
+        src_tag = f"{llm_res.source}_reconciled" if not llm_res.source.endswith("_reconciled") else llm_res.source
+
+    new_solv = list(llm_solv)
+    for s in det_res.solvent_smiles:
+        if s and s not in new_solv:
+            new_solv.append(s)
+    new_work = list(llm_work)
+    for s in det_res.workup_smiles:
+        if s and s not in new_work:
+            new_work.append(s)
+
+    cat_set = set(new_cat)
+    new_act = [s for s in new_act if s not in cat_set]
+
+    for k in ("has_peroxide", "is_lewis_acid", "has_oxidant", "has_reductant", "has_aqueous_workup"):
+        if det_res.switches.get(k, False):
+            switches[k] = True
+    if switches.get("is_bulky_base"):
+        switches["is_strong_base"] = True
+
+    tags = list(llm_res.detected_reagent_tags)
+    for t in det_res.detected_reagent_tags:
+        if t not in tags:
+            tags.append(t)
+
+    spectators = _extract_spectator_ions([new_act, new_cat, new_work])
+    l5_str = _build_l5_reagent_smiles(new_act, new_cat, new_work)
+    return ConditionParseResult(
+        schema=llm_res.schema,
+        raw_conditions=raw,
+        active_reagent_smiles=new_act,
+        catalyst_smiles=new_cat,
+        solvent_smiles=new_solv,
+        workup_smiles=new_work,
+        spectator_ions=spectators,
+        l5_reagent_smiles=l5_str,
+        alpb_solvent=llm_res.alpb_solvent or det_res.alpb_solvent,
+        switches=switches,
+        hsab_softness=llm_res.hsab_softness if not full_fallback else det_res.hsab_softness,
+        detected_reagent_tags=tags,
+        mechanism_family_priors=list(llm_res.mechanism_family_priors),
+        step_sequence=list(llm_res.step_sequence or det_res.step_sequence),
+        confidence=conf,
+        source=src_tag,
+        conflicts=conflicts,
+    )
+
+
+def select_best_condition_parse(
+    llm_res: ConditionParseResult,
+    det_res: ConditionParseResult,
+    raw_conditions: str = "",
+    substrate_smiles: str = "",
+    *,
+    family_hint: str = "",
+    candidate_consistency_scores: dict[str, float] | None = None,
+) -> ConditionParseResult:
+    """Arbitrate between LLM and deterministic condition parses using SMILES, family, and candidate consistency (#10)."""
+    reconciled = reconcile_llm_and_deterministic_parse(llm_res, det_res, raw_conditions)
+    if not reconciled.conflicts:
+        return reconciled
+
+    # Score both `reconciled` (LLM-anchored) and `det_res` (rule-anchored)
+    def _score_parse(res: ConditionParseResult, key: str) -> float:
+        sc = float(res.confidence)
+        # 1. Reagent SMILES coverage & element consistency against det_res anchors
+        det_z = set(_heteroatom_map(det_res.non_spectator_active_smiles() + det_res.catalyst_smiles).keys())
+        res_z = set(_heteroatom_map(res.non_spectator_active_smiles() + res.catalyst_smiles).keys())
+        if det_z:
+            sc += 0.35 * (len(det_z & res_z) / float(len(det_z)))
+        if res.non_spectator_active_smiles() or res.catalyst_smiles:
+            sc += 0.20
+
+        # 2. Reaction-family alignment
+        hint = (family_hint or "").strip().lower()
+        if hint:
+            priors_low = [p.lower() for p in res.mechanism_family_priors]
+            if any(hint in p or p in hint for p in priors_low):
+                sc += 0.25
+            if "redox" in hint and (res.switches.get("has_oxidant") or res.switches.get("has_reductant")):
+                sc += 0.15
+            if "deprotect" in hint and any(t in res.detected_reagent_tags for t in ("desilylation", "boc_deprotection")):
+                sc += 0.15
+            if "coupling" in hint and res.catalyst_smiles:
+                sc += 0.15
+
+        # 3. Candidate consistency signal from downstream beam/L5/L6
+        if isinstance(candidate_consistency_scores, dict) and key in candidate_consistency_scores:
+            sc += 0.50 * float(candidate_consistency_scores[key])
+        return sc
+
+    llm_score = _score_parse(reconciled, "llm")
+    det_score = _score_parse(det_res, "det")
+    if det_score > llm_score + 0.05:
+        chosen = ConditionParseResult(
+            schema=det_res.schema,
+            raw_conditions=raw_conditions or det_res.raw_conditions,
+            active_reagent_smiles=list(det_res.active_reagent_smiles),
+            catalyst_smiles=list(det_res.catalyst_smiles),
+            solvent_smiles=list(det_res.solvent_smiles or reconciled.solvent_smiles),
+            workup_smiles=list(det_res.workup_smiles or reconciled.workup_smiles),
+            spectator_ions=list(det_res.spectator_ions),
+            l5_reagent_smiles=det_res.l5_reagent_smiles,
+            alpb_solvent=det_res.alpb_solvent or reconciled.alpb_solvent,
+            switches=dict(det_res.switches),
+            hsab_softness=det_res.hsab_softness,
+            detected_reagent_tags=list(det_res.detected_reagent_tags),
+            mechanism_family_priors=list(reconciled.mechanism_family_priors or det_res.mechanism_family_priors),
+            step_sequence=list(reconciled.step_sequence or det_res.step_sequence),
+            confidence=round(min(float(reconciled.confidence), float(det_res.confidence)), 4),
+            source=f"{llm_res.source}_arb_det",
+            conflicts=list(reconciled.conflicts),
+        )
+        return chosen
+    return reconciled
 
 
 def validate_and_canonicalize_condition_json(
@@ -882,6 +1413,7 @@ def validate_and_canonicalize_condition_json(
     *,
     source: str = "qwen3_4b_zeroshot",
     merge_deterministic: bool = True,
+    reconcile: bool = True,
 ) -> ConditionParseResult:
     """Validate and RDKit-canonicalize an LLM-emitted JSON dictionary."""
     det = deterministic_condition_parse(raw_conditions) if merge_deterministic else None
@@ -890,6 +1422,7 @@ def validate_and_canonicalize_condition_json(
     cat_smi = _split_smiles_tokens(raw_obj.get("catalyst_smiles"))
     solv_smi = _split_smiles_tokens(raw_obj.get("solvent_smiles"))
     workup_smi = _split_smiles_tokens(raw_obj.get("workup_smiles"))
+    explicit_spec = _split_smiles_tokens(raw_obj.get("spectator_ions"))
 
     # Remove catalysts/solvents duplicated inside active_reagent_smiles if clearly redundant
     cat_set = set(cat_smi)
@@ -947,15 +1480,21 @@ def validate_and_canonicalize_condition_json(
     raw_steps = raw_obj.get("step_sequence") or []
     step_seq = [str(s).strip() for s in raw_steps if str(s).strip()][:6] if isinstance(raw_steps, list) else []
 
+    spectators = _extract_spectator_ions([act_smi, cat_smi, workup_smi, explicit_spec])
+    for es in explicit_spec:
+        if es in _SPECTATOR_ION_SMILES and es not in spectators:
+            spectators.append(es)
+    raw_conflicts = [str(c) for c in (raw_obj.get("conflicts") or []) if str(c).strip()]
     l5_str = _build_l5_reagent_smiles(act_smi, cat_smi, workup_smi)
 
-    return ConditionParseResult(
+    res = ConditionParseResult(
         schema=COND_JSON_SCHEMA,
         raw_conditions=raw_conditions,
         active_reagent_smiles=act_smi,
         catalyst_smiles=cat_smi,
         solvent_smiles=solv_smi,
         workup_smiles=workup_smi,
+        spectator_ions=spectators,
         l5_reagent_smiles=l5_str,
         alpb_solvent=alpb,
         switches=switches,
@@ -965,7 +1504,11 @@ def validate_and_canonicalize_condition_json(
         step_sequence=step_seq,
         confidence=conf,
         source=source,
+        conflicts=raw_conflicts,
     )
+    if merge_deterministic and reconcile and det is not None and not is_already_pure_smiles_condition(raw_conditions):
+        return reconcile_llm_and_deterministic_parse(res, det, raw_conditions)
+    return res
 
 
 def condition_parse_to_vector(
@@ -1150,12 +1693,14 @@ class Qwen3ConditionParser:
             det.source = f"{self.source_tag}_fallback"
             det.confidence = 0.35
             return det
-        return validate_and_canonicalize_condition_json(
+        llm_res = validate_and_canonicalize_condition_json(
             obj,
             raw_conditions,
             source=self.source_tag,
             merge_deterministic=False,
         )
+        det_res = deterministic_condition_parse(raw_conditions, substrate_smiles)
+        return reconcile_llm_and_deterministic_parse(llm_res, det_res, raw_conditions)
 
     def parse_batch(
         self,
@@ -1205,14 +1750,14 @@ class Qwen3ConditionParser:
                         det.confidence = 0.35
                         results.append(det)
                     else:
-                        results.append(
-                            validate_and_canonicalize_condition_json(
-                                obj,
-                                raw,
-                                source=self.source_tag,
-                                merge_deterministic=False,
-                            )
+                        llm_res = validate_and_canonicalize_condition_json(
+                            obj,
+                            raw,
+                            source=self.source_tag,
+                            merge_deterministic=False,
                         )
+                        det_res = deterministic_condition_parse(raw, sub)
+                        results.append(reconcile_llm_and_deterministic_parse(llm_res, det_res, raw))
         finally:
             self._tokenizer.padding_side = orig_side
         return results

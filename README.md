@@ -1,31 +1,82 @@
 # `orgchem-mech`
 
-Quantum-chemical & electron-flow driven forward organic reaction and mechanism predictor (**QEM-Flow**), neuro-symbolic 6-Gate verifier, and publication-grade SVG curly-arrow renderer.
+Quantum-chemical & electron-flow driven forward organic reaction and mechanism predictor (**QEM-Flow**), neuro-symbolic 6-Gate verifier (`MechGate`), and publication-grade SVG curly-arrow renderer.
 
-## Features
+## Architecture Overview (L1–L6 + Phase 1–3)
 
-- **QEM-Flow 4-Layer Forward Reaction & Mechanism Prediction Engine**:
-  1. **3D Extended Hückel Quantum & Conceptual DFT Layer (`chem/quantum_eht.py`)**: Uses RDKit's native 3D YAeHMOP Extended Hückel solver (`rdEHTTools`), Gasteiger partial charges, and `LewisGraph` lone-pair/vacancy topology to compute $E_{\text{HOMO}}$, $E_{\text{LUMO}}$, $\Delta E_{\text{gap}}$, chemical hardness $\eta$, global electrophilicity $\omega$, Boltzmann-weighted condensed Fukui indices ($f_k^-, f_k^+, f_k^0$), dual descriptor $\Delta f_k$, and steric accessibility.
-  2. **Klopman–Salem & Condition-Aware Pathway Scorer (`chem/forward_predictor.py`)**: Evaluates Coulombic charge-controlled (hard-hard HSAB) and frontier-orbital FMO (soft-soft HSAB) perturbation terms across competing pathways ($S_N2$ vs $E2$ Saytzeff/Hofmann vs $S_N1$, Markovnikov + 1,2-hydride shift vs anti-Markovnikov radical/hydroboration, acidic vs basic epoxide opening, Baeyer–Villiger migratory aptitude, ortho/para/meta $S_E\text{Ar}$, Beckmann, Aldol).
-  3. **Substrate-Specific Multi-Step Elementary Arrow Generation**: Executes transformations directly on the user's actual substrate molecule(s) and verifies every step through Dugundji–Ugi Bond-Electron (BE) matrix replay.
-  4. **Quantum-Grounded Neuro-Symbolic LLM Closed Loop**: Injects `<quantum_electronic_priors>` into LLM prompts with 6-Gate self-correction and deterministic symbolic repair (`chem/symbolic_repair.py`).
-- **`mechanism.spec.json` v2.1 Schema & 6-Gate Deterministic State Machine**:
-  1. Electron-count integrality & SynKit `estimate_available_lone_pairs` checks.
-  2. Endpoint existence & locality checks (`lone_pair`, `radical`, `bond`, `forming_bond_pivot`).
-  3. Move ordering & coupled 1e fishhook group completeness.
-  4. Lewis-Labeled Graph simultaneous replay + Dugundji-Ugi BE-matrix zero-sum verification + RDKit product matching.
-  5. Heavy-atom, isotope, hydrogen, and charge balance plus `quality_v2` 6D scoring.
-  6. Publication visual gate (`<= 3.5 * L_bond` span cap, collision-free Bezier trajectories, visible lone-pair sources).
-- **Interactive Web Platform & `Ctrl + 1` Quantum Developer Drawer**:
-  - React + Tailwind + Ketcher 2D structure sketcher with structured **Reactant + Conditions** forward prediction, competing pathway switcher, multi-step synthesis planner, and Lu Tao 9th Edition textbook catalog (167 reactions).
+`orgchem-mech` uses a dual-track neuro-symbolic architecture with strict electronic-conservation verification:
 
-## Quick Start
+1. **L1–L3 Quantum & Elementary Mechanism Core (`chem/quantum_eht.py`, `chem/quantum_xtb.py`, `chem/polar_elementary_engine.py`, `chem/elementary_beam_search.py`)**
+   - 3D Extended Hückel (RDKit YAeHMOP) & optional xTB quantum electronic descriptors ($E_{\text{HOMO}}, E_{\text{LUMO}}, \eta, \omega$, Fukui indices $f_k^-, f_k^+, f_k^0$, dual descriptor $\Delta f_k$, steric accessibility).
+   - Condition-aware Klopman–Salem pathway scoring and multi-step elementary beam search with reaction-center constraints (`chem/reaction_center_constraints.py`, `chem/rc_multistep_predictor.py`) and reaction-family routing (`chem/reaction_family_router.py`).
+2. **L4 Elementary Neural Scorers (`chem/l4_bond_flow_gnn.py`, `chem/l4_explicit_h_gnn.py`, `chem/l4_graph_transformer_v6.py`, `chem/l4_pathway_reranker.py`)**
+   - Multi-architecture ONNX graph neural network & Graph Transformer scorers for elementary bond-flow steps plus dual-track pathway reranking.
+3. **L5 Target Proposers (`chem/l5_macro_transformer.py`, `chem/fukuyama_rc_generator.py`, `chem/template_retrieval_supplement.py`)**
+   - 149M-parameter macro-product Transformer (with KV-cache / RTTA), Fukuyama RC generator, and Tier-1 template retrieval supplement.
+   - **Target-Proposer Invariant**: Macro/SMIRKS/template candidates remain `is_macro_only=True` unless unfolded into a verified elementary chain via `unfold_macro_pathway_to_elementary_chain`, and never bypass `MechGate`.
+4. **L6 Chem-Jev-Lite Arbitrator & Calibrator (`chem/l6_chem_jev_lite.py`, `chem/l6_family_calibrator.py`, `chem/llm_condition_parser.py`)**
+   - Natural-language condition parser (`deterministic` default for 8 GB GPU discipline; optional Qwen3-4B LoRA `models/qwen3_4b_cond_lora`).
+   - Top-4 neural arbitration, hard-negative-aware global probability calibration, and mechanism chain plausibility validation (`chem/mechanism_chain_validator.py`).
+5. **6-Gate Deterministic Verifier (`MechGate` — `validator/gates.py`, `validator/audit.py`, `chem/macro_conservation_audit.py`)**
+   - Electron-count integrality, endpoint locality, coupled 1e fishhook completeness, Lewis-labeled Dugundji–Ugi BE-matrix zero-sum replay, atom/charge/isotope balance, and publication visual geometry gates.
+6. **Interactive Web Platform & Renderer (`api/`, `renderer/`, `frontend/`)**
+   - Publication-grade SVG curly-arrow renderer, FastAPI backend, React + Tailwind + Ketcher 2D editor, and Lu Tao 9th Edition textbook catalog (167 reactions).
+
+## Repository Layout
+
+```text
+orgchem_mech/
+├── AGENTS.md                   # Engineering invariants (ΔBE conservation, Tier-3 isolation, GPU/pytest hygiene)
+├── src/orgchem_mech/
+│   ├── chem/                   # L1–L6 predictors, quantum priors, beam search, RC constraints, calibrators
+│   ├── validator/              # 6-Gate MechGate deterministic state machine & audit
+│   ├── renderer/               # SVG layout, geometry, and curly-arrow composer
+│   ├── api/                    # FastAPI server, LLM closed-loop engine, textbook catalog
+│   ├── importers/              # External mechanism importers (Fukuyama, SynEPD)
+│   └── presets/                # Undergraduate mechanism presets
+├── models/                     # Lightweight JSON weights + manifest_hf.json (large binaries synced via HF)
+├── data/
+│   ├── splits/                 # Tier-1 OOF pools, Tier-2 blind suites, Tier-3 sealed_vault_v2/ (locked)
+│   └── rsi_logs/               # Benchmark evaluations, error analyses, and isolation audits
+├── scripts/                    # Training, evaluation, split-isolation audit, and HF sync scripts
+├── tests/                      # Full pytest suite (unit, integration, Phase 1–3, adversarial, presets)
+├── docs/                       # Architecture diagrams and bilingual reference papers
+└── frontend/                   # React + Ketcher web application
+```
+
+## Model Weights (Hugging Face Hub)
+
+Lightweight JSON weights (`l4a_polar_reranker.json`, `l4c_pathway_reranker.json`, `l4c_dual_track_reranker.json`, `l5_macro_vocab.json`, `rc_multistep_predictor.json`, `tier1_rc_templates.json`, `l6_family_calibration.json`) and `models/manifest_hf.json` are tracked in Git.
+
+Large binary production weights (`l5_macro_transformer_149m.pt`, `l4b_v4_explicit_h.onnx`, `l4b_v6_graph_transformer.onnx`, `l4b_bond_flow_gnn.onnx`, `l6_chem_jev_lite.pt`, and `qwen3_4b_cond_lora/`) are synced via Hugging Face Hub:
 
 ```powershell
-$env:PYTHONPATH="src"
-.\.venv\Scripts\python.exe -m orgchem_mech.cli predict -r "1-甲基环己烯" -c "HBr / ROOR"
-.\.venv\Scripts\python.exe -m orgchem_mech.cli list-presets
-.\.venv\Scripts\python.exe -m orgchem_mech.cli validate --preset sn2_inversion
-.\.venv\Scripts\python.exe -m orgchem_mech.cli render --preset aldol_condensation -o out\aldol.svg
-.\.venv\Scripts\python.exe -m orgchem_mech.cli serve --port 8000
+# Refresh local SHA256 manifest
+python scripts/hf_models_sync.py manifest
+
+# Upload production weights to Hugging Face
+$env:HF_TOKEN = "hf_..."
+python scripts/hf_models_sync.py upload --repo-id <owner/orgchem-mech-weights>
+
+# Download & SHA256-verify production weights
+python scripts/hf_models_sync.py download --repo-id <owner/orgchem-mech-weights>
+```
+
+## Quick Start & Verification
+
+```powershell
+# Windows local Python invocation (see AGENTS.md Rule 6)
+$env:PYTHONPATH = "src;.venv\Lib\site-packages"
+$PY = "C:\Users\Ricky的工作站\.local\bin\python3.12.exe"
+
+# CLI usage
+& $PY -m orgchem_mech.cli predict -r "1-甲基环己烯" -c "HBr / ROOR"
+& $PY -m orgchem_mech.cli list-presets
+& $PY -m orgchem_mech.cli validate --preset sn2_inversion
+& $PY -m orgchem_mech.cli render --preset aldol_condensation -o out\aldol.svg
+& $PY -m orgchem_mech.cli serve --port 8000
+
+# Full test suite & Tier-3 zero-leakage audit
+& $PY -m pytest --basetemp="out\tmp\pytest_run"
+& $PY scripts/audit_split_isolation.py
 ```

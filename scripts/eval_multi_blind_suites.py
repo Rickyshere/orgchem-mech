@@ -70,6 +70,19 @@ def _cand_matches(cand, targets: set[str], in_set: set[str]) -> bool:
     return False
 
 
+def _compose_condition_input(row: dict) -> str:
+    reags = [str(s).strip() for s in row.get("reagent_smiles", []) if s]
+    cond_txt = str(row.get("conditions") or "").strip()
+    if not cond_txt:
+        return ".".join(reags)
+    if not reags:
+        return cond_txt
+    missing = [r for r in reags if r not in cond_txt and _canon(r) not in cond_txt]
+    if not missing:
+        return cond_txt
+    return f"{'.'.join(missing)}; {cond_txt}"
+
+
 def eval_suite(path: Path, *, beam_search_only: bool, max_items: int = 0) -> dict:
     rows = [json.loads(l) for l in path.read_text(encoding="utf-8").splitlines() if l.strip()]
     if max_items > 0:
@@ -78,6 +91,7 @@ def eval_suite(path: Path, *, beam_search_only: bool, max_items: int = 0) -> dic
     n = len(rows)
     top1 = 0
     top4 = 0
+    pool_hit = 0
     mech_pass = 0
     joint = 0
     produced = 0
@@ -85,12 +99,11 @@ def eval_suite(path: Path, *, beam_search_only: bool, max_items: int = 0) -> dic
     with suppress_rdkit_warnings():
         for row in rows:
             subs = [s for s in row.get("substrate_smiles", []) if s]
-            reags = [s for s in row.get("reagent_smiles", []) if s]
             targets = _target_set(row)
             if not subs or not targets:
                 continue
             rct_smi = ".".join(subs)
-            cond_str = ".".join(reags)
+            cond_str = _compose_condition_input(row)
             in_set = {_canon(s) for s in subs}
             try:
                 _, _, cands = predict_substrate_reaction_pathways(
@@ -106,10 +119,13 @@ def eval_suite(path: Path, *, beam_search_only: bool, max_items: int = 0) -> dic
             produced += 1
             hit1 = _cand_matches(cands[0], targets, in_set)
             hit4 = any(_cand_matches(c, targets, in_set) for c in cands[:4])
+            hit_pool = any(_cand_matches(c, targets, in_set) for c in cands)
             if hit1:
                 top1 += 1
             if hit4:
                 top4 += 1
+            if hit_pool:
+                pool_hit += 1
 
             # Strict MechGate check on Top-1 candidate
             c0 = cands[0]
@@ -131,6 +147,8 @@ def eval_suite(path: Path, *, beam_search_only: bool, max_items: int = 0) -> dic
         "top1_pct": round(100.0 * top1 / max(1, n), 2),
         "top4": top4,
         "top4_pct": round(100.0 * top4 / max(1, n), 2),
+        "pool_hit": pool_hit,
+        "pool_hit_pct": round(100.0 * pool_hit / max(1, n), 2),
         "mech_gate": mech_pass,
         "mech_gate_pct": round(100.0 * mech_pass / max(1, n), 2),
         "joint": joint,
@@ -147,6 +165,19 @@ def main() -> None:
     ap.add_argument("--l4c-model", default=None, help="optional L4c JSON to evaluate instead of models/l4c_pathway_reranker.json")
     ap.add_argument("--l4c-dual-model", default=None, help="optional L4c dual-track JSON to evaluate")
     ap.add_argument("--l5-model", default=None, help="optional L5 checkpoint .pt to evaluate")
+    ap.add_argument(
+        "--use-fukuyama-cond",
+        dest="use_fukuyama_cond",
+        action="store_true",
+        default=True,
+        help="Use restored conditions for Suite C Fukuyama-120 when available (default).",
+    )
+    ap.add_argument(
+        "--no-fukuyama-cond",
+        dest="use_fukuyama_cond",
+        action="store_false",
+        help="Use legacy empty-condition Suite C Fukuyama-120.",
+    )
     args = ap.parse_args()
 
     splits_dir = ROOT / "data" / "splits"
@@ -205,6 +236,7 @@ def main() -> None:
         "l4c_model": args.l4c_model,
         "l4c_dual_model": args.l4c_dual_model,
         "l5_model": args.l5_model,
+        "use_fukuyama_cond": bool(args.use_fukuyama_cond),
         "results": {},
     }
 
@@ -212,8 +244,12 @@ def main() -> None:
         beam_only = m == "pure"
         print(f"\n=== Evaluating [{args.tag}] mode={m} (beam_search_only={beam_only}) ===")
         mode_res: dict = {}
-        tot_n = tot_t1 = tot_t4 = tot_mg = tot_j = 0
+        tot_n = tot_t1 = tot_t4 = tot_pool = tot_mg = tot_j = 0
         for name, fname in SUITES:
+            if name == "Suite_C_Fukuyama120" and args.use_fukuyama_cond:
+                cand_with_cond = splits_dir / "blind_suite_c_fukuyama_120_with_cond.jsonl"
+                if cand_with_cond.exists():
+                    fname = "blind_suite_c_fukuyama_120_with_cond.jsonl"
             p = splits_dir / fname
             if not p.exists():
                 continue
@@ -222,11 +258,13 @@ def main() -> None:
             tot_n += r["n"]
             tot_t1 += r["top1"]
             tot_t4 += r["top4"]
+            tot_pool += r["pool_hit"]
             tot_mg += r["mech_gate"]
             tot_j += r["joint"]
             print(
                 f"  {name:20s} | Top-1: {r['top1']:3d}/{r['n']:3d} ({r['top1_pct']:5.2f}%) | "
                 f"Top-4: {r['top4']:3d}/{r['n']:3d} ({r['top4_pct']:5.2f}%) | "
+                f"Pool: {r['pool_hit']:3d}/{r['n']:3d} ({r['pool_hit_pct']:5.2f}%) | "
                 f"MechGate: {r['mech_gate_pct']:5.2f}% | {r['elapsed_s']:.1f}s"
             )
         mode_res["OVERALL"] = {
@@ -235,6 +273,8 @@ def main() -> None:
             "top1_pct": round(100.0 * tot_t1 / max(1, tot_n), 2),
             "top4": tot_t4,
             "top4_pct": round(100.0 * tot_t4 / max(1, tot_n), 2),
+            "pool_hit": tot_pool,
+            "pool_hit_pct": round(100.0 * tot_pool / max(1, tot_n), 2),
             "mech_gate": tot_mg,
             "mech_gate_pct": round(100.0 * tot_mg / max(1, tot_n), 2),
             "joint": tot_j,
@@ -244,6 +284,7 @@ def main() -> None:
         print(
             f"  {'OVERALL (5 SUITES)':20s} | Top-1: {ov['top1']:3d}/{ov['n']:3d} ({ov['top1_pct']:5.2f}%) | "
             f"Top-4: {ov['top4']:3d}/{ov['n']:3d} ({ov['top4_pct']:5.2f}%) | "
+            f"Pool: {ov['pool_hit']:3d}/{ov['n']:3d} ({ov['pool_hit_pct']:5.2f}%) | "
             f"MechGate: {ov['mech_gate_pct']:5.2f}%"
         )
         report["results"][m] = mode_res

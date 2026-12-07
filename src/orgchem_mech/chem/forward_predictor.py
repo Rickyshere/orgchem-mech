@@ -64,6 +64,8 @@ class ReactionConditionProfile:
     catalyst_smiles: list[str] = field(default_factory=list)
     solvent_smiles: list[str] = field(default_factory=list)
     workup_smiles: list[str] = field(default_factory=list)
+    spectator_ions: list[str] = field(default_factory=list)
+    condition_confidence: float = 1.0
     mechanism_family_priors: list[str] = field(default_factory=list)
     alpb_solvent_override: str = ""
     has_oxidant: bool = False
@@ -97,6 +99,10 @@ class PredictedPathwayCandidate:
     jev_top_mechanisms: list[tuple[str, float]] = field(default_factory=list)
     jev_red_flags: list[str] = field(default_factory=list)
     macro_audit_flags: list[str] = field(default_factory=list)
+    mech_plausibility_score: float = 0.0
+    mech_plausibility_breakdown: dict[str, float] = field(default_factory=dict)
+    routed_family: str = ""
+    calibrated_prob: float = 0.0
 
 
 _SUBSCRIPT_NORM = str.maketrans(
@@ -123,6 +129,20 @@ _SUBSCRIPT_NORM = str.maketrans(
 )
 
 
+def _condition_contains(norm_text: str, token: str) -> bool:
+    """Match a condition token without treating it as part of another SMILES token.
+
+    Reagent names such as ``HCl`` and ``Cl2`` commonly occur inside solvent
+    SMILES such as ``CHCl3`` and ``CH2Cl2``.  Plain substring matching turns
+    those solvents into acid or halogen reagents and changes the predicted
+    mechanism family.
+    """
+    tok = str(token).strip().lower()
+    if not tok:
+        return False
+    return re.search(rf"(?<![a-z0-9]){re.escape(tok)}(?![a-z0-9])", norm_text) is not None
+
+
 def parse_condition_profile(conditions: str) -> ReactionConditionProfile:
     """Parse reagents/conditions text into physical-organic reactivity switches."""
     raw = conditions.strip()
@@ -131,18 +151,19 @@ def parse_condition_profile(conditions: str) -> ReactionConditionProfile:
     norm = re.sub(r"\s+", " ", norm).strip()
 
     tags: list[str] = []
-    has_peroxide = any(k in norm for k in ("roor", "过氧化物", "h2o2", "bpo", "过氧苯甲酰"))
+    has_peroxide = any(_condition_contains(norm, k) for k in ("roor", "过氧化物", "h2o2", "bpo", "过氧苯甲酰"))
     is_rad = has_peroxide or any(
-        k in norm for k in ("hv", "光照", "紫外", "uv", "nbs", "aibn", "自由基", "500c", "500 c", "高温氯代")
+        _condition_contains(norm, k) for k in ("hv", "光照", "紫外", "uv", "nbs", "aibn", "自由基", "500c", "500 c", "高温氯代")
     )
     is_strong_acid = any(
-        k in norm for k in ("h2so4", "硫酸", "hcl", "hbr", "hi", "hno3", "硝酸", "h3o+", "h+", "多聚磷酸", "ppa", "强酸")
+        _condition_contains(norm, k)
+        for k in ("h2so4", "硫酸", "hcl", "hbr", "hi", "hno3", "硝酸", "h3o+", "h+", "多聚磷酸", "ppa", "强酸")
     )
-    is_weak_acid = any(k in norm for k in ("nh4cl", "ch3cooh", "乙酸", "ph 4", "ph4", "弱酸", "稀酸"))
-    is_lewis_acid = any(k in norm for k in ("febr3", "fecl3", "alcl3", "bf3", "zncl2", "sncl4", "路易斯酸"))
-    is_bulky_base = any(k in norm for k in ("t-buok", "tbuok", "叔丁醇钾", "lda", "二异丙基氨基锂"))
+    is_weak_acid = any(_condition_contains(norm, k) for k in ("nh4cl", "ch3cooh", "乙酸", "ph 4", "ph4", "弱酸", "稀酸"))
+    is_lewis_acid = any(_condition_contains(norm, k) for k in ("febr3", "fecl3", "alcl3", "bf3", "zncl2", "sncl4", "路易斯酸"))
+    is_bulky_base = any(_condition_contains(norm, k) for k in ("t-buok", "tbuok", "叔丁醇钾", "lda", "二异丙基氨基锂"))
     is_strong_base = is_bulky_base or any(
-        k in norm
+        _condition_contains(norm, k)
         for k in (
             "naoh",
             "koh",
@@ -162,82 +183,82 @@ def parse_condition_profile(conditions: str) -> ReactionConditionProfile:
             "koh / 乙醇",
         )
     )
-    is_heated = any(k in norm for k in ("加热", "回流", "heat", "170", "140", "100", "高温", "40c", "40 c", "50-60"))
-    is_cold = any(k in norm for k in ("-80", "-78", "0c", "0 c", "冰浴", "低温", "稀冷", "冷"))
-    is_protic = any(k in norm for k in ("h2o", "水", "乙醇", "etoh", "c2h5oh", "甲醇", "meoh", "ch3oh"))
-    is_aprotic = any(k in norm for k in ("dmso", "dmf", "丙酮", "acetone", "乙腈", "mecn", "thf", "ch2cl2", "ccl4"))
+    is_heated = any(_condition_contains(norm, k) for k in ("加热", "回流", "heat", "170", "140", "100", "高温", "40c", "40 c", "50-60"))
+    is_cold = any(_condition_contains(norm, k) for k in ("-80", "-78", "0c", "0 c", "冰浴", "低温", "稀冷", "冷"))
+    is_protic = any(_condition_contains(norm, k) for k in ("h2o", "水", "乙醇", "etoh", "c2h5oh", "甲醇", "meoh", "ch3oh"))
+    is_aprotic = any(_condition_contains(norm, k) for k in ("dmso", "dmf", "丙酮", "acetone", "乙腈", "mecn", "thf", "ch2cl2", "ccl4"))
 
     # Reagent family tags
     if (
-        "mcpba" in norm
-        or "m-cpba" in norm
-        or "过氧酸" in norm
-        or "ch3coooh" in norm
-        or "rco3h" in norm
-        or "peracid" in norm
-        or "c(=o)oo" in norm
+        _condition_contains(norm, "mcpba")
+        or _condition_contains(norm, "m-cpba")
+        or _condition_contains(norm, "过氧酸")
+        or _condition_contains(norm, "ch3coooh")
+        or _condition_contains(norm, "rco3h")
+        or _condition_contains(norm, "peracid")
+        or _condition_contains(norm, "c(=o)oo")
     ):
         tags.append("peroxyacid")
-    if "bh3" in norm or "9-bbn" in norm or "硼氢化" in norm:
+    if _condition_contains(norm, "bh3") or _condition_contains(norm, "9-bbn") or _condition_contains(norm, "硼氢化"):
         tags.append("hydroboration")
-    if "nabh4" in norm or "硼氢化钠" in norm:
+    if _condition_contains(norm, "nabh4") or _condition_contains(norm, "硼氢化钠"):
         tags.append("nabh4")
-    if "lialh4" in norm or "氢化铝锂" in norm:
+    if _condition_contains(norm, "lialh4") or _condition_contains(norm, "氢化铝锂"):
         tags.append("lialh4")
-    if "pbr3" in norm or "三溴化磷" in norm:
+    if _condition_contains(norm, "pbr3") or _condition_contains(norm, "三溴化磷"):
         tags.append("pbr3")
-    if "socl2" in norm or "二氯亚砜" in norm:
+    if _condition_contains(norm, "socl2") or _condition_contains(norm, "二氯亚砜"):
         tags.append("socl2")
-    if "pcc" in norm:
+    if _condition_contains(norm, "pcc"):
         tags.append("pcc")
-    if "kmno4" in norm or "高锰酸钾" in norm:
+    if _condition_contains(norm, "kmno4") or _condition_contains(norm, "高锰酸钾"):
         tags.append("kmno4")
-    if "k2cr2o7" in norm or "重铬酸钾" in norm or "cro3" in norm:
+    if _condition_contains(norm, "k2cr2o7") or _condition_contains(norm, "重铬酸钾") or _condition_contains(norm, "cro3"):
         tags.append("chromic")
-    if "o3" in norm or "臭氧" in norm:
+    if _condition_contains(norm, "o3") or _condition_contains(norm, "臭氧"):
         tags.append("ozonolysis")
-    if "hno3" in norm or "硝化" in norm or "混酸" in norm:
+    if _condition_contains(norm, "hno3") or _condition_contains(norm, "硝化") or _condition_contains(norm, "混酸"):
         tags.append("nitration")
-    if ("br2" in norm or "溴" in norm) and ("febr3" in norm or "fe" in norm):
+    if (_condition_contains(norm, "br2") or _condition_contains(norm, "溴")) and (_condition_contains(norm, "febr3") or _condition_contains(norm, "fe")):
         tags.append("sear_bromination")
-    elif "br2" in norm or "溴水" in norm or "溴" in norm:
+    elif _condition_contains(norm, "br2") or _condition_contains(norm, "溴水") or _condition_contains(norm, "溴"):
         tags.append("br2")
-    if "cl2" in norm or "氯气" in norm:
+    if _condition_contains(norm, "cl2") or _condition_contains(norm, "氯气"):
         tags.append("cl2")
-    if "hbr" in norm:
+    if _condition_contains(norm, "hbr"):
         tags.append("hbr")
-    if "hcl" in norm:
+    if _condition_contains(norm, "hcl"):
         tags.append("hcl")
-    if "hi" in norm:
+    if _condition_contains(norm, "hi"):
         tags.append("hi")
-    if "nacn" in norm or "kcn" in norm or "hcn" in norm or "cn-" in norm or "氰" in norm:
+    if _condition_contains(norm, "nacn") or _condition_contains(norm, "kcn") or _condition_contains(norm, "hcn") or _condition_contains(norm, "cn-") or _condition_contains(norm, "氰"):
         tags.append("cyanide")
-    if "nh2oh" in norm or "羟胺" in norm:
+    if _condition_contains(norm, "nh2oh") or _condition_contains(norm, "羟胺"):
         tags.append("hydroxylamine")
-    if "nh2nh2" in norm or "肼" in norm or "wolff" in norm:
+    if _condition_contains(norm, "nh2nh2") or _condition_contains(norm, "肼") or _condition_contains(norm, "wolff"):
         tags.append("hydrazine")
-    if "zn(hg)" in norm or "锌汞齐" in norm or "clemmensen" in norm:
+    if _condition_contains(norm, "zn(hg)") or _condition_contains(norm, "锌汞齐") or _condition_contains(norm, "clemmensen"):
         tags.append("clemmensen")
-    if "ph3p=" in norm or "wittig" in norm or "叶立德" in norm:
+    if _condition_contains(norm, "ph3p=") or _condition_contains(norm, "wittig") or _condition_contains(norm, "叶立德"):
         tags.append("wittig")
-    if "chcl3" in norm or "氯仿" in norm:
+    if _condition_contains(norm, "chcl3") or _condition_contains(norm, "氯仿"):
         tags.append("chloroform")
-    if "co2" in norm or "二氧化碳" in norm:
+    if _condition_contains(norm, "co2") or _condition_contains(norm, "二氧化碳"):
         tags.append("co2")
-    if "ac2o" in norm or "(ch3co)2o" in norm or "乙酸酐" in norm or "醋酐" in norm:
+    if _condition_contains(norm, "ac2o") or _condition_contains(norm, "(ch3co)2o") or _condition_contains(norm, "乙酸酐") or _condition_contains(norm, "醋酐"):
         tags.append("ac2o")
-    if "cocl" in norm or "酰氯" in norm or "ch3cocl" in norm:
+    if _condition_contains(norm, "cocl") or _condition_contains(norm, "酰氯") or _condition_contains(norm, "ch3cocl"):
         tags.append("acyl_chloride")
-    if "nano2" in norm or "亚硝酸钠" in norm or "hno2" in norm:
+    if _condition_contains(norm, "nano2") or _condition_contains(norm, "亚硝酸钠") or _condition_contains(norm, "hno2"):
         tags.append("diazotization")
-    if "h2" in norm and any(k in norm for k in ("pd", "pt", "ni", "lindlar", "催化", "氢化")):
+    if _condition_contains(norm, "h2") and any(_condition_contains(norm, k) for k in ("pd", "pt", "ni", "lindlar", "催化", "氢化")):
         tags.append("hydrogenation")
 
     # Determine HSAB softness parameter (0.15 hard -> 0.85 soft)
     softness = 0.50
-    if any(t in tags for t in ("cyanide", "br2", "hbr")) or "sh" in norm or "rs-" in norm or "cu" in norm:
+    if any(t in tags for t in ("cyanide", "br2", "hbr")) or _condition_contains(norm, "sh") or _condition_contains(norm, "rs-") or _condition_contains(norm, "cu"):
         softness = 0.78
-    elif any(t in tags for t in ("lialh4", "co2")) or "rmgx" in norm or "mgbr" in norm or "oh-" in norm:
+    elif any(t in tags for t in ("lialh4", "co2")) or _condition_contains(norm, "rmgx") or _condition_contains(norm, "mgbr") or _condition_contains(norm, "oh-"):
         softness = 0.28
 
     return ReactionConditionProfile(
@@ -288,8 +309,8 @@ def apply_condition_json_to_profile(
     cond_prof.is_cold = cond_prof.is_cold or bool(sw.get("is_cold", False))
     cond_prof.is_polar_protic = cond_prof.is_polar_protic or bool(sw.get("is_polar_protic", False))
     cond_prof.is_polar_aprotic = cond_prof.is_polar_aprotic or bool(sw.get("is_polar_aprotic", False))
-    cond_prof.has_oxidant = bool(sw.get("has_oxidant", False))
-    cond_prof.has_reductant = bool(sw.get("has_reductant", False))
+    cond_prof.has_oxidant = cond_prof.has_oxidant or bool(sw.get("has_oxidant", False))
+    cond_prof.has_reductant = cond_prof.has_reductant or bool(sw.get("has_reductant", False))
 
     if "hsab_softness" in d and d["hsab_softness"] is not None:
         try:
@@ -310,13 +331,23 @@ def apply_condition_json_to_profile(
     cond_prof.catalyst_smiles = [str(s) for s in (d.get("catalyst_smiles") or []) if s]
     cond_prof.solvent_smiles = [str(s) for s in (d.get("solvent_smiles") or []) if s]
     cond_prof.workup_smiles = [str(s) for s in (d.get("workup_smiles") or []) if s]
+    cond_prof.spectator_ions = [str(s) for s in (d.get("spectator_ions") or []) if s]
+    try:
+        cond_prof.condition_confidence = float(d.get("confidence", 1.0))
+    except Exception:
+        cond_prof.condition_confidence = 1.0
     cond_prof.l5_reagent_smiles = str(d.get("l5_reagent_smiles") or "").strip()
     cond_prof.mechanism_family_priors = [str(m) for m in (d.get("mechanism_family_priors") or []) if m]
     cond_prof.alpb_solvent_override = str(d.get("alpb_solvent") or "").strip()
     cond_prof.parsed_json = d
 
-    # Keep norm_text augmented with canonical SMILES tokens so downstream SMARTS/keyword checks also hit
-    extra_toks = [t for t in cond_prof.active_reagent_smiles + cond_prof.catalyst_smiles + cond_prof.detected_reagent_tags if t]
+    # Keep norm_text augmented with canonical non-spectator SMILES tokens so downstream SMARTS/keyword checks also hit
+    spec_set = set(cond_prof.spectator_ions)
+    extra_toks = [
+        t
+        for t in cond_prof.active_reagent_smiles + cond_prof.catalyst_smiles + cond_prof.detected_reagent_tags
+        if t and t not in spec_set
+    ]
     if extra_toks:
         extra_low = " ".join(extra_toks).lower()
         if extra_low not in cond_prof.norm_text:
@@ -2155,6 +2186,10 @@ def _beam_pathway_to_candidate(
     }
     if getattr(bp, "jev_decision", ""):
         q_break["jev_plausibility"] = float(getattr(bp, "jev_plausibility", 0.0))
+    if float(getattr(bp, "mech_plausibility_score", 0.0) or 0.0) > 0.0:
+        q_break["mech_plausibility_score"] = float(getattr(bp, "mech_plausibility_score", 0.0))
+    if float(getattr(bp, "calibrated_prob", 0.0) or 0.0) > 0.0:
+        q_break["calibrated_prob"] = float(getattr(bp, "calibrated_prob", 0.0))
 
     return PredictedPathwayCandidate(
         pathway_id=bp.pathway_id,
@@ -2179,6 +2214,10 @@ def _beam_pathway_to_candidate(
         jev_top_mechanisms=list(getattr(bp, "jev_top_mechanisms", []) or []),
         jev_red_flags=list(getattr(bp, "jev_red_flags", []) or []),
         macro_audit_flags=list(getattr(bp, "macro_audit_flags", []) or []),
+        mech_plausibility_score=float(getattr(bp, "mech_plausibility_score", 0.0) or 0.0),
+        mech_plausibility_breakdown=dict(getattr(bp, "mech_plausibility_breakdown", {}) or {}),
+        routed_family=str(getattr(bp, "routed_family", "") or ""),
+        calibrated_prob=float(getattr(bp, "calibrated_prob", 0.0) or 0.0),
     )
 
 
@@ -2252,14 +2291,36 @@ def predict_substrate_reaction_pathways(
         apply_condition_json_to_profile(cond_prof, parsed_res)
         parsed_cond_dict = parsed_res.to_dict()
     elif use_llm_condition_parser is not False:
-        mode = "auto" if use_llm_condition_parser is True else os.environ.get("ORGCHEM_LLM_COND_PARSER", "off").strip().lower()
+        mode = "auto" if use_llm_condition_parser is True else os.environ.get("ORGCHEM_LLM_COND_PARSER", "deterministic").strip().lower()
         if mode != "off":
             parsed_res = parse_condition_to_json(conditions_text, reactant_smiles, mode=mode)
+            parsed_cond_dict = parsed_res.to_dict()
             if parsed_res.source != "fast_path_smiles":
                 apply_condition_json_to_profile(cond_prof, parsed_res)
-            elif parsed_res.l5_reagent_smiles:
-                cond_prof.l5_reagent_smiles = parsed_res.l5_reagent_smiles
+            else:
+                cond_prof.active_reagent_smiles = list(parsed_res.active_reagent_smiles)
+                cond_prof.catalyst_smiles = list(parsed_res.catalyst_smiles)
+                cond_prof.solvent_smiles = list(parsed_res.solvent_smiles)
+                cond_prof.workup_smiles = list(parsed_res.workup_smiles)
+                cond_prof.spectator_ions = list(parsed_res.spectator_ions)
+                cond_prof.condition_confidence = float(parsed_res.confidence)
+                cond_prof.parsed_json = parsed_cond_dict
+                if parsed_res.l5_reagent_smiles:
+                    cond_prof.l5_reagent_smiles = parsed_res.l5_reagent_smiles
+        else:
+            from .llm_condition_parser import deterministic_condition_parse
+
+            parsed_res = deterministic_condition_parse(conditions_text, reactant_smiles)
             parsed_cond_dict = parsed_res.to_dict()
+            cond_prof.active_reagent_smiles = list(parsed_res.active_reagent_smiles)
+            cond_prof.catalyst_smiles = list(parsed_res.catalyst_smiles)
+            cond_prof.solvent_smiles = list(parsed_res.solvent_smiles)
+            cond_prof.workup_smiles = list(parsed_res.workup_smiles)
+            cond_prof.spectator_ions = list(parsed_res.spectator_ions)
+            cond_prof.condition_confidence = float(parsed_res.confidence)
+            cond_prof.parsed_json = parsed_cond_dict
+            if parsed_res.l5_reagent_smiles:
+                cond_prof.l5_reagent_smiles = parsed_res.l5_reagent_smiles
 
     alpb_solvent = cond_prof.alpb_solvent_override or resolve_alpb_solvent(conditions_text)
     frags = [f.strip() for f in reactant_smiles.split(".") if f.strip()]
