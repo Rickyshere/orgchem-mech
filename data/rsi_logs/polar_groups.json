@@ -1,0 +1,150 @@
+{
+  "arguments": {
+    "seed": 42,
+    "draws": 5000,
+    "input": "data/rsi_logs/polar_edits.json",
+    "output": "data/rsi_logs/polar_groups.json"
+  },
+  "metric": "full_top1",
+  "model_sha256": "04f00184be465227fae0595fbe6ba8911a1142da81e983c146007da74622dffb",
+  "target_multiset_coverage": {
+    "complete": 1084,
+    "partial": 590
+  },
+  "scaffold": {
+    "folds": [
+      {
+        "fold": 0,
+        "n": 508,
+        "both_unseen": 129,
+        "full_top1": [
+          100,
+          140
+        ]
+      },
+      {
+        "fold": 1,
+        "n": 292,
+        "both_unseen": 33,
+        "full_top1": [
+          77,
+          169
+        ]
+      },
+      {
+        "fold": 2,
+        "n": 292,
+        "both_unseen": 1,
+        "full_top1": [
+          103,
+          224
+        ]
+      },
+      {
+        "fold": 3,
+        "n": 291,
+        "both_unseen": 6,
+        "full_top1": [
+          70,
+          211
+        ]
+      },
+      {
+        "fold": 4,
+        "n": 291,
+        "both_unseen": 2,
+        "full_top1": [
+          88,
+          235
+        ]
+      }
+    ],
+    "double_holdout_subset": {
+      "n": 171,
+      "full_top1": [
+        8,
+        22
+      ]
+    },
+    "paired": {
+      "groups": 139,
+      "wins": 67,
+      "ties": 67,
+      "losses": 5,
+      "micro_delta": 0.32317801672640384,
+      "macro_delta": 0.2949596087898208,
+      "group_bootstrap_95": [
+        0.20892563208574366,
+        0.5041489613473602
+      ]
+    }
+  },
+  "family": {
+    "folds": [
+      {
+        "fold": 0,
+        "n": 336,
+        "both_unseen": 169,
+        "full_top1": [
+          103,
+          72
+        ]
+      },
+      {
+        "fold": 1,
+        "n": 334,
+        "both_unseen": 148,
+        "full_top1": [
+          16,
+          38
+        ]
+      },
+      {
+        "fold": 2,
+        "n": 335,
+        "both_unseen": 58,
+        "full_top1": [
+          133,
+          178
+        ]
+      },
+      {
+        "fold": 3,
+        "n": 335,
+        "both_unseen": 88,
+        "full_top1": [
+          100,
+          147
+        ]
+      },
+      {
+        "fold": 4,
+        "n": 334,
+        "both_unseen": 78,
+        "full_top1": [
+          25,
+          87
+        ]
+      }
+    ],
+    "double_holdout_subset": {
+      "n": 541,
+      "full_top1": [
+        99,
+        103
+      ]
+    },
+    "paired": {
+      "groups": 72,
+      "wins": 28,
+      "ties": 34,
+      "losses": 10,
+      "micro_delta": 0.08661887694145759,
+      "macro_delta": 0.07383380810834256,
+      "group_bootstrap_95": [
+        0.0038224132566212965,
+        0.17005133212413512
+      ]
+    }
+  }
+}
