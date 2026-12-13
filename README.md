@@ -22,6 +22,10 @@ Quantum-chemical & electron-flow driven forward organic reaction and mechanism p
 6. **Interactive Web Platform & Renderer (`api/`, `renderer/`, `frontend/`)**
    - Publication-grade SVG curly-arrow renderer, FastAPI backend, React + Tailwind + Ketcher 2D editor, and Lu Tao 9th Edition textbook catalog (167 reactions).
 
+For the condition parser, product ranking, and the distinction between product proposals and verified mechanisms, see the [prediction guide and paired evaluations](docs/condition_prediction.md) (Chinese).
+
+The [polar graph edit experiments](docs/polar_edits.md) (Chinese) cover scaffold and reaction-family holdouts, independent elementary unfolding, and how to try the optional model. The default beam keeps its existing proposal sources.
+
 ## Repository Layout
 
 ```text

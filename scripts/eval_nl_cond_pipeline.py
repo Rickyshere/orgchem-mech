@@ -29,10 +29,10 @@ from typing import Any
 from rdkit import Chem, RDLogger
 from scipy.stats import binomtest
 
-RDLogger.DisableLog("rdApp.*")
-
-if hasattr(sys.stdout, "reconfigure"):
-    sys.stdout.reconfigure(encoding="utf-8")
+if __name__ == "__main__":
+    RDLogger.DisableLog("rdApp.*")
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
@@ -138,13 +138,15 @@ def _parse_all_conditions(
     adapter_dir: str | None,
     cache_path: Path,
     refresh_cache: bool,
+    recovery_model: str | None = None,
 ) -> dict[str, dict[str, Any]]:
     """Run Condition-to-JSON parsing (and unload LLM cleanly afterwards)."""
     if parser_mode == "baseline":
         return {}
 
     existing: dict[str, dict[str, Any]] = {}
-    if cache_path.exists() and not refresh_cache:
+    # Deterministic parsing is inexpensive. An ID-only cache would hide rule changes.
+    if parser_mode != "deterministic" and cache_path.exists() and not refresh_cache:
         for line in cache_path.read_text(encoding="utf-8").splitlines():
             if line.strip():
                 obj = json.loads(line)
@@ -152,13 +154,15 @@ def _parse_all_conditions(
 
     if parser_mode == "deterministic":
         out: dict[str, dict[str, Any]] = {}
+        parse = deterministic_condition_parse
+        if recovery_model:
+            from orgchem_mech.chem.condition_recovery import ReagentRecovery
+
+            parse = ReagentRecovery.load(ROOT / recovery_model).parse
         for r in rows:
             rid = str(r["id"])
-            if rid in existing:
-                out[rid] = existing[rid]
-                continue
             sub_s = ".".join(r.get("substrate_smiles", []))
-            out[rid] = deterministic_condition_parse(r.get("conditions", ""), sub_s).to_dict()
+            out[rid] = parse(r.get("conditions", ""), sub_s).to_dict()
         cache_path.parent.mkdir(parents=True, exist_ok=True)
         cache_path.write_text(
             "\n".join(json.dumps({"id": r["id"], "parsed": out[str(r["id"])]}, ensure_ascii=False) for r in rows) + "\n",
@@ -202,6 +206,11 @@ def _parse_all_conditions(
     return {str(r["id"]): existing[str(r["id"])] for r in rows}
 
 
+def _active_set(d: dict[str, Any]) -> set[str]:
+    """Exclude spectator alkali ions in both aggregate and per-example comparisons."""
+    return {_canon(s) for s in d.get('active_reagent_smiles') or [] if s} - {'[Na+]', '[K+]', '[Li+]'}
+
+
 def _compute_intrinsic_metrics(rows: list[dict[str, Any]], parsed_map: dict[str, dict[str, Any]]) -> dict[str, Any]:
     eval_rows = [r for r in rows if isinstance(r.get("expected_json"), dict)]
     if not eval_rows or not parsed_map:
@@ -224,11 +233,6 @@ def _compute_intrinsic_metrics(rows: list[dict[str, Any]], parsed_map: dict[str,
         gold = r["expected_json"]
         if not str(pred.get("source", "")).endswith("_fallback"):
             json_ok += 1
-
-        # Strip spectator alkali ions when comparing active chemical reagent sets
-        def _active_set(d: dict[str, Any]) -> set[str]:
-            toks = {_canon(s) for s in (d.get("active_reagent_smiles") or []) if s}
-            return {t for t in toks if t not in ("[Na+]", "[K+]", "[Li+]")}
 
         pa = _active_set(pred)
         ga = _active_set(gold)
@@ -280,6 +284,55 @@ def _compute_intrinsic_metrics(rows: list[dict[str, Any]], parsed_map: dict[str,
     }
 
 
+def _compare_reports(
+    baseline: dict[str, Any], items: list[dict[str, Any]], curated: list[int]
+) -> dict[str, Any]:
+    """Pair by sample identity, including the textbook-only vector in older reports."""
+    previous = baseline["items"]
+    by_id = {r["id"]: r for r in previous}
+    current_ids = {r["id"] for r in items}
+    if len(by_id) != len(previous) or len(current_ids) != len(items):
+        raise ValueError("Duplicate sample IDs in paired evaluation")
+    if set(by_id) != current_ids or any(by_id[r["id"]]["track"] != r["track"] for r in items):
+        raise ValueError("Baseline and current benchmark must have the same sample IDs and tracks")
+
+    def compare(group: list[dict[str, Any]], metric: str) -> dict[str, Any]:
+        return _mcnemar_and_bootstrap(
+            [int(by_id[r["id"]][metric]) for r in group], [int(r[metric]) for r in group]
+        )
+
+    results = {f"pure_{k}_overall": compare(items, k) for k in ("top1", "top4")}
+    for track in dict.fromkeys(r["track"] for r in items):
+        results[f"pure_top1_{track}"] = compare([r for r in items if r["track"] == track], "top1")
+
+    if curated and baseline.get("curated_t1_vec"):
+        textbook = "Track_1_Textbook_NL"
+        original_ids = [r["id"] for r in previous if r["track"] == textbook]
+        old = dict(zip(original_ids, baseline["curated_t1_vec"], strict=True))
+        aligned = [old[r["id"]] for r in items if r["track"] == textbook]
+        if len(aligned) != len(curated):
+            raise ValueError("Invalid curated textbook vector length")
+        results["curated_top1_Track_1"] = _mcnemar_and_bootstrap(aligned, curated)
+    return results
+
+
+def _top1_calibration(items: list[dict[str, Any]]) -> dict[str, Any]:
+    """Ten equal-width bins. Abstentions have no prediction to calibrate."""
+    pairs = [(r["calibrated_prob"], r["top1"]) for r in items if r["calibrated_prob"] is not None]
+    if not pairs:
+        return {"calibration_n": 0, "top1_ece": None, "top1_brier": None}
+    residuals = [0.0] * 10
+    for prob, hit in pairs:
+        if not 0.0 <= prob <= 1.0:
+            raise ValueError(f"Invalid calibrated probability: {prob}")
+        residuals[min(int(prob * 10), 9)] += prob - hit
+    return {
+        "calibration_n": len(pairs),
+        "top1_ece": round(sum(map(abs, residuals)) / len(pairs), 6),
+        "top1_brier": round(sum((p - y) ** 2 for p, y in pairs) / len(pairs), 6),
+    }
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--tag", required=True)
@@ -290,7 +343,10 @@ def main() -> None:
     ap.add_argument("--eval-curated-track1", action="store_true")
     ap.add_argument("--refresh-cache", action="store_true")
     ap.add_argument("--max-items", type=int, default=0)
+    ap.add_argument('--recovery-model', help='Optional trained reagent completion JSON for deterministic mode')
     args = ap.parse_args()
+    if args.recovery_model and args.parser_mode != 'deterministic':
+        ap.error('--recovery-model requires --parser-mode deterministic')
 
     bench_path = Path(args.bench)
     if not bench_path.is_absolute():
@@ -299,15 +355,21 @@ def main() -> None:
     if args.max_items > 0:
         rows = rows[: args.max_items]
 
+    if not rows or len({str(row['id']) for row in rows}) != len(rows):
+        raise ValueError("Benchmark must be non-empty and have unique sample IDs")
     cache_path = ROOT / "out" / "tmp" / f"nl_cond_cache_{args.tag}.jsonl"
+    errors: list[dict[str, str]] = []
+    parse_start = time.perf_counter()
     parsed_map = _parse_all_conditions(
         rows,
         parser_mode=args.parser_mode,
         adapter_dir=args.adapter_dir,
         cache_path=cache_path,
         refresh_cache=args.refresh_cache,
+        recovery_model=args.recovery_model,
     )
 
+    parse_elapsed_s = time.perf_counter() - parse_start
     intrinsic = _compute_intrinsic_metrics(rows, parsed_map)
     if intrinsic:
         print(f"\n=== Intrinsic Condition-JSON Metrics [{args.tag}] ===")
@@ -317,8 +379,6 @@ def main() -> None:
     t0 = time.perf_counter()
     per_track: dict[str, dict[str, int]] = defaultdict(lambda: {"n": 0, "produced": 0, "top1": 0, "top4": 0, "mech_gate": 0, "joint": 0})
     item_records: list[dict[str, Any]] = []
-    top1_vec: list[int] = []
-    top4_vec: list[int] = []
 
     with suppress_rdkit_warnings():
         for idx, row in enumerate(rows, start=1):
@@ -339,7 +399,8 @@ def main() -> None:
                     condition_json=c_json,
                     use_llm_condition_parser=False,
                 )
-            except Exception:
+            except Exception as exc:
+                errors.append({"id": rid, "stage": "pure_predict", "error": repr(exc)})
                 cands = []
 
             st = per_track[trk]
@@ -355,15 +416,14 @@ def main() -> None:
                     st["top4"] += 1
                 try:
                     ok_m = bool(audit_predicted_pathway(cands[0]).passed_strict_gate)
-                except Exception:
+                except Exception as exc:
+                    errors.append({"id": rid, "stage": "pure_audit", "error": repr(exc)})
                     ok_m = False
                 if ok_m:
                     st["mech_gate"] += 1
                 if hit1 and ok_m:
                     st["joint"] += 1
 
-            top1_vec.append(1 if hit1 else 0)
-            top4_vec.append(1 if hit4 else 0)
             item_records.append(
                 {
                     "id": rid,
@@ -371,6 +431,9 @@ def main() -> None:
                     "top1": int(hit1),
                     "top4": int(hit4),
                     "mech_gate": int(ok_m),
+                    "calibrated_prob": cands[0].calibrated_prob if cands else None,
+                    "is_macro_only": cands[0].is_macro_only if cands else None,
+                    "is_astar_unfolded": cands[0].is_astar_unfolded if cands else None,
                     "pred_top1": cands[0].major_product_smiles if cands else "",
                     "l5_reag_used": c_json.get("l5_reagent_smiles", "") if c_json else cond_txt,
                 }
@@ -402,6 +465,7 @@ def main() -> None:
         )
 
     overall = {
+        **_top1_calibration(item_records),
         "n": tot_n,
         "produced": tot_p,
         "top1": tot_1,
@@ -424,7 +488,8 @@ def main() -> None:
     curated_t1_vec: list[int] = []
     if args.eval_curated_track1:
         t1_rows = [r for r in rows if r.get("track") == "Track_1_Textbook_NL"]
-        c_hit1 = c_hit4 = 0
+        curated_start = time.perf_counter()
+        c_hit1 = c_hit4 = c_gate = c_joint = c_produced = 0
         with suppress_rdkit_warnings():
             for row in t1_rows:
                 rid = str(row["id"])
@@ -441,9 +506,19 @@ def main() -> None:
                         condition_json=c_json,
                         use_llm_condition_parser=False,
                     )
-                except Exception:
+                except Exception as exc:
+                    errors.append({"id": rid, "stage": "curated_predict", "error": repr(exc)})
                     cands = []
                 h1 = bool(cands and _cand_matches(cands[0], targets, in_set))
+                if cands:
+                    c_produced += 1
+                    try:
+                        passed = audit_predicted_pathway(cands[0]).passed_strict_gate
+                    except Exception as exc:
+                        errors.append({"id": rid, "stage": "curated_audit", "error": repr(exc)})
+                        passed = False
+                    c_gate += int(passed)
+                    c_joint += int(h1 and passed)
                 h4 = bool(cands and any(_cand_matches(c, targets, in_set) for c in cands[:4]))
                 if h1:
                     c_hit1 += 1
@@ -452,6 +527,10 @@ def main() -> None:
                 curated_t1_vec.append(1 if h1 else 0)
         curated_t1_summary = {
             "n": len(t1_rows),
+            "elapsed_s": round(time.perf_counter() - curated_start, 2),
+            "produced": c_produced,
+            "mech_gate": c_gate,
+            "joint": c_joint,
             "top1": c_hit1,
             "top1_pct": round(100.0 * c_hit1 / max(1, len(t1_rows)), 2),
             "top4": c_hit4,
@@ -464,29 +543,18 @@ def main() -> None:
         bp = Path(args.baseline_report)
         if not bp.is_absolute():
             bp = ROOT / bp
-        if bp.exists():
-            bdata = json.loads(bp.read_text(encoding="utf-8"))
-            b_items = bdata.get("items", [])
-            if len(b_items) == len(item_records):
-                b_t1 = [int(x["top1"]) for x in b_items]
-                b_t4 = [int(x["top4"]) for x in b_items]
-                significance["pure_top1_overall"] = _mcnemar_and_bootstrap(b_t1, top1_vec)
-                significance["pure_top4_overall"] = _mcnemar_and_bootstrap(b_t4, top4_vec)
-                # Per-track McNemar
-                for trk in ("Track_1_Textbook_NL", "Track_2_USPTO_Cond_NL", "Track_3_BlindGold_Cond"):
-                    bt = [int(x["top1"]) for x in b_items if x["track"] == trk]
-                    ct = [int(x["top1"]) for x in item_records if x["track"] == trk]
-                    if bt and len(bt) == len(ct):
-                        significance[f"pure_top1_{trk}"] = _mcnemar_and_bootstrap(bt, ct)
-                if curated_t1_vec and bdata.get("curated_t1_vec") and len(bdata["curated_t1_vec"]) == len(curated_t1_vec):
-                    significance["curated_top1_Track_1"] = _mcnemar_and_bootstrap(bdata["curated_t1_vec"], curated_t1_vec)
-                print(f"\n=== Significance vs {bp.name} ===")
-                print(json.dumps(significance, indent=2, ensure_ascii=False))
+        baseline = json.loads(bp.read_text(encoding="utf-8"))
+        significance = _compare_reports(baseline, item_records, curated_t1_vec)
+        print(f"\n=== Significance vs {bp.name} ===")
+        print(json.dumps(significance, indent=2, ensure_ascii=False))
 
     out_path = ROOT / "data" / "rsi_logs" / f"eval_nl_cond_{args.tag}.json"
     out_path.parent.mkdir(parents=True, exist_ok=True)
     report = {
         "tag": args.tag,
+        "arguments": vars(args),
+        "parse_elapsed_s": round(parse_elapsed_s, 4),
+        "errors": errors,
         "parser_mode": args.parser_mode,
         "intrinsic_json_metrics": intrinsic,
         "pure_results": summary_tracks,

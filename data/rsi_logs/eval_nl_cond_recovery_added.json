@@ -1,0 +1,259 @@
+{
+  "tag": "recovery_added",
+  "arguments": {
+    "tag": "recovery_added",
+    "parser_mode": "deterministic",
+    "adapter_dir": null,
+    "bench": "out/tmp/condition_recovery_changed.jsonl",
+    "baseline_report": "data/rsi_logs/eval_nl_cond_recovery_control.json",
+    "eval_curated_track1": false,
+    "refresh_cache": true,
+    "max_items": 0,
+    "recovery_model": "models/condition_recovery.json"
+  },
+  "parse_elapsed_s": 0.0868,
+  "errors": [],
+  "parser_mode": "deterministic",
+  "intrinsic_json_metrics": {
+    "n": 11,
+    "json_valid_pct": 100.0,
+    "active_reagent_f1_pct": 100.0,
+    "active_reagent_exact_pct": 100.0,
+    "alpb_solvent_acc_pct": 81.82,
+    "switch_macro_f1_pct": 76.79,
+    "reagent_tag_f1_pct": 100.0,
+    "mech_prior_top3_recall_pct": 0.0
+  },
+  "pure_results": {
+    "Track_1_Textbook_NL": {
+      "n": 1,
+      "produced": 1,
+      "top1": 1,
+      "top4": 1,
+      "mech_gate": 1,
+      "joint": 1,
+      "top1_pct": 100.0,
+      "top4_pct": 100.0,
+      "mech_gate_pct": 100.0,
+      "joint_pct": 100.0
+    },
+    "Track_2_USPTO_Cond_NL": {
+      "n": 10,
+      "produced": 10,
+      "top1": 9,
+      "top4": 9,
+      "mech_gate": 10,
+      "joint": 9,
+      "top1_pct": 90.0,
+      "top4_pct": 90.0,
+      "mech_gate_pct": 100.0,
+      "joint_pct": 90.0
+    },
+    "OVERALL": {
+      "calibration_n": 11,
+      "top1_ece": 0.246964,
+      "top1_brier": 0.085655,
+      "n": 11,
+      "produced": 11,
+      "top1": 10,
+      "top1_pct": 90.91,
+      "top4": 10,
+      "top4_pct": 90.91,
+      "mech_gate": 11,
+      "mech_gate_pct": 100.0,
+      "joint": 10,
+      "joint_pct": 90.91,
+      "elapsed_s": 30.8
+    }
+  },
+  "curated_track1_results": null,
+  "curated_t1_vec": [],
+  "significance_vs_baseline": {
+    "pure_top1_overall": {
+      "n": 11,
+      "base_pct": 81.82,
+      "cand_pct": 90.91,
+      "delta_pp": 9.09,
+      "n01_gained": 1,
+      "n10_lost": 0,
+      "mcnemar_p": 1.0,
+      "bootstrap_95ci_pp": [
+        0.0,
+        27.27
+      ]
+    },
+    "pure_top4_overall": {
+      "n": 11,
+      "base_pct": 90.91,
+      "cand_pct": 90.91,
+      "delta_pp": 0.0,
+      "n01_gained": 0,
+      "n10_lost": 0,
+      "mcnemar_p": 1.0,
+      "bootstrap_95ci_pp": [
+        0.0,
+        0.0
+      ]
+    },
+    "pure_top1_Track_1_Textbook_NL": {
+      "n": 1,
+      "base_pct": 100.0,
+      "cand_pct": 100.0,
+      "delta_pp": 0.0,
+      "n01_gained": 0,
+      "n10_lost": 0,
+      "mcnemar_p": 1.0,
+      "bootstrap_95ci_pp": [
+        0.0,
+        0.0
+      ]
+    },
+    "pure_top1_Track_2_USPTO_Cond_NL": {
+      "n": 10,
+      "base_pct": 80.0,
+      "cand_pct": 90.0,
+      "delta_pp": 10.0,
+      "n01_gained": 1,
+      "n10_lost": 0,
+      "mcnemar_p": 1.0,
+      "bootstrap_95ci_pp": [
+        0.0,
+        30.0
+      ]
+    }
+  },
+  "items": [
+    {
+      "id": "NL_TB_57",
+      "track": "Track_1_Textbook_NL",
+      "top1": 1,
+      "top4": 1,
+      "mech_gate": 1,
+      "calibrated_prob": 0.8793,
+      "is_macro_only": false,
+      "is_astar_unfolded": false,
+      "pred_top1": "C=CC(=O)Nc1ccccc1",
+      "l5_reag_used": "CCN(C(C)C)C(C)C"
+    },
+    {
+      "id": "NL_USPTO_003_US20100305091A1",
+      "track": "Track_2_USPTO_Cond_NL",
+      "top1": 1,
+      "top4": 1,
+      "mech_gate": 1,
+      "calibrated_prob": 0.5767,
+      "is_macro_only": true,
+      "is_astar_unfolded": false,
+      "pred_top1": "Brc1cnn2cc(-c3cccnc3)cnc12",
+      "l5_reag_used": "O=C([O-])O.[Na+]"
+    },
+    {
+      "id": "NL_USPTO_027_US20040204421A1",
+      "track": "Track_2_USPTO_Cond_NL",
+      "top1": 1,
+      "top4": 1,
+      "mech_gate": 1,
+      "calibrated_prob": 0.8051,
+      "is_macro_only": true,
+      "is_astar_unfolded": false,
+      "pred_top1": "CCN1CCN(c2nc(-c3ccc(C4(O)CCOCC4)cc3)cc3ccccc23)CC1",
+      "l5_reag_used": "[Li][CH2]CCC.[Cl-].[NH4+]"
+    },
+    {
+      "id": "NL_USPTO_030_US06586617B1",
+      "track": "Track_2_USPTO_Cond_NL",
+      "top1": 1,
+      "top4": 1,
+      "mech_gate": 1,
+      "calibrated_prob": 0.7613,
+      "is_macro_only": true,
+      "is_astar_unfolded": false,
+      "pred_top1": "CCN(c1ccc(Cl)cc1[N+](=O)[O-])S(=O)(=O)c1ccc(C#N)cc1",
+      "l5_reag_used": "[H-].[Na+].O"
+    },
+    {
+      "id": "NL_USPTO_032_US05484880",
+      "track": "Track_2_USPTO_Cond_NL",
+      "top1": 1,
+      "top4": 1,
+      "mech_gate": 1,
+      "calibrated_prob": 0.8352,
+      "is_macro_only": true,
+      "is_astar_unfolded": false,
+      "pred_top1": "O=[N+]([O-])c1cccc(Oc2ccc(-c3ccccc3)cc2)c1",
+      "l5_reag_used": "O=C([O-])[O-].[K+].CN(C)C=O"
+    },
+    {
+      "id": "NL_USPTO_033_US20100056576A1",
+      "track": "Track_2_USPTO_Cond_NL",
+      "top1": 1,
+      "top4": 1,
+      "mech_gate": 1,
+      "calibrated_prob": 0.8676,
+      "is_macro_only": false,
+      "is_astar_unfolded": false,
+      "pred_top1": "CS(=O)(=O)OC1CC=C(c2ccncc2[N+](=O)[O-])CC1",
+      "l5_reag_used": "CCN(C(C)C)C(C)C"
+    },
+    {
+      "id": "NL_USPTO_049_US20070155779A1",
+      "track": "Track_2_USPTO_Cond_NL",
+      "top1": 1,
+      "top4": 1,
+      "mech_gate": 1,
+      "calibrated_prob": 0.8512,
+      "is_macro_only": true,
+      "is_astar_unfolded": false,
+      "pred_top1": "Cn1cc(-c2ccncc2)c(-c2ccc(OCc3nc4ccccc4s3)cc2)n1",
+      "l5_reag_used": "O=C([O-])[O-].O"
+    },
+    {
+      "id": "NL_USPTO_056_US04560447",
+      "track": "Track_2_USPTO_Cond_NL",
+      "top1": 1,
+      "top4": 1,
+      "mech_gate": 1,
+      "calibrated_prob": 0.7194,
+      "is_macro_only": true,
+      "is_astar_unfolded": false,
+      "pred_top1": "COC(=O)C(c1ccccc1)C(C)C",
+      "l5_reag_used": "[Cl-].[NH4+]"
+    },
+    {
+      "id": "NL_USPTO_061_US20060234974A1",
+      "track": "Track_2_USPTO_Cond_NL",
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "calibrated_prob": 0.6553,
+      "is_macro_only": true,
+      "is_astar_unfolded": false,
+      "pred_top1": "C=Cc1nc(Cl)nc2ncn(Cc3ccccc3)c12",
+      "l5_reag_used": "[Cl-].[NH4+]"
+    },
+    {
+      "id": "NL_USPTO_062_US20150239900A1",
+      "track": "Track_2_USPTO_Cond_NL",
+      "top1": 1,
+      "top4": 1,
+      "mech_gate": 1,
+      "calibrated_prob": 0.7356,
+      "is_macro_only": false,
+      "is_astar_unfolded": true,
+      "pred_top1": "CN(C)CC1CN(c2ncnc3cc(Cl)c(-c4ccc(Cl)cc4)cc23)CCN1",
+      "l5_reag_used": "CCN(C(C)C)C(C)C"
+    },
+    {
+      "id": "NL_USPTO_067_US04129568",
+      "track": "Track_2_USPTO_Cond_NL",
+      "top1": 1,
+      "top4": 1,
+      "mech_gate": 1,
+      "calibrated_prob": 0.9073,
+      "is_macro_only": true,
+      "is_astar_unfolded": false,
+      "pred_top1": "COC(=O)c1ccccc1C1CC(c2ccccc2)=NO1",
+      "l5_reag_used": "CCN(C(C)C)C(C)C"
+    }
+  ]
+}
