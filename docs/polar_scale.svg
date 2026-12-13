@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="485" viewBox="0 0 960 485">
+<title>三次训练的完整产物首选命中率</title>
+<rect width="960" height="485" fill="#f8fafc" rx="15"/>
+<g font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" fill="#122c39">
+<text x="30" y="41" font-size="23" font-weight="bold">完整产物 Top-1 命中率</text>
+<text x="30" y="70" font-size="15">横线表示三个种子中最低和最高的命中率，圆点表示均值。各组使用同一刻度。</text>
+<circle cx="220" cy="108" r="6" fill="#556879"/><text x="234" y="114" font-size="16">核心 607</text>
+<circle cx="430" cy="108" r="6" fill="#b55321"/><text x="444" y="114" font-size="16">全量 48,153</text>
+<circle cx="640" cy="108" r="6" fill="#007c73"/><text x="654" y="114" font-size="16">全量加权</text>
+<path d="M208 135V442" stroke="#d6e1e5"/><text x="208" y="466" font-size="14" text-anchor="middle">0%</text>
+<path d="M318 135V442" stroke="#d6e1e5"/><text x="318" y="466" font-size="14" text-anchor="middle">10%</text>
+<path d="M428 135V442" stroke="#d6e1e5"/><text x="428" y="466" font-size="14" text-anchor="middle">20%</text>
+<path d="M538 135V442" stroke="#d6e1e5"/><text x="538" y="466" font-size="14" text-anchor="middle">30%</text>
+<path d="M648 135V442" stroke="#d6e1e5"/><text x="648" y="466" font-size="14" text-anchor="middle">40%</text>
+<path d="M758 135V442" stroke="#d6e1e5"/><text x="758" y="466" font-size="14" text-anchor="middle">50%</text>
+<path d="M868 135V442" stroke="#d6e1e5"/><text x="868" y="466" font-size="14" text-anchor="middle">60%</text>
+<text x="30" y="171" font-size="17">全部题目</text><text x="30" y="191" font-size="13" fill="#516575">513 题</text>
+<path d="M491.0 154H503.9" stroke="#556879" stroke-width="3" stroke-linecap="round"/><circle cx="495.3" cy="154" r="5" fill="#556879"/><text x="513.9" y="159" font-size="14" fill="#556879">26.12%</text>
+<path d="M480.3 174H521.1" stroke="#b55321" stroke-width="3" stroke-linecap="round"/><circle cx="503.9" cy="174" r="5" fill="#b55321"/><text x="531.1" y="179" font-size="14" fill="#b55321">26.90%</text>
+<path d="M506.1 194H555.4" stroke="#007c73" stroke-width="3" stroke-linecap="round"/><circle cx="525.3" cy="194" r="5" fill="#007c73"/><text x="565.4" y="199" font-size="14" fill="#007c73">28.85%</text>
+<text x="30" y="248" font-size="17">留出骨架</text><text x="30" y="268" font-size="13" fill="#516575">291 题</text>
+<path d="M597.3 231H623.8" stroke="#556879" stroke-width="3" stroke-linecap="round"/><circle cx="608.7" cy="231" r="5" fill="#556879"/><text x="633.8" y="236" font-size="14" fill="#556879">36.43%</text>
+<path d="M650.3 251H669.2" stroke="#b55321" stroke-width="3" stroke-linecap="round"/><circle cx="662.9" cy="251" r="5" fill="#b55321"/><text x="679.2" y="256" font-size="14" fill="#b55321">41.35%</text>
+<path d="M646.5 271H714.5" stroke="#007c73" stroke-width="3" stroke-linecap="round"/><circle cx="678.0" cy="271" r="5" fill="#007c73"/><text x="724.5" y="276" font-size="14" fill="#007c73">42.73%</text>
+<text x="30" y="325" font-size="17">留出反应族</text><text x="30" y="345" font-size="13" fill="#516575">334 题</text>
+<path d="M313.4 308H326.6" stroke="#556879" stroke-width="3" stroke-linecap="round"/><circle cx="320.0" cy="308" r="5" fill="#556879"/><text x="336.6" y="313" font-size="14" fill="#556879">10.18%</text>
+<path d="M257.4 328H306.8" stroke="#b55321" stroke-width="3" stroke-linecap="round"/><circle cx="282.7" cy="328" r="5" fill="#b55321"/><text x="316.8" y="333" font-size="14" fill="#b55321">6.79%</text>
+<path d="M296.9 348H329.9" stroke="#007c73" stroke-width="3" stroke-linecap="round"/><circle cx="309.0" cy="348" r="5" fill="#007c73"/><text x="339.9" y="353" font-size="14" fill="#007c73">9.18%</text>
+<text x="30" y="402" font-size="17">双重留出</text><text x="30" y="422" font-size="13" fill="#516575">112 题</text>
+<path d="M257.1 385H276.8" stroke="#556879" stroke-width="3" stroke-linecap="round"/><circle cx="266.9" cy="385" r="5" fill="#556879"/><text x="286.8" y="390" font-size="14" fill="#556879">5.36%</text>
+<path d="M247.3 405H266.9" stroke="#b55321" stroke-width="3" stroke-linecap="round"/><circle cx="257.1" cy="405" r="5" fill="#b55321"/><text x="276.9" y="410" font-size="14" fill="#b55321">4.46%</text>
+<path d="M247.3 425H296.4" stroke="#007c73" stroke-width="3" stroke-linecap="round"/><circle cx="276.8" cy="425" r="5" fill="#007c73"/><text x="306.4" y="430" font-size="14" fill="#007c73">6.25%</text>
+</g></svg>

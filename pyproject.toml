@@ -18,6 +18,15 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+polar-edits = [
+    "torch>=2.2",
+    "pyarrow>=14",
+    "scikit-learn>=1.4",
+]
+condition-training = [
+    "scikit-learn>=1.4",
+    "scipy>=1.11",
+]
 dev = [
     "pytest>=8.0",
     "pymupdf>=1.24",

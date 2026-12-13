@@ -119,7 +119,36 @@ def _load_split_stats(
     }
 
 
-def run_audit() -> tuple[int, dict[str, Any]]:
+def _isolate_polar_pool(folder: Path, protected_keys: set[str], protected_ids: set[str]) -> dict[str, int]:
+    """Blind anti-join within the auditor. Emit only eligible training rows and counts."""
+    source = folder / 'candidates.jsonl'
+    blocked, trajectories = set(), set()
+    with source.open(encoding='utf-8') as f:
+        for line in f:
+            row = json.loads(line)
+            rid, sub, _ = _extract_row_keys(row)
+            if not rid or not sub:
+                raise ValueError('Missing training identity')
+            if rid in protected_ids or sub in protected_keys:
+                blocked.add(rid)
+                trajectories.update(row.get('trajectory', []))
+    seen = kept = 0
+    with source.open(encoding='utf-8') as f, (folder / 'train.jsonl').open('w', encoding='utf-8') as out:
+        for line in f:
+            row = json.loads(line)
+            seen += 1
+            if row['id'] in blocked or trajectories.intersection(row.get('trajectory', [])):
+                continue
+            out.write(line)
+            kept += 1
+    return {'candidate_rows': seen, 'blocked_rows': len(blocked), 'related_rows': seen - kept - len(blocked), 'kept': kept}
+
+
+def run_audit(*, polar_scale: bool = False, prepare_polar: bool = False,
+              polar_steps: bool = False) -> tuple[int, dict[str, Any]]:
+    if polar_steps and polar_scale:
+        raise ValueError('Select one audited pool')
+    pool = 'polar_steps' if polar_steps else 'polar_scale'
     splits_dir = ROOT / "data" / "splits"
     vault_dir = splits_dir / "sealed_vault_v2"
     out_path = ROOT / "data" / "rsi_logs" / "audit_split_isolation.json"
@@ -132,6 +161,10 @@ def run_audit() -> tuple[int, dict[str, Any]]:
         ("llm_cond_sft_train", splits_dir / "llm_cond_sft_train.jsonl", None),
         ("llm_cond_sft_val", splits_dir / "llm_cond_sft_val.jsonl", None),
     ]
+    if polar_scale or polar_steps:
+        # Extend the aggregate audit to the actual training subset. Never expose vault keys.
+        tier1_specs.append((pool, ROOT / 'out/tmp' / pool / 'train.jsonl', None))
+        out_path = out_path.with_name(f'audit_{pool}.json')
     tier2_specs: list[tuple[str, Path, int | None]] = [
         ("blind_test_300", splits_dir / "blind_test_300.jsonl", None),
         ("blind_suite_b_human_150", splits_dir / "blind_suite_b_human_150.jsonl", None),
@@ -143,10 +176,18 @@ def run_audit() -> tuple[int, dict[str, Any]]:
     ]
     tier3_paths = sorted(vault_dir.glob("*.jsonl")) if vault_dir.exists() else []
 
+    filtering = None
     with suppress_rdkit_warnings():
-        t1_stats = {name: _load_split_stats(p, slice_end=s_end) for name, p, s_end in tier1_specs}
         t2_stats = {name: _load_split_stats(p, slice_end=s_end) for name, p, s_end in tier2_specs}
         t3_stats = {p.stem: _load_split_stats(p) for p in tier3_paths}
+        if prepare_polar:
+            if not (polar_scale or polar_steps) or len(t3_stats) < 6 or not all(s['n_rows'] for s in t3_stats.values()):
+                raise ValueError('Incomplete split audit. Training pool was not issued.')
+            protected = [*t2_stats.values(), *t3_stats.values()]
+            filtering = _isolate_polar_pool(ROOT / 'out/tmp' / pool,
+                                           set().union(*(s['sub_keys'] for s in protected)),
+                                           set().union(*(s['ids'] for s in protected)))
+        t1_stats = {name: _load_split_stats(p, slice_end=s_end) for name, p, s_end in tier1_specs}
 
     t1_sub = set().union(*(v["sub_keys"] for v in t1_stats.values())) if t1_stats else set()
     t1_ids = set().union(*(v["ids"] for v in t1_stats.values())) if t1_stats else set()
@@ -237,9 +278,19 @@ def run_audit() -> tuple[int, dict[str, Any]]:
     print(f"Tier-3 zero leakage: {'PASS' if report['tier3_zero_leakage_ok'] else 'FAIL'} (leaks={total_tier3_leak_count})")
     print(f"Saved report -> {out_path}")
 
+    if filtering is not None:
+        report['training_exclusions'] = filtering
+    if (polar_scale or polar_steps) and (len(t3_stats) < 6 or not all(v['n_rows'] for v in [*t1_stats.values(), *t2_stats.values(), *t3_stats.values()])
+                        or t1_vs_t2_overlaps[pool] or len(t1_stats[pool]['sub_keys']) != t1_stats[pool]['n_rows']):
+        return 1, report
     return (0 if total_tier3_leak_count == 0 else 1), report
 
 
 if __name__ == "__main__":
-    code, _ = run_audit()
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--polar-scale', action='store_true', help='Include the frozen scale-study training pool')
+    parser.add_argument('--polar-steps', action='store_true', help='Check every supervised state in the trajectory study')
+    args = parser.parse_args()
+    code, _ = run_audit(polar_scale=args.polar_scale, polar_steps=args.polar_steps)
     raise SystemExit(code)
