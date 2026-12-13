@@ -41,6 +41,7 @@ models/*
 !models/rc_multistep_predictor.json
 !models/tier1_rc_templates.json
 !models/l6_family_calibration.json
+!models/cgr_bibe_esm_arbiter.json
 dist_release/
 *.pt
 *.onnx
@@ -61,6 +62,16 @@ data/splits/l5_finetune_multidomain.tsv
 data/splits/l4_v5_100k_corpus.jsonl
 data/splits/l4_v4_train_steps.jsonl
 data/splits/l4_train_expanded.jsonl
+data/splits/l5_curriculum_tier1.tsv
+
+# ---------------------------------------------------------------------------
+# Large per-run experiment detail logs (keep summary & audit JSONs in git)
+# ---------------------------------------------------------------------------
+data/rsi_logs/polar_scale/
+data/rsi_logs/polar_followup_[0-9]*.json
+data/rsi_logs/polar_steps_[0-9]*.json
+data/rsi_logs/polar_edits.json
+data/rsi_logs/polar_edits_conserved.json
 
 # ---------------------------------------------------------------------------
 # Frontend dependencies / build
