@@ -219,6 +219,19 @@ _BIMOLECULAR_RULES: list[tuple[str, tuple[str, ...], list[str]]] = [
     ("azo_coupling", ("phnme2", "azo_coupling", "diazotization"), [
         "[c:1][N+:2]#[N:3].[cH:4]1[cH:5][cH:6][cH:7][cH:8][c:9]1[NX3:10]([CH3:11])[CH3:12]>>[c:1][N+0:2]=[N+0:3][c:6]1[cH:7][cH:8][c:9]([NX3:10]([CH3:11])[CH3:12])[cH:4][cH:5]1",
     ]),
+    ("mukaiyama_nitrile_oxide_3_2", ("phn=c=o", "phnco", "o=c=nc1ccccc1"), [
+        "[CH2:1]([N+:2](=[O:3])[O-]).[CH2:4]=[CH1:5]>>[C:1]1=[N+0:2]-[O:3]-[C:5]-[C:4]-1",
+        "[CH2:1]([N+:2](=[O:3])[O-]).[CH2:4]=[CH1:5]>>[C:1]1=[N+0:2]-[O:3]-[C:4]-[C:5]-1",
+    ]),
+    ("nhk_crcl2_allyl_coupling", ("crcl2", "cl[cr]cl"), [
+        "[C:1]=[C:2]-[C:3][Cl,Br,I].[#6:4]=[O:5]>>[C:3]=[C:2]-[C:1]-[C:4]-[O:5]",
+        "[C:1]=[C:2]-[C:3][Cl,Br,I].[#6:4]=[O:5]>>[C:1]=[C:2]-[C:3]-[C:4]-[O:5]",
+        "[C:1]=[C:2][Cl,Br,I].[#6:4]=[O:5]>>[C:1]=[C:2]-[C:4]-[O:5]",
+    ]),
+    ("tsuji_trost_vinyl_epoxide", ("[pd]", "pd(pph3)4", "pd2(dba)3", "pd(oac)2"), [
+        "[C:1]=[C:2]-[C:3]1-[O:4]-[C:5]1.[CH2:6]([C:7]=O)[C:8]=O>>[C:1]=[C:2]-[C:3]([CH1:6]([C:7]=O)[C:8]=O)-[C:5]-[O:4]",
+        "[C:1]=[C:2]-[C:3]1-[O:4]-[C:5]1.[CH2:6]([C:7]=O)[C:8]=O>>[C:1]([CH1:6]([C:7]=O)[C:8]=O)-[C:2]=[C:3]-[C:5]-[O:4]",
+    ]),
 ]
 
 # A small condition-gated bank for high-frequency total-synthesis transforms
@@ -311,11 +324,55 @@ def _apply_stage_rules(
                         if p_smi == in_canon or p_smi in seen_prod:
                             continue
                         seen_prod.add(p_smi)
-                        fam_tag = "cross_coupling_organometallic" if "coupling" in rname or "grignard" in rname or "wittig" in rname else "reductive_amination"
+                        if "nitrile_oxide" in rname or "diels_alder" in rname:
+                            fam_tag = "cyclization_pericyclic"
+                        elif any(k in rname for k in ("coupling", "grignard", "wittig", "tsuji_trost", "nhk")):
+                            fam_tag = "cross_coupling_organometallic"
+                        else:
+                            fam_tag = "reductive_amination"
                         results.append((p_smi, fam_tag, rname, 0.55))
                         if len(results) >= max_per_stage:
                             return results
     return results
+
+
+def _enumerate_intramol_enyne_rcm(mol: Chem.Mol) -> list[str]:
+    """Enumerate 5/6/7-membered intramolecular enyne metathesis ring closures."""
+    alkene_pat = Chem.MolFromSmarts("[CH2]=[CH1][#6]")
+    alkyne_pat = Chem.MolFromSmarts("[#6]#[#6]")
+    if mol is None or alkene_pat is None or alkyne_pat is None:
+        return []
+    alkenes = mol.GetSubstructMatches(alkene_pat)
+    alkynes = mol.GetSubstructMatches(alkyne_pat)
+    if not alkenes or not alkynes:
+        return []
+    out: list[str] = []
+    seen: set[str] = set()
+    for c_term, c_int, _ in alkenes:
+        for y1, y2 in alkynes:
+            if len({c_term, c_int, y1, y2}) < 4:
+                continue
+            for y_near, y_far in ((y1, y2), (y2, y1)):
+                path = Chem.GetShortestPath(mol, c_int, y_near)
+                if 5 <= len(path) <= 7:
+                    rw = Chem.RWMol(mol)
+                    rw.RemoveBond(c_term, c_int)
+                    b_y = rw.GetBondBetweenAtoms(y_near, y_far)
+                    if b_y is None:
+                        continue
+                    b_y.SetBondType(Chem.BondType.SINGLE)
+                    rw.AddBond(c_int, y_near, Chem.BondType.DOUBLE)
+                    rw.AddBond(y_far, c_term, Chem.BondType.DOUBLE)
+                    try:
+                        m_new = rw.GetMol()
+                        Chem.SanitizeMol(m_new)
+                        cs = _canon(Chem.MolToSmiles(m_new, isomericSmiles=False))
+                        if cs and _is_valid_closed_shell(cs) and cs not in seen:
+                            seen.add(cs)
+                            out.append(cs)
+                    except Exception:
+                        pass
+    return out
 
 
 def generate_fukuyama_rc_candidates(
@@ -382,6 +439,12 @@ def generate_fukuyama_rc_candidates(
         )
         # Ensure cyclization/rearrangement/deprotection always get a chance if top families don't emit
         s1_hits = _apply_stage_rules(main_mol, co_mols, stage1_cond, stage1_fams, max_per_stage=10)
+        if ("metathesis" in detected_tags) or ("[ru]" in cond_haystack) or ("grubbs" in cond_haystack):
+            seen_s1 = {h[0] for h in s1_hits}
+            for rcm_smi in _enumerate_intramol_enyne_rcm(main_mol):
+                if rcm_smi != main_smi and rcm_smi not in seen_s1:
+                    seen_s1.add(rcm_smi)
+                    s1_hits.append((rcm_smi, "cyclization_pericyclic", "enyne_rcm_graph", 0.60))
         if len(s1_hits) < 4:
             backup_fams = [(f, 0.25) for f in ("deprotection_hydrolysis", "cyclization_pericyclic", "rearrangement_isomerization", "thiol_thio_reaction", "reductive_amination") if f not in dict(stage1_fams)]
             s1_hits.extend(_apply_stage_rules(main_mol, co_mols, cond_haystack, backup_fams, max_per_stage=6))

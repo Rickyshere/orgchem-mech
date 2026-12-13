@@ -1,0 +1,156 @@
+{
+  "elapsed_s": 1.3,
+  "leak_audit": {
+    "skipped_tier2_or_tier3_overlap": 213,
+    "tier2_overlap_final": 0,
+    "tier3_overlap_final": 0
+  },
+  "mine_stats": {
+    "traj_mined": 1200,
+    "elem_mined": 800,
+    "skipped_leak": 51
+  },
+  "n_cgr_signatures": 188,
+  "unfold_stats": {
+    "n_total": 420,
+    "n_pool_hit": 375,
+    "n_unfolded_gold": 139,
+    "n_macro_gold": 236,
+    "n_top1_unfolded": 154
+  },
+  "oof_cv_variants": {
+    "iso_least_motion_0.9": {
+      "n": 420,
+      "base_top1": 329,
+      "base_top1_pct": 78.33,
+      "new_top1": 329,
+      "new_top1_pct": 78.33,
+      "net_top1_gain": 0,
+      "promoted": 0,
+      "demoted": 0,
+      "promoted_ids": [],
+      "demoted_ids": [],
+      "base_ece": 0.1181,
+      "new_ece": 0.1181,
+      "alpha_scale": 0.0,
+      "hard_cc_penalty": 0.9,
+      "margin_gate": 1.5,
+      "l2_reg": 0.25
+    },
+    "iso_least_motion_1.35": {
+      "n": 420,
+      "base_top1": 329,
+      "base_top1_pct": 78.33,
+      "new_top1": 329,
+      "new_top1_pct": 78.33,
+      "net_top1_gain": 0,
+      "promoted": 0,
+      "demoted": 0,
+      "promoted_ids": [],
+      "demoted_ids": [],
+      "base_ece": 0.1181,
+      "new_ece": 0.1181,
+      "alpha_scale": 0.0,
+      "hard_cc_penalty": 1.35,
+      "margin_gate": 1.5,
+      "l2_reg": 0.25
+    },
+    "ranknet_a0.40_cc0.90": {
+      "n": 420,
+      "base_top1": 329,
+      "base_top1_pct": 78.33,
+      "new_top1": 330,
+      "new_top1_pct": 78.57,
+      "net_top1_gain": 1,
+      "promoted": 1,
+      "demoted": 0,
+      "promoted_ids": [
+        "OOF_USPTO_839"
+      ],
+      "demoted_ids": [],
+      "base_ece": 0.1181,
+      "new_ece": 0.1176,
+      "alpha_scale": 0.4,
+      "hard_cc_penalty": 0.9,
+      "margin_gate": 1.5,
+      "l2_reg": 0.25
+    },
+    "ranknet_a0.60_cc0.00": {
+      "n": 420,
+      "base_top1": 329,
+      "base_top1_pct": 78.33,
+      "new_top1": 331,
+      "new_top1_pct": 78.81,
+      "net_top1_gain": 2,
+      "promoted": 2,
+      "demoted": 0,
+      "promoted_ids": [
+        "OOF_FUK_A072",
+        "OOF_USPTO_839"
+      ],
+      "demoted_ids": [],
+      "base_ece": 0.1181,
+      "new_ece": 0.1154,
+      "alpha_scale": 0.6,
+      "hard_cc_penalty": 0.0,
+      "margin_gate": 1.5,
+      "l2_reg": 0.25
+    },
+    "ranknet_a0.60_cc0.90": {
+      "n": 420,
+      "base_top1": 329,
+      "base_top1_pct": 78.33,
+      "new_top1": 331,
+      "new_top1_pct": 78.81,
+      "net_top1_gain": 2,
+      "promoted": 2,
+      "demoted": 0,
+      "promoted_ids": [
+        "OOF_FUK_A072",
+        "OOF_USPTO_839"
+      ],
+      "demoted_ids": [],
+      "base_ece": 0.1181,
+      "new_ece": 0.1154,
+      "alpha_scale": 0.6,
+      "hard_cc_penalty": 0.9,
+      "margin_gate": 1.5,
+      "l2_reg": 0.25
+    },
+    "ranknet_a0.60_cc1.15": {
+      "n": 420,
+      "base_top1": 329,
+      "base_top1_pct": 78.33,
+      "new_top1": 331,
+      "new_top1_pct": 78.81,
+      "net_top1_gain": 2,
+      "promoted": 2,
+      "demoted": 0,
+      "promoted_ids": [
+        "OOF_FUK_A072",
+        "OOF_USPTO_839"
+      ],
+      "demoted_ids": [],
+      "base_ece": 0.1181,
+      "new_ece": 0.1154,
+      "alpha_scale": 0.6,
+      "hard_cc_penalty": 1.15,
+      "margin_gate": 1.6,
+      "l2_reg": 0.25
+    }
+  },
+  "chosen_variant": "ranknet_a0.60_cc0.00",
+  "enabled": true,
+  "feature_weights": {
+    "s1_gap_to_best": 0.0,
+    "verified_elem_bridge_adv": 0.23237,
+    "isomer_least_motion_violation": 0.0,
+    "co_sub_incorporation_adv": -0.0743,
+    "zero_workup_mass_loss_pen": 0.12857,
+    "isomer_cdft_ks_adv": -0.00599,
+    "energetic_span_adv": -0.31806,
+    "delta_g_adv": -0.13251,
+    "tier1_bond_logodds_adv": -0.28504,
+    "unconsumed_strong_reagent_pen": 0.0
+  }
+}

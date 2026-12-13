@@ -1608,6 +1608,41 @@ def score_and_route_with_chem_jev(
     except Exception:
         cal_probs = plaus_probs.copy()
 
+    # CGR-BiBE-ESM Pillar 3: Sub-ms Quantum-Local KS & Kozuch-Shaik Energetic-Span Arbitration
+    try:
+        from .quantum_energetic_span_arbiter import get_cgr_bibe_esm_arbiter
+
+        cgr_arbiter = get_cgr_bibe_esm_arbiter()
+        if cgr_arbiter is not None and len(comb) >= 2:
+            comb, _cgr_feats = cgr_arbiter.score_pool(
+                pathways,
+                comb,
+                init_sub_frags,
+                reagent_smiles_str=reagent_smiles_str,
+                parsed_cond_json=parsed_cond_json,
+                elec_ok=elec_ok,
+                top_k_arbitrate=6,
+            )
+    except Exception:
+        pass
+
+    # Close-Margin Teacher-Forced L5 PMI & Charged-Input Regime Arbitrator
+    try:
+        from .tf_pmi_arbiter import get_tf_pmi_arbiter
+
+        tf_pmi_arbiter = get_tf_pmi_arbiter()
+        if tf_pmi_arbiter is not None and len(comb) >= 2:
+            comb = tf_pmi_arbiter.score_pool(
+                pathways,
+                comb,
+                init_sub_frags,
+                init_all_frags,
+                reagent_smiles_str=reagent_smiles_str,
+                elec_ok=elec_ok,
+            )
+    except Exception:
+        pass
+
     order, decisions, active_flags = route_jev_group(
         comb,
         cal_probs,

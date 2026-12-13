@@ -1,0 +1,22 @@
+{
+  "source": "data/splits/l5_finetune_multidomain.tsv",
+  "total_scanned": 1713366,
+  "raw_bucket_counts_in_mem": {
+    "organometallic_coupling": 213385,
+    "ring_forming_cyclization": 534771,
+    "pericyclic_unsaturated": 44440,
+    "complex_polycyclic_stereo": 62821,
+    "general_anchor": 129080
+  },
+  "final_counts": {
+    "organometallic_coupling": 95000,
+    "ring_forming_cyclization": 90000,
+    "pericyclic_unsaturated": 45000,
+    "complex_polycyclic_stereo": 30000,
+    "general_anchor": 160000
+  },
+  "total_selected": 420000,
+  "out_tsv_mb": 49.22,
+  "out_zip_mb": 12.38,
+  "tier3_touched": false
+}
