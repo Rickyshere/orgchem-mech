@@ -90,6 +90,9 @@ def _canon(smi: str) -> str:
     try:
         m = Chem.MolFromSmiles(smi)
         if m is not None:
+            # Atom-map labels track correspondence within a step, not molecular identity.
+            for atom in m.GetAtoms():
+                atom.SetAtomMapNum(0)
             return Chem.MolToSmiles(m, isomericSmiles=False, canonical=True)
     except Exception:
         pass
@@ -125,7 +128,9 @@ def _check_mol_electronic_integrity(mols: list[Chem.Mol], *, allow_radical: bool
             q = a.GetFormalCharge()
             rad = a.GetNumRadicalElectrons()
             tot_q += q
-            tot_e += _VALENCE_ELECTRONS.get(z, 4) - q
+            # Bracket and implicit hydrogens are absent from GetAtoms(). Explicit
+            # hydrogen neighbours are separate atoms and must not be counted twice.
+            tot_e += _VALENCE_ELECTRONS.get(z, 4) - q + a.GetTotalNumHs(includeNeighbors=False)
 
             if z == 0:
                 no_dummy = False
@@ -477,8 +482,11 @@ def score_pathway_mechanism_plausibility(
     )
 
 
-def audit_predicted_pathway(candidate: Any, *, require_charge_conservation_on_elementary: bool = True) -> MechanismChainAuditReport:
-    """Strictly audit a `PredictedPathwayCandidate` (both its product and full mechanism step chain)."""
+def audit_predicted_pathway(
+    candidate: Any, *, require_charge_conservation_on_elementary: bool = True, raise_on_macro_error: bool = False,
+    compute_plausibility: bool = True,
+) -> MechanismChainAuditReport:
+    """Always audit the product, chain and macro conservation. Only soft scoring is optional."""
     issues: list[str] = []
     family = (getattr(candidate, "family", "") or "").lower()
     pathway_id = (getattr(candidate, "pathway_id", "") or "").lower()
@@ -596,11 +604,15 @@ def audit_predicted_pathway(candidate: Any, *, require_charge_conservation_on_el
         macro_conservation_ok = len(mrep.red_flags) == 0
         macro_conservation_issues = list(mrep.red_flags)
     except Exception:
-        pass
+        if raise_on_macro_error:
+            raise
 
     existing_mp = float(getattr(candidate, "mech_plausibility_score", 0.0) or 0.0)
     existing_bd = dict(getattr(candidate, "mech_plausibility_breakdown", {}) or {})
-    if existing_mp > 0.0:
+    if not compute_plausibility:
+        final_mp = 0.0
+        existing_bd = {'computed': 0.0}
+    elif existing_mp > 0.0:
         final_mp = round(existing_mp if passed_strict_gate else 0.25 * existing_mp, 4)
         if existing_bd:
             existing_bd["hard_gate"] = 1.0 if passed_strict_gate else 0.0
