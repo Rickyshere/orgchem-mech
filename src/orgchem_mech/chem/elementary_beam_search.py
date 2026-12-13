@@ -657,6 +657,135 @@ def _dedup_and_diversify_terminal(
     return deduped
 
 
+def _l5_tautomer_family_key(smi: str) -> str:
+    """Return a stable, CPU-only family key for keto/enol-like L5 duplicates."""
+    if not smi:
+        return ""
+    try:
+        from rdkit.Chem.MolStandardize import rdMolStandardize
+
+        mol = Chem.MolFromSmiles(smi)
+        if mol is not None:
+            enum = rdMolStandardize.TautomerEnumerator()
+            return Chem.MolToSmiles(enum.Canonicalize(mol), isomericSmiles=False, canonical=True)
+    except Exception:
+        pass
+    return _canon(smi)
+
+
+def select_l5_admission_indices(
+    l5_preds: list[dict[str, Any]],
+    init_sub_frags: list[str],
+    admit_k: int,
+    *,
+    max_per_reaction_center: int = 2,
+    tautomer_backup_ratio: float = 0.75,
+) -> list[int]:
+    """Select diverse L5 rows before A* unfolding.
+
+    The selector is intentionally proposal-only: it never marks a pathway as
+    elementary and does not change the score of any candidate.  A first pass
+    keeps one representative per (reaction-center, tautomer-family) pair; a
+    second pass admits at most one close-scoring alternative from the same
+    reaction center, then fills remaining slots by probability.  This keeps
+    repeated L5 variants from crowding out distinct bond edits while allowing
+    a genuinely competitive constitutional alternative to survive.
+    """
+    if admit_k <= 0 or not l5_preds:
+        return []
+    limit = min(int(admit_k), len(l5_preds))
+    init = [_canon(s) for s in init_sub_frags if s]
+    init_bh = _combined_bond_hist(init)
+    init_mh = max(
+        (Chem.MolFromSmiles(s).GetNumHeavyAtoms() for s in init if Chem.MolFromSmiles(s) is not None),
+        default=0,
+    )
+
+    rows: list[tuple[int, float, str, str]] = []
+    seen_products: set[str] = set()
+    for idx, item in enumerate(l5_preds):
+        smi = str(item.get("smiles") or "").strip()
+        canon = _canon(smi) if smi else ""
+        if not canon or canon in seen_products:
+            continue
+        seen_products.add(canon)
+        try:
+            prob = float(item.get("prob", 0.0) or 0.0)
+            vote = float(item.get("vote_frac", 1.0) or 1.0)
+        except (TypeError, ValueError):
+            prob, vote = 0.0, 1.0
+        rank_score = max(0.0, prob) * max(0.25, min(1.0, vote))
+        rc_sig = _reaction_center_signature(
+            init,
+            [canon],
+            [],
+            init_bond_hist=init_bh,
+            init_max_heavy=init_mh,
+        )
+        taut_sig = _l5_tautomer_family_key(canon)
+        rows.append((idx, rank_score, rc_sig, taut_sig))
+
+    if len(rows) <= limit:
+        return [r[0] for r in sorted(rows, key=lambda r: (-r[1], r[0]))]
+
+    rows.sort(key=lambda r: (-r[1], r[0]))
+    chosen: list[tuple[int, float, str, str]] = []
+    chosen_keys: set[tuple[str, str]] = set()
+    rc_counts: Counter[str] = Counter()
+    primary_by_rc: dict[str, tuple[int, float, str, str]] = {}
+
+    # Never let a proposal-only diversity heuristic displace the model's
+    # original top-ranked row.  This makes the diagnostic non-destructive for
+    # clear-margin cases while still allowing it to fill the remaining slots.
+    top_row = next((row for row in rows if row[0] == 0), None)
+    if top_row is not None:
+        chosen.append(top_row)
+        chosen_keys.add((top_row[2], top_row[3]))
+        rc_counts[top_row[2]] += 1
+        primary_by_rc[top_row[2]] = top_row
+
+    # Primary representatives: one per reaction-center/tautomer family.
+    for row in rows:
+        idx, score, rc_sig, taut_sig = row
+        key = (rc_sig, taut_sig)
+        if idx == 0 or key in chosen_keys or rc_counts[rc_sig] >= 1:
+            continue
+        chosen.append(row)
+        chosen_keys.add(key)
+        rc_counts[rc_sig] += 1
+        primary_by_rc[rc_sig] = row
+        if len(chosen) >= limit:
+            return [r[0] for r in chosen]
+
+    # Optional same-center backup, only when it is close to the primary.
+    for row in rows:
+        if len(chosen) >= limit:
+            break
+        idx, score, rc_sig, taut_sig = row
+        key = (rc_sig, taut_sig)
+        primary = primary_by_rc.get(rc_sig)
+        if key in chosen_keys or primary is None or rc_counts[rc_sig] >= max_per_reaction_center:
+            continue
+        if score < float(primary[1]) * float(tautomer_backup_ratio):
+            continue
+        chosen.append(row)
+        chosen_keys.add(key)
+        rc_counts[rc_sig] += 1
+
+    # Fill unused capacity by score, retaining deterministic original-rank order.
+    for row in rows:
+        if len(chosen) >= limit:
+            break
+        idx, _score, rc_sig, taut_sig = row
+        key = (rc_sig, taut_sig)
+        if key in chosen_keys:
+            continue
+        chosen.append(row)
+        chosen_keys.add(key)
+
+    return [r[0] for r in chosen[:limit]]
+
+
 def _extract_role_aware_reagent_frags(
     reagent_smiles_str: str,
     parsed_cond_json: dict[str, Any] | None = None,
@@ -830,6 +959,7 @@ def run_elementary_beam_search(
     use_l5_macro: bool = True,
     parsed_cond_json: dict[str, Any] | None = None,
     adaptive_beam: bool = True,
+    polar_edit_model: str | None = None,
 ) -> list[BeamSearchPathway]:
     """Run bottom-up multi-step polar elementary Beam Search (L2).
 
@@ -1298,6 +1428,13 @@ def run_elementary_beam_search(
                     l5_top_prob = float(l5_preds[0]["prob"])
                     if l5_top_prob < 0.50:
                         l5_admit_k = min(len(l5_preds), max(l5_admit_k, 6))
+                l5_admit_indices = list(range(min(l5_admit_k, len(l5_preds))))
+                if os.environ.get("ORGCHEM_L5_RC_MMR", "0").strip().lower() in {"1", "true", "on"}:
+                    l5_admit_indices = select_l5_admission_indices(
+                        l5_preds,
+                        init_sub_frags,
+                        l5_admit_k,
+                    )
                 by_prod = {bp.major_product_smiles: bp for bp in out}
                 top_bu_score = float(out[0].total_score) if out else 9.0
                 init_net_q = 0
@@ -1306,7 +1443,8 @@ def run_elementary_beam_search(
                     if ms is not None:
                         init_net_q += sum(a.GetFormalCharge() for a in ms.GetAtoms())
 
-                for rank_i, pred_item in enumerate(l5_preds[:l5_admit_k]):
+                for admit_pos, rank_i in enumerate(l5_admit_indices):
+                    pred_item = l5_preds[rank_i]
                     p_smi = str(pred_item["smiles"])
                     p_prob = float(pred_item["prob"])
                     p_max_prob = float(pred_item.get("max_prob", p_prob))
@@ -1332,9 +1470,9 @@ def run_elementary_beam_search(
                             bp_hit.rationale_zh += f"（获 L5 1.49亿参数 Macro Transformer 共识验证，置信度 {p_prob:.2f}）"
                         continue
 
-                    # Case 2 (A* Elementary Unfolding): verify Top-K L5 proposals via real electron-pushing steps
+                    # Case 2 (Bidirectional ΔBE / A* Elementary Unfolding): verify Top-K L5 proposals
                     chain = None
-                    if rank_i < astar_k:
+                    if admit_pos < astar_k:
                         chain = unfold_macro_pathway_to_elementary_chain(
                             init_sub_frags,
                             effective_reag_str,
@@ -1343,11 +1481,31 @@ def run_elementary_beam_search(
                             max_depth=6,
                             max_elapsed_ms=130.0,
                             gnn_cache=gnn_cache,
+                            parsed_cond_json=parsed_cond_json,
                         )
                     if chain:
                         step_names = " → ".join(s.name_zh for s in chain)
-                        # Calibrated relative to bottom-up top score so verified A* paths compete cleanly for Top-1
+                        # Calibrated relative to bottom-up top score so verified A* paths compete cleanly for Top-1,
+                        # while guarding against low-confidence single-substrate distractors leapfrogging bimolecular hits.
                         unf_sc = round(top_bu_score - 0.25 + 1.35 * p_prob - 0.40 * rank_i, 4)
+                        if rank_i >= 1 and p_prob < 0.30 and len(init_sub_frags) >= 2 and l5_top_prob >= 0.35:
+                            try:
+                                from .cgr_bidirectional_be import reconstruct_unmapped_cgr
+
+                                cgr_cand = reconstruct_unmapped_cgr(
+                                    init_sub_frags, effective_reag_str, p_smi, parsed_cond_json
+                                )
+                                cgr_top0 = reconstruct_unmapped_cgr(
+                                    init_sub_frags, effective_reag_str, str(l5_preds[0]["smiles"]), parsed_cond_json
+                                )
+                                if (
+                                    cgr_cand.total_reactive_co_subs >= 2
+                                    and cgr_cand.co_sub_incorporated_ratio < 0.99
+                                    and cgr_top0.co_sub_incorporated_ratio >= 0.99
+                                ):
+                                    unf_sc = round(min(unf_sc, top_bu_score - 0.55 - 0.35 * rank_i + 0.40 * p_prob), 4)
+                            except Exception:
+                                pass
                         bp_new = BeamSearchPathway(
                             pathway_id=f"l5_unfolded_{rank_i + 1}",
                             reactant_smiles=rct_all_smi,
@@ -1532,6 +1690,33 @@ def run_elementary_beam_search(
             except Exception:
                 pass
 
+    if polar_edit_model:
+        # The model predicts net edits only. Keep every new target macro-only and
+        # preserve existing routes to the same product, including verified chains.
+        from .polar_edit_decoder import propose_polar_edits
+
+        present = {_canon(p.major_product_smiles) for p in out}
+        start_score = min((p.total_score for p in out), default=0.0)
+        for rank, target in enumerate(propose_polar_edits(init_key, polar_edit_model), start=1):
+            key = _canon(target.major)
+            if not key or key in present or key in init_frag_set:
+                continue
+            present.add(key)
+            note = f"图模型预测 {len(target.edits)} 处净键级变化，尚未验证基元路径。"
+            # Place after existing candidates before L6. Log weights across policies are incomparable.
+            score = start_score - rank * 0.01
+            macro = ElementaryPolarCandidate(
+                step_type='polar_edit_macro', name_zh='极性反应净键级变化', name_en='Net polar graph edits',
+                reactant_smiles=init_key, major_product_smiles=target.major,
+                all_product_smiles=target.product, score=score, rationale_zh=note,
+            )
+            out.append(BeamSearchPathway(
+                pathway_id=f'polar_edit_macro_{rank}', reactant_smiles=init_key,
+                major_product_smiles=target.major, all_product_smiles=target.product, depth=1,
+                steps=[macro], total_score=score, is_closed_shell_neutral=_is_closed_shell_neutral(target.major),
+                rationale_zh=note, is_macro_only=True, macro_audit_flags=list(target.macro_flags),
+            ))
+
     l6_pool_cap = 18 if (is_complex_tier or len(out) > 14) else 14
     out = _dedup_and_diversify_terminal(out, init_sub_frags, pool_limit=l6_pool_cap, rc_reserve=3)
 
@@ -1664,19 +1849,37 @@ def unfold_macro_pathway_to_elementary_chain(
     max_depth: int = 6,
     max_elapsed_ms: float = 280.0,
     gnn_cache: dict[str, tuple[Any, Any, Any, float, float] | None] | None = None,
+    parsed_cond_json: dict[str, Any] | None = None,
 ) -> list[ElementaryPolarCandidate] | None:
     """Goal-directed heuristic beam search that unfolds a 1-step macro `R >> P` into real elementary intermediates.
 
-    Uses a composite Morgan Tanimoto + typed bond-histogram similarity heuristic plus
-    L4b GNN elementary transition priors (with shared state cache) so macro predictions
-    expand into true multi-step elementary mechanisms satisfying strict MechGate conservation.
+    Uses Bidirectional ΔBE Meet-in-the-Middle unfolding first (`CGR-BiBE-ESM`),
+    falling back to forward-only Morgan Tanimoto + bond-histogram + L4b GNN beam
+    search so macro predictions expand into MechGate-verified elementary chains.
     """
     from rdkit.Chem import AllChem
 
-    v4_sess = get_l4b_v4_session()
-    t0 = time.perf_counter()
     if gnn_cache is None:
         gnn_cache = {}
+    if os.environ.get("ORGCHEM_BIBE_UNFOLD", "1").strip() != "0":
+        try:
+            from .cgr_bidirectional_be import unfold_bidirectional_be_chain
+
+            return unfold_bidirectional_be_chain(
+                frag_smiles_list,
+                reagent_smiles_str,
+                target_product_smiles,
+                parsed_cond_json=parsed_cond_json,
+                beam_width=min(beam_width, 8),
+                max_forward_depth=min(5, max_depth),
+                max_elapsed_ms=float(max_elapsed_ms),
+                gnn_cache=gnn_cache,
+            )
+        except Exception:
+            pass
+
+    v4_sess = get_l4b_v4_session()
+    t0 = time.perf_counter()
     with suppress_rdkit_warnings():
         tgt_canon = _canon(target_product_smiles)
         tgt_mol = Chem.MolFromSmiles(tgt_canon)

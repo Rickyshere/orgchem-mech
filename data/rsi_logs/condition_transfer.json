@@ -1,0 +1,31 @@
+{
+  "dataset": "llm_cond_sft_val.jsonl",
+  "excluded_against": [
+    "llm_cond_sft_train.jsonl",
+    "nl_cond_bench.jsonl"
+  ],
+  "exclude_if": "same canonical 2D substrate set or same normalized condition text",
+  "validation_n": 250,
+  "excluded_n": 63,
+  "distinct_texts": 185,
+  "without_text_normalization_except_case_spacing_and_subscripts": {
+    "n": 187,
+    "json_valid_pct": 100.0,
+    "active_reagent_f1_pct": 67.02,
+    "active_reagent_exact_pct": 48.13,
+    "alpb_solvent_acc_pct": 68.98,
+    "switch_macro_f1_pct": 59.53,
+    "reagent_tag_f1_pct": 76.65,
+    "mech_prior_top3_recall_pct": 0.0
+  },
+  "shared_normalizer": {
+    "n": 187,
+    "json_valid_pct": 100.0,
+    "active_reagent_f1_pct": 74.62,
+    "active_reagent_exact_pct": 57.75,
+    "alpb_solvent_acc_pct": 74.87,
+    "switch_macro_f1_pct": 76.69,
+    "reagent_tag_f1_pct": 87.17,
+    "mech_prior_top3_recall_pct": 0.0
+  }
+}

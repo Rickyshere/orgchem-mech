@@ -26,6 +26,13 @@ from typing import Any
 import numpy as np
 from rdkit import Chem
 
+from .condition_text import (
+    SUBSCRIPT_MAP as _SUBSCRIPT_MAP,
+    contains_token as _match_word_or_cjk,
+    normalize_condition_text,
+    condition_switches,
+    reagent_tags,
+)
 from .rdkit_utils import suppress_rdkit_warnings
 
 
@@ -131,31 +138,6 @@ CANONICAL_REAGENT_TAGS: tuple[str, ...] = (
     "metathesis",
 )
 _TAG_SET = set(CANONICAL_REAGENT_TAGS)
-
-_SUBSCRIPT_MAP = str.maketrans(
-    {
-        "₀": "0",
-        "₁": "1",
-        "₂": "2",
-        "₃": "3",
-        "₄": "4",
-        "₅": "5",
-        "₆": "6",
-        "₇": "7",
-        "₈": "8",
-        "₉": "9",
-        "⁺": "+",
-        "⁻": "-",
-        "℃": "C",
-        "（": "(",
-        "）": ")",
-        "，": ",",
-        "；": ";",
-        "、": ",",
-        "／": "/",
-        "：": ":",
-    }
-)
 
 # Comprehensive canonical reagent/catalyst/solvent/workup dictionary (lowercase key -> SMILES)
 REAGENT_NAME_TO_SMILES: dict[str, str] = {
@@ -441,6 +423,36 @@ REAGENT_NAME_TO_SMILES: dict[str, str] = {
     "nan3": "[Na+].[N-]=[N+]=N",
     "phsecl": "Cl[Se]c1ccccc1",
     "phnme2": "CN(C)c1ccccc1",
+    # Condensed-formula co-substrates & organometallic catalysts
+    "phcho": "O=Cc1ccccc1",
+    "phn=c=o": "O=C=Nc1ccccc1",
+    "phnco": "O=C=Nc1ccccc1",
+    "h2c=chcn": "C=CC#N",
+    "ch2=chcn": "C=CC#N",
+    "h2c=chch2br": "C=CCBr",
+    "ch2=chch2br": "C=CCBr",
+    "tmschn2": "C=[N+]=[N-].[Si](C)(C)C",
+    "clco2me": "COC(=O)Cl",
+    "mecoch2co2me": "COC(=O)CC(C)=O",
+    "(hcho)n": "C=O",
+    "hcho": "C=O",
+    "t-buooh": "CC(C)(C)OO",
+    "tbuooh": "CC(C)(C)OO",
+    "ph2pcl": "ClP(c1ccccc1)c1ccccc1",
+    "phco2h": "O=C(O)c1ccccc1",
+    "cyclopentadiene": "C1=CCC=C1",
+    "1,4-cyclohexadiene": "C1=CCC=CC1",
+    "1,3-dithiane": "C1CSCSC1",
+    "cbr4": "BrC(Br)(Br)Br",
+    "cl3cco2h": "O=C(O)C(Cl)(Cl)Cl",
+    "cl3cco2na": "O=C([O-])C(Cl)(Cl)Cl.[Na+]",
+    "crcl2": "Cl[Cr]Cl",
+    "vo(acac)2": "O=[V]",
+    "grubbs": "[Ru]",
+    "rhodium(ii)": "[Rh]",
+    "rh2(oac)4": "[Rh]",
+    "cu(oac)2": "CC(=O)O[Cu]OC(C)=O",
+    "pdcl2(mecn)2": "Cl[Pd]Cl",
     # Workup / Drying / Brine
     "nh4cl": "[NH4+].[Cl-]",
     "氯化铵": "[NH4+].[Cl-]",
@@ -576,6 +588,10 @@ _NON_SMILES_PROSE_WORDS = {
 }
 
 _PURE_SMILES_CHARS_RE = re.compile(r"^[A-Za-z0-9@+\-\[\]\(\)=#/\\%$.]+$")
+_TEMP_PRESSURE_TOKEN_RE = re.compile(
+    r"^(?:[-+]?\d+(?:\.\d+)?(?:\s*[-~to]+\s*[-+]?\d+(?:\.\d+)?)?\s*)?(?:°\s*[cfk]|℃|mmhg|torr|atm|bar|psi|kpa|mpa|eq|equiv|mol%|wt%|min|hrs?|h|days?|d)$",
+    re.I,
+)
 _CJK_RE = re.compile(r"[\u4e00-\u9fff]")
 
 
@@ -703,7 +719,7 @@ def _normalize_alpb_solvent(val: str, solvent_smiles: list[str], raw_conditions:
     for smi in solvent_smiles:
         if smi in SOLVENT_SMILES_TO_ALPB:
             return SOLVENT_SMILES_TO_ALPB[smi]
-    low = raw_conditions.translate(_SUBSCRIPT_MAP).lower()
+    low = normalize_condition_text(raw_conditions)
     for key, alpb in SOLVENT_NAME_TO_ALPB:
         if re.search(rf"(?<![a-z0-9]){re.escape(key)}(?![a-z0-9])", low) or (
             any(ord(c) > 127 for c in key) and key in low
@@ -761,6 +777,13 @@ _CATALYST_LEXICON_KEYS: frozenset[str] = frozenset(
         "cu",
         "dmap",
         "tpap",
+        "crcl2",
+        "vo(acac)2",
+        "grubbs",
+        "rhodium(ii)",
+        "rh2(oac)4",
+        "cu(oac)2",
+        "pdcl2(mecn)2",
     }
 )
 
@@ -870,12 +893,15 @@ class ConditionParseResult:
         }
 
 
+_L5_SKIP_CATALYSTS: frozenset[str] = frozenset({"[Rh]", "O=[V]"})
+
+
 def _build_l5_reagent_smiles(
     active_reagent_smiles: list[str],
     catalyst_smiles: list[str],
     workup_smiles: list[str] | None = None,
 ) -> str:
-    l5_skip = _SPECTATOR_ION_SMILES - _L5_KEEP_COUNTERIONS
+    l5_skip = (_SPECTATOR_ION_SMILES - _L5_KEEP_COUNTERIONS) | _L5_SKIP_CATALYSTS
     toks: list[str] = []
     for s in active_reagent_smiles + catalyst_smiles:
         sc = _canon_smi(s)
@@ -887,12 +913,6 @@ def _build_l5_reagent_smiles(
             if sc and sc not in l5_skip and sc not in toks:
                 toks.append(sc)
     return ".".join(toks)
-
-
-def _match_word_or_cjk(text_low: str, pat: str) -> bool:
-    if any(ord(c) > 127 for c in pat):
-        return pat in text_low
-    return bool(re.search(rf"(?<![a-z0-9]){re.escape(pat)}(?![a-z0-9])", text_low))
 
 
 def _extract_step_sequence(raw_conditions: str) -> list[str]:
@@ -915,9 +935,6 @@ def deterministic_condition_parse(
 ) -> ConditionParseResult:
     """Rule-based & RDKit-canonicalized fallback parser (zero-LLM, ~0.2 ms)."""
     raw = (conditions_text or "").strip()
-    norm = raw.translate(_SUBSCRIPT_MAP).lower()
-    norm = norm.replace("△", " 加热 ").replace("δ", " 加热 ").replace("hν", " hv ")
-    norm = re.sub(r"\s+", " ", norm).strip()
 
     if is_already_pure_smiles_condition(raw):
         reags = _split_smiles_tokens(raw.split(".")) if raw else []
@@ -959,6 +976,7 @@ def deterministic_condition_parse(
             source="fast_path_smiles",
         )
 
+    norm = normalize_condition_text(raw)
     # Extract genuine SMILES tokens embedded inside mixed prose (skip bare prose words/letters)
     active_smi: list[str] = []
     cat_smi: list[str] = []
@@ -970,7 +988,7 @@ def deterministic_condition_parse(
         if not t:
             continue
         t_low = t.lower()
-        if t_low in _NON_SMILES_PROSE_WORDS:
+        if t_low in _NON_SMILES_PROSE_WORDS or "°" in t or "℃" in t or _TEMP_PRESSURE_TOKEN_RE.match(t):
             continue
         # Only accept embedded raw token as SMILES if it contains SMILES punctuation or >=2 atoms and not plain alpha word
         if not t.isalpha() or t in ("Cl", "Br", "CO", "CCO", "NO"):
@@ -1006,87 +1024,11 @@ def deterministic_condition_parse(
     # recovered aliases into the same switches and tag rules below.
     canonical_aliases = _canonical_condition_aliases(active_smi + cat_smi + solv_smi + workup_smi)
     if canonical_aliases:
-        norm = f"{norm} {' '.join(canonical_aliases)}"
+        # The generic alias for OO must not imply an organic radical initiator.
+        norm += " " + " ".join(a for a in canonical_aliases if a != "peroxide")
 
-    # Physical-organic switches
-    has_peroxide = any(_match_word_or_cjk(norm, k) for k in ("roor", "过氧化物", "h2o2", "双氧水", "过氧化氢", "bpo", "过氧苯甲酰"))
-    is_rad = has_peroxide or any(
-        _match_word_or_cjk(norm, k)
-        for k in ("hv", "光照", "紫外", "uv", "nbs", "aibn", "radical", "自由基", "500c", "500 c", "高温氯代", "light")
-    )
-    is_strong_acid = any(
-        _match_word_or_cjk(norm, k)
-        for k in ("h2so4", "硫酸", "浓硫酸", "hcl", "盐酸", "hbr", "氢溴酸", "hi", "hno3", "硝酸", "h3o+", "h+", "多聚磷酸", "ppa", "强酸", "tsoh", "ptsa", "对甲苯磺酸")
-    )
-    is_weak_acid = any(
-        _match_word_or_cjk(norm, k) for k in ("nh4cl", "ch3cooh", "acoh", "hoac", "乙酸", "醋酸", "ph 4", "ph4", "弱酸", "稀酸")
-    )
-    is_lewis_acid = any(
-        _match_word_or_cjk(norm, k) for k in ("febr3", "fecl3", "alcl3", "bf3", "zncl2", "sncl4", "ticl4", "tmsotf", "路易斯酸", "lewis acid", "lewis")
-    )
-    is_bulky_base = any(_match_word_or_cjk(norm, k) for k in ("t-buok", "tbuok", "kotbu", "叔丁醇钾", "lda", "二异丙基氨基锂", "lihmds"))
-    is_strong_base = is_bulky_base or any(
-        _match_word_or_cjk(norm, k)
-        for k in ("naoh", "氢氧化钠", "koh", "氢氧化钾", "lioh", "naoet", "c2h5ona", "乙醇钠", "ch3ona", "naome", "甲醇钠", "nanh2", "氨基钠", "nah", "氢化钠", "oh-", "强碱", "醇碱", "buli", "n-buli")
-    )
-    is_heated = any(_match_word_or_cjk(norm, k) for k in ("加热", "回流", "heat", "reflux", "170", "140", "100", "高温", "40c", "50-60", "80 c", "80°c"))
-    is_cold = any(_match_word_or_cjk(norm, k) for k in ("-80", "-78", "0c", "0 c", "0 °c", "0°c", "冰浴", "低温", "稀冷", "cold", "ice bath"))
-    is_protic = any(_match_word_or_cjk(norm, k) for k in ("h2o", "水", "乙醇", "etoh", "c2h5oh", "ethanol", "甲醇", "meoh", "ch3oh", "methanol"))
-    is_aprotic = any(_match_word_or_cjk(norm, k) for k in ("dmso", "dmf", "丙酮", "acetone", "乙腈", "mecn", "ch3cn", "thf", "四氢呋喃", "ch2cl2", "dcm", "ccl4"))
-    has_oxidant = has_peroxide or any(_match_word_or_cjk(norm, k) for k in ("mcpba", "m-cpba", "过氧酸", "peracid", "oxidant", "kmno4", "pcc", "dmp", "cro3", "o3", "臭氧", "oso4", "br2", "cl2", "oxon", "氧化"))
-    has_reductant = any(_match_word_or_cjk(norm, k) for k in ("nabh4", "硼氢化钠", "lialh4", "lah", "氢化铝锂", "dibal", "bh3", "9-bbn", "smi2", "reductant", "h2", "zn", "sncl2", "还原", "氢化"))
-    has_aq_workup = any(_match_word_or_cjk(norm, k) for k in ("workup", "quench", "nh4cl", "h2o", "水洗", "后处理", "淬灭", "aqueous"))
-    is_anhydrous = any(_match_word_or_cjk(norm, k) for k in ("无水", "干燥", "dry", "anhydrous", "分子筛"))
-
-    tags: list[str] = []
-    tag_rules = [
-        ("peroxyacid", ("mcpba", "m-cpba", "过氧酸", "ch3coooh", "rco3h", "peracid")),
-        ("hydroboration", ("bh3", "9-bbn", "硼氢化")),
-        ("nabh4", ("nabh4", "硼氢化钠")),
-        ("lialh4", ("lialh4", "lah", "氢化铝锂")),
-        ("pbr3", ("pbr3", "三溴化磷")),
-        ("socl2", ("socl2", "二氯亚砜")),
-        ("pcc", ("pcc",)),
-        ("dmp", ("dmp", "dess-martin")),
-        ("kmno4", ("kmno4", "高锰酸钾")),
-        ("chromic", ("k2cr2o7", "重铬酸钾", "cro3")),
-        ("ozonolysis", ("o3", "臭氧", "ozone")),
-        ("nitration", ("hno3", "硝化", "混酸")),
-        ("br2", ("br2", "溴水", "溴")),
-        ("cl2", ("cl2", "氯气")),
-        ("hbr", ("hbr", "氢溴酸")),
-        ("hcl", ("hcl", "盐酸")),
-        ("hi", ("hi", "氢碘酸")),
-        ("cyanide", ("nacn", "kcn", "hcn", "cn-", "氰")),
-        ("hydroxylamine", ("nh2oh", "羟胺")),
-        ("hydrazine", ("nh2nh2", "肼", "wolff")),
-        ("clemmensen", ("zn(hg)", "锌汞齐", "clemmensen")),
-        ("wittig", ("ph3p=", "wittig", "叶立德")),
-        ("chloroform", ("chcl3", "氯仿")),
-        ("co2", ("co2", "二氧化碳")),
-        ("ac2o", ("ac2o", "(ch3co)2o", "乙酸酐", "醋酐")),
-        ("acyl_chloride", ("cocl", "酰氯", "ch3cocl")),
-        ("diazotization", ("nano2", "亚硝酸钠", "hno2")),
-        ("mitsunobu", ("dead", "diad", "mitsunobu")),
-        ("amide_coupling", ("dcc", "edc", "edci", "hatu", "hobt", "amide_coupling")),
-        ("tmsotf", ("tmsotf",)),
-        ("smi2", ("smi2",)),
-        ("diazomethane", ("diazomethane", "ch2n2", "methyl_esterification")),
-        ("curtius", ("nan3", "curtius")),
-        ("phsecl", ("phsecl", "selenoxide")),
-        ("azo_coupling", ("phnme2", "azo_coupling")),
-        ("metathesis", ("grubbs", "metathesis", "ring-closing", "[ru]")),
-        ("desilylation", ("tbaf", "四丁基氟化铵")),
-        ("boc_deprotection", ("tfa", "三氟乙酸")),
-    ]
-    for tname, kws in tag_rules:
-        if any(_match_word_or_cjk(norm, k) for k in kws):
-            tags.append(tname)
-    if "br2" in tags and ("febr3" in norm or "fe" in norm):
-        tags.append("sear_bromination")
-        tags.remove("br2")
-    if "h2" in norm and any(_match_word_or_cjk(norm, k) for k in ("pd", "pt", "ni", "lindlar", "催化", "氢化")):
-        tags.append("hydrogenation")
+    switches = condition_switches(norm)
+    tags = reagent_tags(norm)
 
     softness = 0.50
     if any(t in tags for t in ("cyanide", "br2", "hbr")) or "cu" in norm:
@@ -1095,23 +1037,6 @@ def deterministic_condition_parse(
         softness = 0.28
 
     alpb = _normalize_alpb_solvent("", solv_smi, raw)
-    switches = {
-        "is_strong_acid": is_strong_acid,
-        "is_weak_acid": is_weak_acid,
-        "is_lewis_acid": is_lewis_acid,
-        "is_strong_base": is_strong_base,
-        "is_bulky_base": is_bulky_base,
-        "is_radical_or_photo": is_rad,
-        "has_peroxide": has_peroxide,
-        "is_heated": is_heated,
-        "is_cold": is_cold,
-        "is_polar_protic": is_protic,
-        "is_polar_aprotic": is_aprotic,
-        "has_oxidant": has_oxidant,
-        "has_reductant": has_reductant,
-        "has_aqueous_workup": has_aq_workup,
-        "is_anhydrous": is_anhydrous,
-    }
     step_seq = _extract_step_sequence(raw)
     l5_str = _build_l5_reagent_smiles(active_smi, cat_smi, workup_smi)
     spectators = _extract_spectator_ions([active_smi, cat_smi, workup_smi])

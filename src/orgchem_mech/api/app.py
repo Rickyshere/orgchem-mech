@@ -20,6 +20,7 @@ from ..chem.forward_predictor import (
     PredictedPathwayCandidate,
     predict_substrate_reaction_pathways,
 )
+from ..chem.mechanism_chain_validator import audit_predicted_pathway
 from ..chem.quantum_eht import (
     compute_molecule_quantum_profile,
     format_quantum_priors_xml_for_llm,
@@ -215,10 +216,12 @@ def _render_cascade_reaction_svg(rct_smiles: str, prd_smiles: str, cond_label: s
 
 
 def _render_predicted_pathway_payload(cand: PredictedPathwayCandidate) -> dict[str, Any]:
-    if cand.verified_spec is not None:
+    if cand.verified_spec is not None and not cand.is_macro_only:
         mech_rendered = dict(render_verified_mechanism_response(cand.verified_spec))
     else:
-        step_title = cand.steps_raw[0][0] if cand.steps_raw else cand.reaction_name_zh
+        # A reaction scheme can pass product checks without a verified arrow mechanism.
+        audit = audit_predicted_pathway(cand)
+        step_title = cand.steps_raw[0][0] if cand.steps_raw and not cand.is_macro_only else cand.reaction_name_zh
         step_cond = cand.steps_raw[0][1] if cand.steps_raw else cand.reagents_display
         step_expl = cand.steps_raw[0][3] if cand.steps_raw else cand.selectivity_rationale_zh
         scheme_svg = _render_cascade_reaction_svg(
@@ -241,14 +244,23 @@ def _render_predicted_pathway_payload(cand: PredictedPathwayCandidate) -> dict[s
                     "arrows": [],
                 }
             ],
+            "verified": False,
+            "pathway_audit": {
+                "passed_strict_gate": audit.passed_strict_gate,
+                "issues": audit.issues,
+                "macro_conservation_ok": audit.macro_conservation_ok,
+                "macro_conservation_issues": audit.macro_conservation_issues,
+            },
             "validation": {
-                "valid": True,
-                "blocked_for_publication": False,
+                "valid": False,
+                "blocked_for_publication": True,
                 "gates": [],
             },
         }
     mech_rendered.update(
         {
+            "is_macro_only": cand.is_macro_only,
+            "is_astar_unfolded": cand.is_astar_unfolded,
             "name_zh": cand.reaction_name_zh,
             "name_en": cand.reaction_name_en,
             "chapter": cand.chapter,
@@ -267,6 +279,8 @@ def _render_predicted_pathway_payload(cand: PredictedPathwayCandidate) -> dict[s
     prd_info = _format_molecule_summary(cand.major_product_smiles)
     return {
         "pathway_id": cand.pathway_id,
+        "is_macro_only": cand.is_macro_only,
+        "is_astar_unfolded": cand.is_astar_unfolded,
         "is_primary": cand.is_primary,
         "reaction_name_zh": cand.reaction_name_zh,
         "reaction_name_en": cand.reaction_name_en,
@@ -377,7 +391,7 @@ def _execute_mechanism_query(
                 DEV_TRACE_STORE.record(
                     kind="quantum_eht",
                     title=f"3D EHT 量子轨道与 Klopman-Salem 评分 · {rct_zh}",
-                    status="verified" if pred_candidates else "ok",
+                    status="ok",
                     latency_ms=int(sum(p.computation_ms for p in q_profiles)),
                     endpoint="rdkit.Chem.rdEHTTools (YAeHMOP 3D)",
                     model="Extended-Huckel-CDFT",

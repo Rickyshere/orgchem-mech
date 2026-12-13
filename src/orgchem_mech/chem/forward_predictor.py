@@ -14,7 +14,6 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 import os
-import re
 import time
 from typing import Any, Callable
 
@@ -23,6 +22,12 @@ from rdkit.Chem import AllChem
 
 from ..schema import MechanismSpec, StepSpec
 from ..validator.gates import validate_mechanism
+from .condition_text import (
+    condition_switches,
+    contains_token as _condition_contains,
+    normalize_condition_text,
+    reagent_tags,
+)
 from .elementary_beam_search import BeamSearchPathway, run_elementary_beam_search
 from .general_operators import run_general_multicomponent_operators
 from .medchem_operators import run_medchem_operators
@@ -103,156 +108,16 @@ class PredictedPathwayCandidate:
     mech_plausibility_breakdown: dict[str, float] = field(default_factory=dict)
     routed_family: str = ""
     calibrated_prob: float = 0.0
-
-
-_SUBSCRIPT_NORM = str.maketrans(
-    {
-        "₀": "0",
-        "₁": "1",
-        "₂": "2",
-        "₃": "3",
-        "₄": "4",
-        "₅": "5",
-        "₆": "6",
-        "₇": "7",
-        "₈": "8",
-        "₉": "9",
-        "⁺": "+",
-        "⁻": "-",
-        "℃": "c",
-        "（": "(",
-        "）": ")",
-        "，": ",",
-        "、": ",",
-        "／": "/",
-    }
-)
-
-
-def _condition_contains(norm_text: str, token: str) -> bool:
-    """Match a condition token without treating it as part of another SMILES token.
-
-    Reagent names such as ``HCl`` and ``Cl2`` commonly occur inside solvent
-    SMILES such as ``CHCl3`` and ``CH2Cl2``.  Plain substring matching turns
-    those solvents into acid or halogen reagents and changes the predicted
-    mechanism family.
-    """
-    tok = str(token).strip().lower()
-    if not tok:
-        return False
-    return re.search(rf"(?<![a-z0-9]){re.escape(tok)}(?![a-z0-9])", norm_text) is not None
+    is_macro_only: bool = False
+    is_astar_unfolded: bool = False
 
 
 def parse_condition_profile(conditions: str) -> ReactionConditionProfile:
     """Parse reagents/conditions text into physical-organic reactivity switches."""
     raw = conditions.strip()
-    norm = raw.translate(_SUBSCRIPT_NORM).lower()
-    norm = norm.replace("△", " 加热 ").replace("δ", " 加热 ").replace("hν", " hv ")
-    norm = re.sub(r"\s+", " ", norm).strip()
-
-    tags: list[str] = []
-    has_peroxide = any(_condition_contains(norm, k) for k in ("roor", "过氧化物", "h2o2", "bpo", "过氧苯甲酰"))
-    is_rad = has_peroxide or any(
-        _condition_contains(norm, k) for k in ("hv", "光照", "紫外", "uv", "nbs", "aibn", "自由基", "500c", "500 c", "高温氯代")
-    )
-    is_strong_acid = any(
-        _condition_contains(norm, k)
-        for k in ("h2so4", "硫酸", "hcl", "hbr", "hi", "hno3", "硝酸", "h3o+", "h+", "多聚磷酸", "ppa", "强酸")
-    )
-    is_weak_acid = any(_condition_contains(norm, k) for k in ("nh4cl", "ch3cooh", "乙酸", "ph 4", "ph4", "弱酸", "稀酸"))
-    is_lewis_acid = any(_condition_contains(norm, k) for k in ("febr3", "fecl3", "alcl3", "bf3", "zncl2", "sncl4", "路易斯酸"))
-    is_bulky_base = any(_condition_contains(norm, k) for k in ("t-buok", "tbuok", "叔丁醇钾", "lda", "二异丙基氨基锂"))
-    is_strong_base = is_bulky_base or any(
-        _condition_contains(norm, k)
-        for k in (
-            "naoh",
-            "koh",
-            "naoet",
-            "c2h5ona",
-            "乙醇钠",
-            "ch3ona",
-            "naome",
-            "甲醇钠",
-            "nanh2",
-            "氨基钠",
-            "nah",
-            "oh-",
-            "强碱",
-            "醇碱",
-            "koh/乙醇",
-            "koh / 乙醇",
-        )
-    )
-    is_heated = any(_condition_contains(norm, k) for k in ("加热", "回流", "heat", "170", "140", "100", "高温", "40c", "40 c", "50-60"))
-    is_cold = any(_condition_contains(norm, k) for k in ("-80", "-78", "0c", "0 c", "冰浴", "低温", "稀冷", "冷"))
-    is_protic = any(_condition_contains(norm, k) for k in ("h2o", "水", "乙醇", "etoh", "c2h5oh", "甲醇", "meoh", "ch3oh"))
-    is_aprotic = any(_condition_contains(norm, k) for k in ("dmso", "dmf", "丙酮", "acetone", "乙腈", "mecn", "thf", "ch2cl2", "ccl4"))
-
-    # Reagent family tags
-    if (
-        _condition_contains(norm, "mcpba")
-        or _condition_contains(norm, "m-cpba")
-        or _condition_contains(norm, "过氧酸")
-        or _condition_contains(norm, "ch3coooh")
-        or _condition_contains(norm, "rco3h")
-        or _condition_contains(norm, "peracid")
-        or _condition_contains(norm, "c(=o)oo")
-    ):
-        tags.append("peroxyacid")
-    if _condition_contains(norm, "bh3") or _condition_contains(norm, "9-bbn") or _condition_contains(norm, "硼氢化"):
-        tags.append("hydroboration")
-    if _condition_contains(norm, "nabh4") or _condition_contains(norm, "硼氢化钠"):
-        tags.append("nabh4")
-    if _condition_contains(norm, "lialh4") or _condition_contains(norm, "氢化铝锂"):
-        tags.append("lialh4")
-    if _condition_contains(norm, "pbr3") or _condition_contains(norm, "三溴化磷"):
-        tags.append("pbr3")
-    if _condition_contains(norm, "socl2") or _condition_contains(norm, "二氯亚砜"):
-        tags.append("socl2")
-    if _condition_contains(norm, "pcc"):
-        tags.append("pcc")
-    if _condition_contains(norm, "kmno4") or _condition_contains(norm, "高锰酸钾"):
-        tags.append("kmno4")
-    if _condition_contains(norm, "k2cr2o7") or _condition_contains(norm, "重铬酸钾") or _condition_contains(norm, "cro3"):
-        tags.append("chromic")
-    if _condition_contains(norm, "o3") or _condition_contains(norm, "臭氧"):
-        tags.append("ozonolysis")
-    if _condition_contains(norm, "hno3") or _condition_contains(norm, "硝化") or _condition_contains(norm, "混酸"):
-        tags.append("nitration")
-    if (_condition_contains(norm, "br2") or _condition_contains(norm, "溴")) and (_condition_contains(norm, "febr3") or _condition_contains(norm, "fe")):
-        tags.append("sear_bromination")
-    elif _condition_contains(norm, "br2") or _condition_contains(norm, "溴水") or _condition_contains(norm, "溴"):
-        tags.append("br2")
-    if _condition_contains(norm, "cl2") or _condition_contains(norm, "氯气"):
-        tags.append("cl2")
-    if _condition_contains(norm, "hbr"):
-        tags.append("hbr")
-    if _condition_contains(norm, "hcl"):
-        tags.append("hcl")
-    if _condition_contains(norm, "hi"):
-        tags.append("hi")
-    if _condition_contains(norm, "nacn") or _condition_contains(norm, "kcn") or _condition_contains(norm, "hcn") or _condition_contains(norm, "cn-") or _condition_contains(norm, "氰"):
-        tags.append("cyanide")
-    if _condition_contains(norm, "nh2oh") or _condition_contains(norm, "羟胺"):
-        tags.append("hydroxylamine")
-    if _condition_contains(norm, "nh2nh2") or _condition_contains(norm, "肼") or _condition_contains(norm, "wolff"):
-        tags.append("hydrazine")
-    if _condition_contains(norm, "zn(hg)") or _condition_contains(norm, "锌汞齐") or _condition_contains(norm, "clemmensen"):
-        tags.append("clemmensen")
-    if _condition_contains(norm, "ph3p=") or _condition_contains(norm, "wittig") or _condition_contains(norm, "叶立德"):
-        tags.append("wittig")
-    if _condition_contains(norm, "chcl3") or _condition_contains(norm, "氯仿"):
-        tags.append("chloroform")
-    if _condition_contains(norm, "co2") or _condition_contains(norm, "二氧化碳"):
-        tags.append("co2")
-    if _condition_contains(norm, "ac2o") or _condition_contains(norm, "(ch3co)2o") or _condition_contains(norm, "乙酸酐") or _condition_contains(norm, "醋酐"):
-        tags.append("ac2o")
-    if _condition_contains(norm, "cocl") or _condition_contains(norm, "酰氯") or _condition_contains(norm, "ch3cocl"):
-        tags.append("acyl_chloride")
-    if _condition_contains(norm, "nano2") or _condition_contains(norm, "亚硝酸钠") or _condition_contains(norm, "hno2"):
-        tags.append("diazotization")
-    if _condition_contains(norm, "h2") and any(_condition_contains(norm, k) for k in ("pd", "pt", "ni", "lindlar", "催化", "氢化")):
-        tags.append("hydrogenation")
+    norm = normalize_condition_text(raw)
+    switches = condition_switches(norm)
+    tags = reagent_tags(norm)
 
     # Determine HSAB softness parameter (0.15 hard -> 0.85 soft)
     softness = 0.50
@@ -265,18 +130,8 @@ def parse_condition_profile(conditions: str) -> ReactionConditionProfile:
         raw_conditions=raw,
         norm_text=norm,
         is_empty=not bool(norm),
-        is_radical_or_photo=is_rad,
-        has_peroxide=has_peroxide,
-        is_strong_acid=is_strong_acid,
-        is_weak_acid=is_weak_acid,
-        is_lewis_acid=is_lewis_acid,
-        is_strong_base=is_strong_base,
-        is_bulky_base=is_bulky_base,
-        is_weak_base_or_neutral=not (is_strong_acid or is_strong_base),
-        is_heated=is_heated,
-        is_cold=is_cold,
-        is_polar_protic=is_protic,
-        is_polar_aprotic=is_aprotic,
+        is_weak_base_or_neutral=not (switches["is_strong_acid"] or switches["is_strong_base"]),
+        **{k: v for k, v in switches.items() if k not in ("has_aqueous_workup", "is_anhydrous")},
         hsab_softness=softness,
         detected_reagent_tags=tags,
     )
@@ -607,7 +462,15 @@ def _build_alkene_bromonium_steps(
                 "水分子选择性进攻取代度更高碳反式开环",
                 "H₂O（溶剂捕获）",
                 f"{brm_smi}.O>>{ox_smi}",
-                f"不对称溴鎓离子中取代度更高的 C{c_more + 1} 带有更大正电荷（高亲电 Fukui f⁺），过量水分子优先从背面进攻 C{c_more + 1} 打开三元环，隨後脱质子得邻溴代醇。",
+                f"水分子从背面进攻溴鎓离子的 C{c_more + 1}，打开三元环，生成质子化的邻溴代醇。",
+            )
+        )
+        steps.append(
+            (
+                "水分子接受质子，生成邻溴代醇",
+                "H₂O",
+                f"{ox_smi}.O>>{prd_smi}.[OH3+]",
+                "另一分子水接受氧鎓离子上的质子，产物的羟基恢复电中性。",
             )
         )
         return prd_smi, ["HBr"], steps
@@ -770,7 +633,13 @@ def _build_alkene_hydroboration_steps(
             "1,2-烷基由硼向氧协同迁移并离去 OH⁻",
             "构型保持迁移",
             f"{ate_smi}>>{rob_smi}.[OH-]",
-            f"C{c_less + 1}—B 键携带成键电子对向相邻氧原子发生 1,2-迁移并同步断裂弱 O—O 键离去 OH⁻（随后水解即得反马氏顺式醇 {prd_smi}）。",
+            f"C{c_less + 1}—B 键的电子对随烷基迁移到相邻氧原子，同时 O—O 键断裂，释放 OH⁻。",
+        ),
+        (
+            "水解烷氧基硼烷，释放醇",
+            "H₂O",
+            f"{rob_smi}.O>>{prd_smi}.BO",
+            "水解断开烷氧基与硼之间的键。这里沿用第一步的单烷基硼烷模型，保留两个 B—H 键。",
         ),
     ]
     return prd_smi, [], steps
@@ -1760,6 +1629,14 @@ def _build_beckmann_pathway(
     except Exception:
         return None
 
+    iminium = Chem.RWMol(rw_im)
+    nitrogen = iminium.GetAtomWithIdx(n_idx)
+    nitrogen.SetFormalCharge(1)
+    nitrogen.SetNumExplicitHs(1)
+    nitrogen.SetNoImplicit(True)
+    Chem.SanitizeMol(iminium)
+    iminium_smi = Chem.MolToSmiles(iminium)
+
     steps = [
         (
             "肟羟基质子化转化为优良离去基 (—OH₂⁺)",
@@ -1771,7 +1648,19 @@ def _build_beckmann_pathway(
             f"反位碳基团 (C{mig_c_idx + 1}) 协同 1,2-迁移至氮并与水结合",
             "Beckmann 协同重排",
             f"{prot_smi}.O>>{im_smi}.O.[H+]",
-            f"反式位于 C{mig_c_idx + 1} 的碳基团携带成键电子对向氮原子发生 1,2-迁移推离水分子，生成的腈正离子随即被水分子捕获脱质子得亚胺酸（随即互变异构为酰胺/内酰胺 {prd_smi}）。",
+            f"C{mig_c_idx + 1} 所在基团迁移至氮，水离去。生成的腈鎓离子被水捕获，脱质子后形成亚胺酸。",
+        ),
+        (
+            "亚胺酸的氮接受质子",
+            "H⁺",
+            f"{im_smi}.[H+]>>{iminium_smi}",
+            "氮的孤对电子接受质子，形成亚胺鎓离子。",
+        ),
+        (
+            "氧脱质子并形成酰胺羰基",
+            "H₂O",
+            f"{iminium_smi}.O>>{prd_smi}.[OH3+]",
+            "水从羟基夺取质子，氧形成羰基，C=N 的 π 电子回到氮上。",
         ),
     ]
     return prd_smi, [], steps
@@ -1871,12 +1760,28 @@ def _build_aldol_self_condensation_pathway(
     except Exception:
         return aldol_smi, [], steps
 
-    steps[-1] = (
-        "质子化得 β-羟基羰基物，受热进一步 E1cb 脱水得 α,β-不饱和共轭产物",
-        "H₂O，随后 △ (-H₂O)",
-        f"{alk_smi}.O>>{aldol_smi}.[OH-]",
-        f"烷氧负离子质子化得 β-羟基羰基中间体 {aldol_smi}；加热条件下经共轭碱 E1cb 消除水分子，生成共轭稳定的 α,β-不饱和羰基主产物 {unsat_smi}。",
-    )
+    # E1cb requires a second alpha hydrogen after the C–C bond forms.
+    conjugate_base = Chem.RWMol(rw_aldol)
+    alpha = conjugate_base.GetAtomWithIdx(alpha_c)
+    alpha.SetNumExplicitHs(alpha.GetTotalNumHs() - 1)
+    alpha.SetNoImplicit(True)
+    alpha.SetFormalCharge(-1)
+    Chem.SanitizeMol(conjugate_base)
+    base_smi = Chem.MolToSmiles(conjugate_base)
+    steps.extend([
+        (
+            "碱再次夺取 α-氢",
+            "OH⁻，加热",
+            f"{aldol_smi}.[OH-]>>{base_smi}.O",
+            "羟醛的 α-碳失去质子，形成由羰基稳定的共轭碱。",
+        ),
+        (
+            "E1cb 消除生成共轭双键",
+            "加热",
+            f"{base_smi}>>{unsat_smi}.[OH-]",
+            "α-碳上的电子对形成碳碳双键，β-碳上的羟基以 OH⁻ 离去。",
+        ),
+    ])
     return unsat_smi, ["H₂O"], steps
 
 
@@ -1911,22 +1816,6 @@ def _build_fischer_esterification_pathway(
     except Exception:
         return None
 
-    # Build final ester product by replacing -OH with -OR from alcohol_smiles
-    rw_prd = Chem.RWMol(mol)
-    if alcohol_smiles == "CO":
-        c_me = rw_prd.AddAtom(Chem.Atom(6))
-        rw_prd.AddBond(oh_idx, c_me, Chem.BondType.SINGLE)
-    else:
-        c1 = rw_prd.AddAtom(Chem.Atom(6))
-        c2 = rw_prd.AddAtom(Chem.Atom(6))
-        rw_prd.AddBond(oh_idx, c1, Chem.BondType.SINGLE)
-        rw_prd.AddBond(c1, c2, Chem.BondType.SINGLE)
-    try:
-        Chem.SanitizeMol(rw_prd)
-        prd_smi = _canon(Chem.MolToSmiles(rw_prd, isomericSmiles=True))
-    except Exception:
-        return None
-
     # Step 2 tetrahedral intermediate: R-C(OH)2-O+(H)R'
     rw_tet = Chem.RWMol(mol)
     rw_tet.GetBondBetweenAtoms(c_idx, o_carbonyl_idx).SetBondType(Chem.BondType.SINGLE)
@@ -1950,18 +1839,74 @@ def _build_fischer_esterification_pathway(
     except Exception:
         return None
 
+    # The alcohol oxygen stays attached to the acyl carbon. Only the original
+    # acid hydroxyl leaves as water after proton transfer through solvent.
+    neutral = Chem.RWMol(rw_tet)
+    alkoxy = neutral.GetAtomWithIdx(o_nu_idx)
+    alkoxy.SetFormalCharge(0)
+    alkoxy.SetNumExplicitHs(0)
+    Chem.SanitizeMol(neutral)
+    neutral_smi = Chem.MolToSmiles(neutral)
+
+    leaving = Chem.RWMol(neutral)
+    hydroxyl = leaving.GetAtomWithIdx(oh_idx)
+    hydroxyl.SetFormalCharge(1)
+    hydroxyl.SetNumExplicitHs(2)
+    hydroxyl.SetNoImplicit(True)
+    Chem.SanitizeMol(leaving)
+    leaving_smi = Chem.MolToSmiles(leaving)
+
+    ester = Chem.RWMol(leaving)
+    ester.GetBondBetweenAtoms(c_idx, o_carbonyl_idx).SetBondType(Chem.BondType.DOUBLE)
+    carbonyl = ester.GetAtomWithIdx(o_carbonyl_idx)
+    carbonyl.SetFormalCharge(1)
+    carbonyl.SetNumExplicitHs(1)
+    carbonyl.SetNoImplicit(True)
+    ester.RemoveAtom(oh_idx)
+    Chem.SanitizeMol(ester)
+    protonated_ester = Chem.MolToSmiles(ester)
+    carbonyl = ester.GetAtomWithIdx(o_carbonyl_idx - int(oh_idx < o_carbonyl_idx))
+    carbonyl.SetFormalCharge(0)
+    carbonyl.SetNumExplicitHs(0)
+    Chem.SanitizeMol(ester)
+    prd_smi = _canon(Chem.MolToSmiles(ester))
+
     steps = [
         (
-            "羧酸羰基氧质子化增强羰基碳亲电性",
-            "浓 H₂SO₄ 催化",
-            f"{rct_smi}.[H+]>>{prot_smi}",
-            f"酸催化剂优先质子化电子云密度更高的羰基氧 O{o_carbonyl_idx + 1}，显著降低 LUMO 能级并增强羧基碳 C{c_idx + 1} 的亲电性。",
+            "羧酸的羰基氧质子化",
+            "酸催化",
+            f"{rct_smi}.[OH3+]>>{prot_smi}.O",
+            "羰基氧接受质子后，羰基碳更容易受到醇的亲核进攻。",
         ),
         (
-            f"醇氧孤对电子对活化羧基碳亲核加成（随后经质子转移与脱水得酯）",
-            f"{alcohol_label} / H⁺，△",
+            "醇进攻羰基碳",
+            f"{alcohol_label} / H⁺，加热",
             f"{prot_smi}.{alcohol_smiles}>>{tet_smi}",
-            f"{alcohol_label} 氧孤对电子进攻活化羰基碳 C{c_idx + 1} 形成四面体中间体，随后按“酸脱羟基醇脱氢”（酰氧键断裂）消除一分子水并脱质子得酯 {prd_smi}。",
+            f"{alcohol_label} 的氧进攻 C{c_idx + 1}，生成带正电的四面体中间体。",
+        ),
+        (
+            "醇氧脱质子",
+            "H₂O",
+            f"{tet_smi}.O>>{neutral_smi}.[OH3+]",
+            "水接受醇氧上的质子，生成中性的四面体中间体。",
+        ),
+        (
+            "羟基质子化",
+            "H₃O⁺",
+            f"{neutral_smi}.[OH3+]>>{leaving_smi}.O",
+            "羧酸原有的羟基接受质子，随后可作为水分子离去。",
+        ),
+        (
+            "水离去，羰基重新形成",
+            "酸催化",
+            f"{leaving_smi}>>{protonated_ester}.O",
+            "氧的孤对电子形成羰基，同时碳氧单键断裂，释放水分子。",
+        ),
+        (
+            "质子化的酯脱质子",
+            "H₂O",
+            f"{protonated_ester}.O>>{prd_smi}.[OH3+]",
+            "水接受羰基氧上的质子，生成酯并再生酸催化剂。",
         ),
     ]
     return prd_smi, ["H₂O"], steps
@@ -2166,7 +2111,14 @@ def _beam_pathway_to_candidate(
     *,
     is_primary: bool = False,
 ) -> PredictedPathwayCandidate:
-    """Convert an L2 bottom-up BeamSearchPathway into a PredictedPathwayCandidate."""
+    """Preserve the distinction between product proposals and elementary chains."""
+    macro_only = bp.is_macro_only or not bp.steps
+    if macro_only:
+        name_zh = "候选产物（尚未展开为基元步骤）"
+        name_en = "Product proposal without an elementary chain"
+    else:
+        name_zh = f"L2 极性基元 {bp.depth} 步推导（{bp.steps[-1].name_zh}）"
+        name_en = f"L2 Polar Elementary {bp.depth}-Step Beam Search ({bp.steps[-1].name_en})"
     steps_raw = [
         (
             f"第 {idx + 1} 步：{st.name_zh}",
@@ -2191,21 +2143,30 @@ def _beam_pathway_to_candidate(
     if float(getattr(bp, "calibrated_prob", 0.0) or 0.0) > 0.0:
         q_break["calibrated_prob"] = float(getattr(bp, "calibrated_prob", 0.0))
 
+    byproducts = []
+    products = bp.major_product_smiles
+    if bp.pathway_id.startswith('polar_edit_macro_'):
+        products = bp.all_product_smiles
+        byproducts = products.split('.')
+        byproducts.remove(bp.major_product_smiles)
+
     return PredictedPathwayCandidate(
         pathway_id=bp.pathway_id,
-        reaction_name_zh=f"L2 极性基元 {bp.depth} 步自底向上推导（{bp.steps[-1].name_zh}）",
-        reaction_name_en=f"L2 Polar Elementary {bp.depth}-Step Beam Search ({bp.steps[-1].name_en})",
-        chapter="基元极性电子流（L2 束搜索）",
-        family="极性基元多步推导",
-        reagents_display=cond_prof.raw_conditions or "极性基元多步推导",
+        reaction_name_zh=name_zh,
+        reaction_name_en=name_en,
+        is_macro_only=macro_only,
+        is_astar_unfolded=bp.is_astar_unfolded and not macro_only,
+        chapter="产物预测" if macro_only else "基元极性电子流（L2 束搜索）",
+        family="宏观产物提议" if macro_only else "极性基元多步推导",
+        reagents_display=cond_prof.raw_conditions or ("" if macro_only else "极性基元多步推导"),
         is_primary=is_primary,
         klopman_salem_score=bp.total_score,
-        selectivity_type=f"L2 {bp.depth}-Step Closed-Shell Neutral Mechanism",
+        selectivity_type="仅预测产物" if macro_only else f"L2 {bp.depth}-Step Closed-Shell Neutral Mechanism",
         selectivity_rationale_zh=bp.rationale_zh,
         reactant_smiles=bp.reactant_smiles,
         major_product_smiles=bp.major_product_smiles,
-        byproduct_smiles=[],
-        overall_rxn_smiles=f"{bp.reactant_smiles}>>{bp.major_product_smiles}",
+        byproduct_smiles=byproducts,
+        overall_rxn_smiles=f"{bp.reactant_smiles}>>{products}",
         steps_raw=steps_raw,
         quantum_score_breakdown=q_break,
         is_multistep_cascade=True,
@@ -2274,6 +2235,7 @@ def predict_substrate_reaction_pathways(
     elementary_step_only: bool = False,
     beam_search_only: bool = False,
     enable_beam_search: bool = True,
+    polar_edit_model: str | None = None,
     use_xtb_rerank: bool = False,
     condition_json: dict[str, Any] | None = None,
     use_llm_condition_parser: bool | None = None,
@@ -2292,26 +2254,17 @@ def predict_substrate_reaction_pathways(
         parsed_cond_dict = parsed_res.to_dict()
     elif use_llm_condition_parser is not False:
         mode = "auto" if use_llm_condition_parser is True else os.environ.get("ORGCHEM_LLM_COND_PARSER", "deterministic").strip().lower()
-        if mode != "off":
-            parsed_res = parse_condition_to_json(conditions_text, reactant_smiles, mode=mode)
-            parsed_cond_dict = parsed_res.to_dict()
-            if parsed_res.source != "fast_path_smiles":
-                apply_condition_json_to_profile(cond_prof, parsed_res)
-            else:
-                cond_prof.active_reagent_smiles = list(parsed_res.active_reagent_smiles)
-                cond_prof.catalyst_smiles = list(parsed_res.catalyst_smiles)
-                cond_prof.solvent_smiles = list(parsed_res.solvent_smiles)
-                cond_prof.workup_smiles = list(parsed_res.workup_smiles)
-                cond_prof.spectator_ions = list(parsed_res.spectator_ions)
-                cond_prof.condition_confidence = float(parsed_res.confidence)
-                cond_prof.parsed_json = parsed_cond_dict
-                if parsed_res.l5_reagent_smiles:
-                    cond_prof.l5_reagent_smiles = parsed_res.l5_reagent_smiles
-        else:
+        if mode == "off":
             from .llm_condition_parser import deterministic_condition_parse
 
             parsed_res = deterministic_condition_parse(conditions_text, reactant_smiles)
-            parsed_cond_dict = parsed_res.to_dict()
+        else:
+            parsed_res = parse_condition_to_json(conditions_text, reactant_smiles, mode=mode)
+        parsed_cond_dict = parsed_res.to_dict()
+        if mode != "off" and parsed_res.source != "fast_path_smiles":
+            apply_condition_json_to_profile(cond_prof, parsed_res)
+        else:
+            # Preserve the legacy profile switches for raw SMILES and parser-off mode.
             cond_prof.active_reagent_smiles = list(parsed_res.active_reagent_smiles)
             cond_prof.catalyst_smiles = list(parsed_res.catalyst_smiles)
             cond_prof.solvent_smiles = list(parsed_res.solvent_smiles)
@@ -2332,6 +2285,7 @@ def predict_substrate_reaction_pathways(
             effective_reag_str,
             beam_width=6,
             max_depth=6,
+            polar_edit_model=polar_edit_model,
             max_results=max_verified,
             parsed_cond_json=parsed_cond_dict,
         )
@@ -2397,7 +2351,7 @@ def predict_substrate_reaction_pathways(
     epoxide = _find_epoxide_ring(mol)
     if epoxide is not None:
         o_idx, c_less, c_more = epoxide
-        use_meoh = "ch3oh" in cond_prof.norm_text or "meoh" in cond_prof.norm_text or "甲醇" in cond_prof.norm_text or "ch3ona" in cond_prof.norm_text
+        use_meoh = "ch3oh" in cond_prof.norm_text or "meoh" in cond_prof.norm_text or "甲醇" in cond_prof.norm_text or "ch3ona" in cond_prof.norm_text or "naome" in cond_prof.norm_text
         a_less = main_prof.atoms[c_less] if c_less < len(main_prof.atoms) else main_prof.atoms[0]
         a_more = main_prof.atoms[c_more] if c_more < len(main_prof.atoms) else main_prof.atoms[0]
 
@@ -2496,7 +2450,7 @@ def predict_substrate_reaction_pathways(
         prd_epox, byp_epox, steps_epox = _build_alkene_epoxidation_steps(mol, c_less, c_more)
 
         # Score each alkene pathway based on condition match + quantum FMO descriptors
-        is_hbr_rad = ("hbr" in tags and cond_prof.is_radical_or_photo) or (cond_prof.has_peroxide and not ("hydroboration" in tags))
+        is_hbr_rad = "hbr" in tags and (cond_prof.is_radical_or_photo or cond_prof.has_peroxide)
         is_hb = "hydroboration" in tags
         is_epox = "peroxyacid" in tags
         is_hobr = "br2" in tags and cond_prof.is_polar_protic
@@ -3431,6 +3385,7 @@ def predict_substrate_reaction_pathways(
             effective_reag_str,
             beam_width=6,
             max_depth=6,
+            polar_edit_model=polar_edit_model,
             max_results=4,
             parsed_cond_json=parsed_cond_dict,
         )
