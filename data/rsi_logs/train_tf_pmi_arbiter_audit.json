@@ -1,0 +1,108 @@
+{
+  "elapsed_s": 229.9,
+  "leak_audit": {
+    "skipped_t2": 0,
+    "skipped_t3": 0,
+    "final_t2": 0,
+    "final_t3": 0
+  },
+  "n_groups": 914,
+  "triggered_groups": 96,
+  "mean_tf_gpu_ms_per_rxn": 6.21,
+  "oof_cv_variants": {
+    "tf_pmi_mg1.5_a0.5": {
+      "n": 914,
+      "base_top1": 638,
+      "new_top1": 643,
+      "net_top1_gain": 5,
+      "promoted": 5,
+      "demoted": 0,
+      "base_top1_pct": 69.8,
+      "new_top1_pct": 70.35,
+      "base_ece": 0.0341,
+      "new_ece": 0.0294,
+      "margin_gate": 1.5,
+      "alpha_scale": 0.5,
+      "l2_reg": 0.5
+    },
+    "tf_pmi_mg1.8_a0.6": {
+      "n": 914,
+      "base_top1": 638,
+      "new_top1": 644,
+      "net_top1_gain": 6,
+      "promoted": 6,
+      "demoted": 0,
+      "base_top1_pct": 69.8,
+      "new_top1_pct": 70.46,
+      "base_ece": 0.0341,
+      "new_ece": 0.0299,
+      "margin_gate": 1.8,
+      "alpha_scale": 0.6,
+      "l2_reg": 0.5
+    },
+    "tf_pmi_mg2.0_a0.6": {
+      "n": 914,
+      "base_top1": 638,
+      "new_top1": 644,
+      "net_top1_gain": 6,
+      "promoted": 6,
+      "demoted": 0,
+      "base_top1_pct": 69.8,
+      "new_top1_pct": 70.46,
+      "base_ece": 0.0341,
+      "new_ece": 0.0299,
+      "margin_gate": 2.0,
+      "alpha_scale": 0.6,
+      "l2_reg": 0.5
+    },
+    "tf_pmi_mg2.0_a0.8": {
+      "n": 914,
+      "base_top1": 638,
+      "new_top1": 643,
+      "net_top1_gain": 5,
+      "promoted": 7,
+      "demoted": 2,
+      "base_top1_pct": 69.8,
+      "new_top1_pct": 70.35,
+      "base_ece": 0.0341,
+      "new_ece": 0.0313,
+      "margin_gate": 2.0,
+      "alpha_scale": 0.8,
+      "l2_reg": 0.5
+    },
+    "tf_pmi_mg2.2_a0.6": {
+      "n": 914,
+      "base_top1": 638,
+      "new_top1": 644,
+      "net_top1_gain": 6,
+      "promoted": 6,
+      "demoted": 0,
+      "base_top1_pct": 69.8,
+      "new_top1_pct": 70.46,
+      "base_ece": 0.0341,
+      "new_ece": 0.0299,
+      "margin_gate": 2.2,
+      "alpha_scale": 0.6,
+      "l2_reg": 0.5
+    }
+  },
+  "chosen_variant": "tf_pmi_mg1.8_a0.6",
+  "enabled": false,
+  "tier2_isolation_kill_switch": {
+    "suite_be_diff_phase4": "16/25",
+    "suite_be_diff_tf_pmi_on": "14/25",
+    "net_delta": -2
+  },
+  "feature_weights": {
+    "tf_mean_lp_rel": 0.21638,
+    "tf_sum_lp_rel": 0.30658,
+    "tf_pmi_mean_06_rel": 0.16778,
+    "tf_pmi_mean_10_rel": 0.13575,
+    "tf_pmi_sum_06_rel": 0.07877,
+    "tf_reag_gain_rel": 0.13417,
+    "tf_view_gap": 0.00927,
+    "tf_mean_unseen_only": 0.02011,
+    "charged_d1_keep_q": 0.11123,
+    "charged_over_neut_pen": -0.02093
+  }
+}

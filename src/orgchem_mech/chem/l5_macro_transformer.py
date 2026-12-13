@@ -348,6 +348,20 @@ def get_l5_macro_predictor() -> tuple[MacroReactionTransformer, SmilesVocab, tor
         return None
 
 
+def _canonical_input_group(text: str) -> str:
+    """Preserve role, multiplicity, isotopes and stereochemistry; leave prose intact."""
+    text = text.strip()
+    if not text or any(c.isspace() for c in text):
+        return text
+    with suppress_rdkit_warnings():
+        mol = Chem.MolFromSmiles(text)
+    if mol is None:
+        return text
+    for atom in mol.GetAtoms():
+        atom.SetAtomMapNum(0)
+    return Chem.MolToSmiles(mol, canonical=True, isomericSmiles=True)
+
+
 def _build_tta_input_views(
     reactant_smiles: str,
     reagent_smiles: str,
@@ -355,11 +369,13 @@ def _build_tta_input_views(
     tta_views: int,
     include_merged_reagent_view: bool,
     solvent_smiles: str = "",
+    canonicalize_inputs: bool = True,
 ) -> list[str]:
     """Construct canonical + optional reagent-merged + optional solvent + randomized-SMILES views."""
-    rct_clean = reactant_smiles.strip()
-    reag_clean = reagent_smiles.strip()
-    solv_clean = (solvent_smiles or "").strip()
+    normalize = _canonical_input_group if canonicalize_inputs else str.strip
+    rct_clean = normalize(reactant_smiles)
+    reag_clean = normalize(reagent_smiles)
+    solv_clean = normalize(solvent_smiles or "")
     views: list[str] = []
     primary = f"{rct_clean}>{reag_clean}" if reag_clean else rct_clean
     views.append(primary)
@@ -389,13 +405,15 @@ def _build_tta_input_views(
         def _rand_group(mols_list: list[tuple[str, Any]]) -> str:
             out: list[str] = []
             for tok, m in mols_list:
-                if m is not None:
-                    try:
-                        out.append(Chem.MolToSmiles(m, doRandom=True, canonical=False, isomericSmiles=True))
-                        continue
-                    except Exception:
-                        pass
-                out.append(tok)
+                if m is None or m.GetNumAtoms() < 2:
+                    out.append(tok)
+                    continue
+                # doRandom=True consumes RDKit's process-wide RNG. Renumber with
+                # this request's RNG so earlier predictions cannot change the views.
+                order = list(range(m.GetNumAtoms()))
+                rng.shuffle(order)
+                view = Chem.RenumberAtoms(m, order)
+                out.append(Chem.MolToSmiles(view, canonical=False, isomericSmiles=True))
             if len(out) > 1:
                 rng.shuffle(out)
             return ".".join(out)
@@ -580,6 +598,16 @@ def predict_macro_products_beam(
         length_penalty=length_penalty,
         canonical_isomeric=canonical_isomeric,
     )
+    merged = _aggregate_product_views(per_view, beam_size=beam_size)
+    if return_rich:
+        return merged
+    return [(d["smiles"], d["prob"]) for d in merged]
+
+
+def _aggregate_product_views(
+    per_view: list[list[tuple[str, float]]], *, beam_size: int
+) -> list[dict[str, Any]]:
+    """Fuse canonical products without recalibrating the scores consumed by L6."""
     n_views = max(1, len(per_view))
     agg: dict[str, dict[str, Any]] = {}
     for view_list in per_view:
@@ -607,9 +635,7 @@ def predict_macro_products_beam(
             }
         )
     merged.sort(key=lambda d: (d["prob"], d["vote_frac"], d["max_prob"]), reverse=True)
-    if return_rich:
-        return merged[:beam_size]
-    return [(d["smiles"], d["prob"]) for d in merged[:beam_size]]
+    return merged[:beam_size]
 
 
 @torch.inference_mode()
@@ -668,3 +694,83 @@ def encode_smiles_pooled_l5(
             pooled = pooled.float()
         chunks.append(pooled)
     return torch.cat(chunks, dim=0)
+
+
+_TF_PRIOR_CACHE: dict[str, tuple[float, float]] = {}
+_TF_PRIOR_CACHE_MAX = 8192
+
+
+@torch.inference_mode()
+def score_candidates_tf_l5(
+    src_strs: list[str],
+    tgt_strs: list[str],
+    *,
+    batch_size: int = 64,
+    src_max_len: int = 192,
+    tgt_max_len: int = 128,
+) -> tuple[list[float], list[float]] | None:
+    """Compute teacher-forced L5 `(mean_logprob, sum_logprob)` for aligned `(src, tgt)` pairs."""
+    if not src_strs or len(src_strs) != len(tgt_strs):
+        return ([], []) if not src_strs and not tgt_strs else None
+    bundle = get_l5_macro_predictor()
+    if bundle is None:
+        return None
+    model, vocab, dev = bundle
+    out_mean: list[float] = []
+    out_sum: list[float] = []
+    use_bf16 = dev.type == "cuda"
+
+    for start in range(0, len(src_strs), max(1, batch_size)):
+        s_chunk = src_strs[start : start + max(1, batch_size)]
+        t_chunk = tgt_strs[start : start + max(1, batch_size)]
+        src_ids_l = [vocab.encode(s, max_len=src_max_len, add_bos_eos=True) for s in s_chunk]
+        tgt_ids_l = [vocab.encode(t, max_len=tgt_max_len, add_bos_eos=True) for t in t_chunk]
+        ms = max(len(x) for x in src_ids_l)
+        mt = max(2, max(len(x) for x in tgt_ids_l))
+        bs = len(s_chunk)
+        src_t = torch.full((bs, ms), PAD_ID, dtype=torch.long, device=dev)
+        tgt_t = torch.full((bs, mt), PAD_ID, dtype=torch.long, device=dev)
+        for j, (si, ti) in enumerate(zip(src_ids_l, tgt_ids_l)):
+            src_t[j, : len(si)] = torch.tensor(si, dtype=torch.long, device=dev)
+            tgt_t[j, : len(ti)] = torch.tensor(ti, dtype=torch.long, device=dev)
+        tgt_in = tgt_t[:, :-1]
+        tgt_out = tgt_t[:, 1:]
+        with torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=use_bf16):
+            logits = model(src_t, tgt_in).float()
+        log_p = F.log_softmax(logits, dim=-1)
+        tok_lp = log_p.gather(-1, tgt_out.unsqueeze(-1)).squeeze(-1)
+        mask = (~tgt_out.eq(PAD_ID)).float()
+        s_lp = (tok_lp * mask).sum(dim=-1)
+        n_tok = mask.sum(dim=-1).clamp_min(1.0)
+        out_sum.extend(s_lp.cpu().tolist())
+        out_mean.extend((s_lp / n_tok).cpu().tolist())
+    return out_mean, out_sum
+
+
+@torch.inference_mode()
+def get_unconditional_prior_tf_l5(
+    tgt_strs: list[str],
+    *,
+    batch_size: int = 64,
+) -> list[tuple[float, float]] | None:
+    """Return cached unconditional L5 `(mean_logprob, sum_logprob)` for `tgt_strs`."""
+    if not tgt_strs:
+        return []
+    if get_l5_macro_predictor() is None:
+        return None
+    missing: list[str] = []
+    seen_missing: set[str] = set()
+    for t in tgt_strs:
+        if t not in _TF_PRIOR_CACHE and t not in seen_missing:
+            seen_missing.add(t)
+            missing.append(t)
+    if missing:
+        res = score_candidates_tf_l5([""] * len(missing), missing, batch_size=batch_size)
+        if res is None:
+            return None
+        m_lps, s_lps = res
+        if len(_TF_PRIOR_CACHE) + len(missing) > _TF_PRIOR_CACHE_MAX:
+            _TF_PRIOR_CACHE.clear()
+        for t, ml, sl in zip(missing, m_lps, s_lps):
+            _TF_PRIOR_CACHE[t] = (float(ml), float(sl))
+    return [_TF_PRIOR_CACHE.get(t, (-2.0, -20.0)) for t in tgt_strs]
