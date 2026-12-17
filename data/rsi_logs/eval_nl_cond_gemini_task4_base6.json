@@ -1,0 +1,199 @@
+{
+  "tag": "gemini_task4_base6",
+  "report_fingerprint_schema": "orgchem_mech.nl_cond_item_fp.v1",
+  "benchmark_metadata": {
+    "bench": "data/splits/nl_cond_bench.jsonl",
+    "bench_sha256": "f3f08f0a16d30c1960ec04f0f4f0f421328fa6def601ac504776a482c79b533a",
+    "n_items": 6,
+    "max_items": 6,
+    "item_content_fingerprints_sha256": "465858058cbab1e603d14612a0b29c3ee2b4b2ad53e0df1ba4a22423727185ed"
+  },
+  "cache_metadata": {
+    "cache_schema": "orgchem_mech.nl_cond_cache_fp.v1",
+    "parser_mode": "baseline",
+    "total": 6,
+    "hits": 0,
+    "recomputed": 0,
+    "invalidated_missing_fingerprint": 0,
+    "invalidated_config_mismatch": 0,
+    "invalidated_input_mismatch": 0,
+    "refresh_cache": false,
+    "config_fingerprint": null
+  },
+  "baseline_pairing": {
+    "paired": false,
+    "verified": false,
+    "status": "none"
+  },
+  "arguments": {
+    "tag": "gemini_task4_base6",
+    "parser_mode": "baseline",
+    "adapter_dir": null,
+    "bench": "data/splits/nl_cond_bench.jsonl",
+    "baseline_report": null,
+    "allow_unverified_baseline": false,
+    "eval_curated_track1": false,
+    "refresh_cache": false,
+    "max_items": 6,
+    "recovery_model": null
+  },
+  "parse_elapsed_s": 0.0,
+  "errors": [],
+  "parser_mode": "baseline",
+  "intrinsic_json_metrics": {},
+  "pure_results": {
+    "Track_1_Textbook_NL": {
+      "n": 6,
+      "produced": 6,
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 6,
+      "joint": 0,
+      "top1_pct": 0.0,
+      "top4_pct": 0.0,
+      "mech_gate_pct": 100.0,
+      "joint_pct": 0.0
+    },
+    "OVERALL": {
+      "calibration_n": 6,
+      "top1_ece": 0.306317,
+      "top1_brier": 0.118762,
+      "n": 6,
+      "produced": 6,
+      "top1": 0,
+      "top1_pct": 0.0,
+      "top4": 0,
+      "top4_pct": 0.0,
+      "mech_gate": 6,
+      "mech_gate_pct": 100.0,
+      "joint": 0,
+      "joint_pct": 0.0,
+      "elapsed_s": 18.1
+    }
+  },
+  "curated_track1_results": null,
+  "curated_t1_vec": [],
+  "significance_vs_baseline": {},
+  "items": [
+    {
+      "id": "NL_TB_01",
+      "track": "Track_1_Textbook_NL",
+      "content_fingerprint": "bbbb8c70e7937f1ade8663dc0c6bfb2745479af2abff5d3763b692f9e2d1f57d",
+      "field_fingerprints": {
+        "substrate": "82f58a68d0ff53f242f8f3f36a26925b5cbc14931a6a37afcfafd2865e0a831c",
+        "conditions": "9be72c2a30c4806511c402a61bc9b86adef400690e67f1c277f87e6634c9588d",
+        "answer": "d8c952db147f0c94de994099c951681b5f271769ddaf562e1fe78b522cfe72d3",
+        "track": "5850a66da37494c3f9f38331254498cd5e19785b45d25e6b86b06dc81a1bcbc9",
+        "scoring_annotations": "af6c82cc188030ecd235292911dddda15aa6e8fc74f02d99a783164a45d824d5"
+      },
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "calibrated_prob": 0.5053,
+      "is_macro_only": true,
+      "is_astar_unfolded": false,
+      "pred_top1": "CC1CCCCC1=NO",
+      "l5_reag_used": "dry hydrogen bromide gas with benzoyl peroxide under UV light"
+    },
+    {
+      "id": "NL_TB_02",
+      "track": "Track_1_Textbook_NL",
+      "content_fingerprint": "dfee7579c8a1287bbc068487b4c5f4c0be2d59f51a92c46d6c949dad82cecac7",
+      "field_fingerprints": {
+        "substrate": "82f58a68d0ff53f242f8f3f36a26925b5cbc14931a6a37afcfafd2865e0a831c",
+        "conditions": "df80a1fc5549bf5344dc615d1409bd6d59f70f2708f64ba4555acccb82b28c6b",
+        "answer": "175829f3c48a9fabe1c5e1502d6addd57514cbe56470ae0d9f36213c81cb2ac7",
+        "track": "5850a66da37494c3f9f38331254498cd5e19785b45d25e6b86b06dc81a1bcbc9",
+        "scoring_annotations": "f731f190c7a227700db63ada20b4e65c4ad7319bba83ab7ea6ee3f9cfb235ed3"
+      },
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "calibrated_prob": 0.3526,
+      "is_macro_only": true,
+      "is_astar_unfolded": false,
+      "pred_top1": "C=C1CCCCC1",
+      "l5_reag_used": "无水溴化氢，无过氧化物暗处反应"
+    },
+    {
+      "id": "NL_TB_03",
+      "track": "Track_1_Textbook_NL",
+      "content_fingerprint": "e035b40c596e3b3e727e46a49cf6ea1e20ca3e664f28fb9c05cbd577cd584314",
+      "field_fingerprints": {
+        "substrate": "79c4eefed93e0ab0b4023f0b41c2c3702af9dc041b95d85bafb048e898030bfe",
+        "conditions": "6f887a432fdac07a5936ad6c566e93405dbb70d4be9338ba78c632da56b511ae",
+        "answer": "2e6234442a917163beaf0c9efde4c363930adb49c8cfe0635fa0a71fe2cc7d7e",
+        "track": "5850a66da37494c3f9f38331254498cd5e19785b45d25e6b86b06dc81a1bcbc9",
+        "scoring_annotations": "d8c776ba2063c9b824a1c6b3f4e498301f6048518b35ff5866a09df5aa9799f6"
+      },
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "calibrated_prob": 0.0,
+      "is_macro_only": false,
+      "is_astar_unfolded": false,
+      "pred_top1": "CC1CC1C",
+      "l5_reag_used": "干燥条件下通入氯化氢气体"
+    },
+    {
+      "id": "NL_TB_04",
+      "track": "Track_1_Textbook_NL",
+      "content_fingerprint": "3c676d7571f2b436c784102691d5f31fef98d3199793095b69c4c8aadf1a4a34",
+      "field_fingerprints": {
+        "substrate": "82f58a68d0ff53f242f8f3f36a26925b5cbc14931a6a37afcfafd2865e0a831c",
+        "conditions": "22716c86553083bd578dbe5e8e48e4149723f03779fe204cf6e8a6da8f115020",
+        "answer": "eed597a49f1d514d808a873519f047df9dbd0bf10326ec962a104f3482bd35e3",
+        "track": "5850a66da37494c3f9f38331254498cd5e19785b45d25e6b86b06dc81a1bcbc9",
+        "scoring_annotations": "c70c03a2af57c487c17b6ee4dd395ac72d23e4c86b8e60ffd78a5ea0d6bf3778"
+      },
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "calibrated_prob": 0.4042,
+      "is_macro_only": true,
+      "is_astar_unfolded": false,
+      "pred_top1": "C=C1CCCCC1",
+      "l5_reag_used": "在四氢呋喃中先于冰浴下用硼烷处理，随后加入碱性双氧水水溶液氧化"
+    },
+    {
+      "id": "NL_TB_05",
+      "track": "Track_1_Textbook_NL",
+      "content_fingerprint": "81c1f0ec5cf538c24ff86caad3437c7b9220fabfc1926426bdadd81607ccf930",
+      "field_fingerprints": {
+        "substrate": "82f58a68d0ff53f242f8f3f36a26925b5cbc14931a6a37afcfafd2865e0a831c",
+        "conditions": "7deb8c92bcd4dc6994f3bba9d91cb21326055edc0ec16ec3d86c105f43236c78",
+        "answer": "412d6af81a64c4d7aece0c6f9d149efffb26ada0e027164475512e5059d47083",
+        "track": "5850a66da37494c3f9f38331254498cd5e19785b45d25e6b86b06dc81a1bcbc9",
+        "scoring_annotations": "428a6d8f6acba995c114c3743c340211566162987617c7abe80298d94b6cf904"
+      },
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "calibrated_prob": 0.2445,
+      "is_macro_only": true,
+      "is_astar_unfolded": false,
+      "pred_top1": "CC1(C2CCCCC2)CCCCC1",
+      "l5_reag_used": "meta-chloroperoxybenzoic acid in dichloromethane at room temperature"
+    },
+    {
+      "id": "NL_TB_06",
+      "track": "Track_1_Textbook_NL",
+      "content_fingerprint": "730b6e0ea0ff53daf684f9f296a7c27237c7f16cf54f6666b196778970825230",
+      "field_fingerprints": {
+        "substrate": "6507bc25fed87ee2d35e6be89d5a8ff1883893fc405dafdc87dead7b94f88648",
+        "conditions": "277a8f0deb625bcfc8794bfa407fa030ed657d5d955463f64a393963b38c8f27",
+        "answer": "dc909e4c3d4424d43b657343a5ace5b4d9bd5bee3941b7d045cad14e2863e205",
+        "track": "5850a66da37494c3f9f38331254498cd5e19785b45d25e6b86b06dc81a1bcbc9",
+        "scoring_annotations": "4eded8e22c7eb8a9e0007edde435ad5f980a0977bf2ebfaeb8e874a0a7d1d1d9"
+      },
+      "top1": 0,
+      "top4": 0,
+      "mech_gate": 1,
+      "calibrated_prob": 0.3313,
+      "is_macro_only": true,
+      "is_astar_unfolded": false,
+      "pred_top1": "C(=Cn1cncn1)C1CCCCC1",
+      "l5_reag_used": "liquid bromine in carbon tetrachloride in the dark"
+    }
+  ]
+}

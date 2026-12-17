@@ -117,6 +117,8 @@ _UREA_SMARTS = Chem.MolFromSmarts("[NX3][CX3](=O)[NX3]")
 _CARBODIIMIDE_SMARTS = Chem.MolFromSmarts("[#7]=[#6]=[#7]")
 _CARBOXYLIC_ACID_SMARTS = Chem.MolFromSmarts("[CX3](=O)[OX2H1]")
 _NUC_OH_NH_SMARTS = Chem.MolFromSmarts("[OX2H1,NX3H2,NX3H1;!$(NC=O);!$(OC=O)]")
+_AZO_SMARTS = Chem.MolFromSmarts("[#7]=[#7]")
+_TRIPLE_SMARTS = Chem.MolFromSmarts("[#6]#[#6,#7]")
 
 _REDFLAG_TAG_MAP = {
     "excess_heavy_atoms": "ATOM_OR_CHARGE_VIOLATION",
@@ -418,15 +420,395 @@ def _has_strained_ring_reagent(all_rct_mols: list[Chem.Mol], raw_reag: str) -> b
     return False
 
 
+def _count_6rings_single(m: Chem.Mol) -> tuple[int, int]:
+    arom_cnt = 0
+    nonarom_cnt = 0
+    for ring in m.GetRingInfo().AtomRings():
+        if len(ring) != 6:
+            continue
+        is_arom = all(
+            m.GetAtomWithIdx(idx).GetIsAromatic()
+            and m.GetAtomWithIdx(idx).GetAtomicNum() in (6, 7)
+            for idx in ring
+        )
+        if is_arom:
+            arom_cnt += 1
+        else:
+            nonarom_cnt += 1
+    return arom_cnt, nonarom_cnt
+
+
+def _macro_frag_info(tok: str, mol_cache: dict[Any, Any]) -> dict[str, Any] | None:
+    key = ("macro_frag", tok)
+    if key in mol_cache:
+        return mol_cache[key]
+    m = Chem.MolFromSmiles(tok)
+    if m is None:
+        mol_cache[key] = None
+        return None
+    elem_counts, total_h = _elem_counts([m])
+    net_q, arom, rings_34 = _mol_charge_and_arom([m])
+    canon = _canon(Chem.MolToSmiles(m))
+    arom_6, nonarom_6 = _count_6rings_single(m)
+    ri = m.GetRingInfo()
+    is_strained_mol = False
+    for b in m.GetBonds():
+        if b.GetBeginAtom().GetAtomicNum() == 8 and b.GetEndAtom().GetAtomicNum() == 8:
+            is_strained_mol = True
+            break
+    if not is_strained_mol:
+        atoms = m.GetAtoms()
+        if m.GetNumHeavyAtoms() <= 6 and any(a.GetFormalCharge() < 0 for a in atoms):
+            is_strained_mol = True
+        elif any(a.GetAtomicNum() in (16, 15) and a.GetFormalCharge() > 0 for a in atoms):
+            is_strained_mol = True
+        elif any(a.GetAtomicNum() in (30, 29, 45, 46) for a in atoms):
+            is_strained_mol = True
+        elif canon in ("ICI", "ClC(Cl)Cl", "BrC(Br)Br", "C=C=O"):
+            is_strained_mol = True
+    info = {
+        "mol": m,
+        "canon": canon,
+        "elem_counts": elem_counts,
+        "total_h": total_h,
+        "net_q": net_q,
+        "arom": arom,
+        "rings_34": rings_34,
+        "c_count": sum(1 for a in m.GetAtoms() if a.GetAtomicNum() == 6),
+        "num_rings": ri.NumRings(),
+        "rings_34_count": sum(1 for r in ri.AtomRings() if len(r) in (3, 4)),
+        "arom_6": arom_6,
+        "nonarom_6": nonarom_6,
+        "arom6_patterns": tuple(_extract_6arom_ring_patterns(m)),
+        "has_covalent_alkali": any(
+            a.GetAtomicNum() in (3, 11, 19) and a.GetDegree() >= 1 for a in m.GetAtoms()
+        ),
+        "is_reducing": (
+            canon in ("[H][H]", "[BH4-]", "[AlH4-]", "BrBr", "ClCl", "II")
+            or any(a.GetAtomicNum() in (25, 28, 44, 45, 46, 78) for a in m.GetAtoms())
+        ),
+        "is_strained_mol": is_strained_mol,
+        "has_cdi": bool(_CARBODIIMIDE_SMARTS is not None and m.HasSubstructMatch(_CARBODIIMIDE_SMARTS)),
+        "has_acid": bool(_CARBOXYLIC_ACID_SMARTS is not None and m.HasSubstructMatch(_CARBOXYLIC_ACID_SMARTS)),
+        "has_nuc": bool(_NUC_OH_NH_SMARTS is not None and m.HasSubstructMatch(_NUC_OH_NH_SMARTS)),
+        "has_urea": bool(_UREA_SMARTS is not None and m.HasSubstructMatch(_UREA_SMARTS)),
+        "has_reducible": bool(
+            (_AZO_SMARTS is not None and m.HasSubstructMatch(_AZO_SMARTS))
+            or (_TRIPLE_SMARTS is not None and m.HasSubstructMatch(_TRIPLE_SMARTS))
+        ),
+        "is_phosphine": canon == "c1ccc(P(c2ccccc2)c2ccccc2)cc1",
+    }
+    mol_cache[key] = info
+    return info
+
+
+def _audit_macro_conservation_cached(
+    init_frags: list[str],
+    reagent_smiles_str: str,
+    bp: Any,
+    pool: list[Any] | None,
+    parsed_cond_json: dict[str, Any] | None,
+    mol_cache: dict[Any, Any],
+) -> MacroConservationReport:
+    sub_infos = [info for s in init_frags if s and (info := _macro_frag_info(s, mol_cache)) is not None]
+    eff_reag_str = reagent_smiles_str
+    extra_cond_tokens: list[str] = []
+    if parsed_cond_json and isinstance(parsed_cond_json, dict):
+        l5_reag = str(parsed_cond_json.get("l5_reagent_smiles") or "").strip()
+        if l5_reag:
+            eff_reag_str = l5_reag
+        for k in ("workup_smiles", "solvent_smiles", "catalyst_smiles"):
+            vals = parsed_cond_json.get(k) or []
+            if isinstance(vals, list):
+                extra_cond_tokens.extend(str(v) for v in vals if v)
+    reag_mols, reag_canons, all_reag_parsed = _parse_reagent_mols(eff_reag_str)
+    if extra_cond_tokens:
+        ex_mols, ex_canons, _ = _parse_reagent_mols(".".join(extra_cond_tokens))
+        for m, cs in zip(ex_mols, ex_canons):
+            if cs not in reag_canons:
+                reag_mols.append(m)
+                reag_canons.append(cs)
+
+    sub_set = {info["canon"] for info in sub_infos}
+    extra_reag_infos: list[dict[str, Any]] = []
+    for m, cs in zip(reag_mols, reag_canons):
+        if cs not in sub_set:
+            ri_info = _macro_frag_info(cs, mol_cache)
+            if ri_info is not None:
+                extra_reag_infos.append(ri_info)
+    all_rct_infos = sub_infos + extra_reag_infos
+
+    major_smi = getattr(bp, "major_product_smiles", "") or ""
+    all_prod_str = getattr(bp, "all_product_smiles", "") or ""
+    if not all_prod_str:
+        overall_rxn = getattr(bp, "overall_rxn_smiles", "") or ""
+        if ">>" in overall_rxn:
+            all_prod_str = overall_rxn.split(">>", 1)[1]
+        else:
+            all_prod_str = major_smi
+    prod_info = _macro_frag_info(major_smi, mol_cache) if major_smi else None
+    all_prod_infos = [
+        info for t in all_prod_str.split(".") if t.strip() and (info := _macro_frag_info(t.strip(), mol_cache)) is not None
+    ]
+    if not all_prod_infos and prod_info is not None:
+        all_prod_infos = [prod_info]
+
+    rct_elem: Counter[int] = Counter()
+    rct_h = 0
+    for info in all_rct_infos:
+        rct_elem.update(info["elem_counts"])
+        rct_h += info["total_h"]
+    prod_elem = prod_info["elem_counts"] if prod_info is not None else Counter()
+    all_prod_elem: Counter[int] = Counter()
+    all_prod_h = 0
+    for info in all_prod_infos:
+        all_prod_elem.update(info["elem_counts"])
+        all_prod_h += info["total_h"]
+
+    excess_heavy = 0
+    new_elem_invented = False
+    if rct_elem and prod_info is not None and all_reag_parsed:
+        for z, cnt in prod_elem.items():
+            if rct_elem[z] == 0 and cnt > 0:
+                new_elem_invented = True
+            if cnt > rct_elem[z]:
+                excess_heavy += cnt - rct_elem[z]
+    heavy_elem_subset_ok = (excess_heavy == 0)
+
+    max_sub_c = max((info["c_count"] for info in sub_infos), default=0)
+    prod_c = prod_elem.get(6, 0)
+    carbon_deficit_ratio = (
+        float(max(0, max_sub_c - prod_c)) / float(max(1, max_sub_c))
+        if max_sub_c > 0 and prod_info is not None
+        else 0.0
+    )
+
+    h_parity_consistent = True
+    if (
+        len(all_prod_infos) == 1
+        and prod_info is not None
+        and all_reag_parsed
+        and all_prod_elem == rct_elem
+    ):
+        p_net_q_single = sum(info["net_q"] for info in all_prod_infos)
+        r_net_q_single = sum(info["net_q"] for info in all_rct_infos)
+        if (all_prod_h - rct_h) != (p_net_q_single - r_net_q_single):
+            h_parity_consistent = False
+
+    rct_net_q = sum(info["net_q"] for info in all_rct_infos)
+    prod_net_q = sum(info["net_q"] for info in all_prod_infos)
+    pid = str(getattr(bp, "pathway_id", "") or "")
+    is_macro_only = bool(getattr(bp, "is_macro_only", False)) or pid.startswith("l5_macro_")
+    has_sub_acid_base_workup = bool(sub_set & {"O", "[H+]", "[OH3+]", "[OH-]", "[NH4+]"}) and any(
+        info["mol"].GetNumHeavyAtoms() >= 4 and info["net_q"] == 0 for info in sub_infos
+    )
+    cond_sw = (parsed_cond_json.get("switches") or {}) if isinstance(parsed_cond_json, dict) else {}
+    has_cond_workup = bool(cond_sw.get("has_aqueous_workup") or cond_sw.get("is_polar_protic") or cond_sw.get("is_strong_acid") or cond_sw.get("is_strong_base"))
+    has_cond_redox = bool(cond_sw.get("has_oxidant") or cond_sw.get("has_reductant"))
+    has_cond_strained = bool(cond_sw.get("has_peroxide") or cond_sw.get("is_radical_or_photo") or cond_sw.get("is_strong_base"))
+
+    charged_neutral_mismatch = False
+    if (
+        is_macro_only
+        and rct_net_q != 0
+        and prod_net_q == 0
+        and not _has_protic_or_workup(reag_canons, eff_reag_str)
+        and not has_sub_acid_base_workup
+        and not has_cond_workup
+    ):
+        if pool is None:
+            charged_neutral_mismatch = True
+        else:
+            any_q_conserving = False
+            for other in pool:
+                o_str = getattr(other, "all_product_smiles", "") or getattr(other, "major_product_smiles", "")
+                o_infos = [
+                    inf for t in o_str.split(".") if t.strip() and (inf := _macro_frag_info(t.strip(), mol_cache)) is not None
+                ]
+                if sum(inf["net_q"] for inf in o_infos) == rct_net_q:
+                    any_q_conserving = True
+                    break
+            charged_neutral_mismatch = any_q_conserving
+
+    has_covalent_alkali = any(info["has_covalent_alkali"] for info in sub_infos)
+    prod_toks = {info["canon"] for info in all_prod_infos}
+    emits_free_alkali = bool(prod_toks & {"[Li+]", "[Na+]", "[K+]"})
+    spurious_salt_dissoc = False
+    if has_covalent_alkali and emits_free_alkali and int(getattr(bp, "depth", 1)) >= 2:
+        if pool is None:
+            spurious_salt_dissoc = True
+        else:
+            spurious_salt_dissoc = any(
+                not (
+                    {
+                        inf["canon"]
+                        for t in (getattr(o, "all_product_smiles", "") or "").split(".")
+                        if t.strip() and (inf := _macro_frag_info(t.strip(), mol_cache)) is not None
+                    }
+                    & {"[Li+]", "[Na+]", "[K+]"}
+                )
+                for o in pool
+                if o is not bp
+            )
+
+    spectator_broken = False
+    if prod_info is not None and prod_info["arom6_patterns"]:
+        r_pats = [pat for info in sub_infos for pat in info["arom6_patterns"]]
+        if r_pats:
+            for pp in prod_info["arom6_patterns"]:
+                p_nonh = Counter(s for s in pp if s != "H")
+                clean_partner = False
+                suspicious_partner = False
+                for rp in r_pats:
+                    r_nonh = Counter(s for s in rp if s != "H")
+                    max_m, shared = _max_d6_match(rp, pp)
+                    if shared < 3:
+                        continue
+                    if max_m == shared:
+                        clean_partner = True
+                        break
+                    if (p_nonh == r_nonh and shared >= 3 and max_m <= shared - 2) or (
+                        shared >= 4 and max_m <= shared - 2
+                    ):
+                        suspicious_partner = True
+                if suspicious_partner and not clean_partner:
+                    spectator_broken = True
+                    break
+
+    rct_6arom = sum(info["arom_6"] for info in sub_infos)
+    rct_6nonarom = sum(info["nonarom_6"] for info in sub_infos)
+    max_sub_6arom = max((info["arom_6"] for info in sub_infos), default=0)
+    prod_6arom = prod_info["arom_6"] if prod_info is not None else 0
+    prod_6nonarom = prod_info["nonarom_6"] if prod_info is not None else 0
+    low_reag = (eff_reag_str or "").lower()
+    has_red_or_ox = any(
+        k in low_reag for k in ("h2", "pd", "pt", "raney", "nabh4", "lialh4", "birch", "br2", "cl2", "kmno4", "o3", "ddq")
+    ) or any(info["is_reducing"] for info in all_rct_infos)
+    unjustified_dearomatization = False
+    if (
+        max_sub_6arom > 0
+        and prod_info is not None
+        and (prod_6arom < max_sub_6arom or (prod_6nonarom > rct_6nonarom and prod_6arom < rct_6arom))
+        and not has_red_or_ox
+        and not has_cond_redox
+    ):
+        rct_rings = sum(info["num_rings"] for info in sub_infos)
+        if prod_info["num_rings"] <= rct_rings:
+            unjustified_dearomatization = True
+
+    reagent_byproduct_trap = False
+    if prod_info is not None and _UREA_SMARTS is not None and _CARBODIIMIDE_SMARTS is not None:
+        has_cdi = any(info["has_cdi"] for info in all_rct_infos)
+        has_acid = any(info["has_acid"] for info in all_rct_infos)
+        has_nuc = any(info["has_nuc"] for info in all_rct_infos)
+        sub_already_urea = any(info["has_urea"] for info in sub_infos)
+        if has_cdi and has_acid and has_nuc and (not sub_already_urea) and prod_info["has_urea"]:
+            reagent_byproduct_trap = True
+    if not reagent_byproduct_trap and prod_info is not None:
+        if prod_info["canon"] == "O=P(c1ccccc1)(c1ccccc1)c1ccccc1" and any(
+            info["is_phosphine"] for info in all_rct_infos
+        ):
+            reagent_byproduct_trap = True
+
+    unjustified_strained = False
+    if prod_info is not None:
+        p_34 = prod_info["rings_34_count"]
+        sub_34 = sum(info["rings_34_count"] for info in sub_infos)
+        if p_34 > sub_34:
+            has_strained_kw = any(
+                k in low_reag
+                for k in (
+                    "mcpba", "m-cpba", "h2o2", "peracid", "oo", "ch2i2", "diaz", "hv",
+                    "uv", "光", "naoh", "koh", "nah", "t-buok", "tbuok", "lda", "k2co3",
+                )
+            )
+            has_strained = has_strained_kw or any(info["is_strained_mol"] for info in all_rct_infos)
+            if not has_strained and not has_cond_strained:
+                unjustified_strained = True
+
+    sub_canon_counts = Counter(info["canon"] for info in sub_infos)
+    unconsumed_stoich = False
+    if sub_canon_counts.get("[H][H]", 0) >= 2 and prod_info is not None:
+        if prod_info["has_reducible"] and pool is not None:
+            for o in pool:
+                om_smi = getattr(o, "major_product_smiles", "") or ""
+                om_info = _macro_frag_info(om_smi, mol_cache) if om_smi else None
+                if om_info is not None and om_info["mol"].GetNumHeavyAtoms() <= prod_info["mol"].GetNumHeavyAtoms():
+                    if not om_info["has_reducible"]:
+                        unconsumed_stoich = True
+                        break
+
+    flags: list[str] = []
+    if new_elem_invented or (excess_heavy >= 2 and len(sub_infos) >= 2):
+        flags.append("excess_heavy_atoms")
+    if not h_parity_consistent:
+        flags.append("h_parity_mismatch")
+    if charged_neutral_mismatch:
+        flags.append("charged_input_neutral_macro_mismatch")
+    if spurious_salt_dissoc:
+        flags.append("spurious_salt_dissociation")
+    if spectator_broken:
+        flags.append("spectator_ring_pattern_broken")
+    if unjustified_dearomatization:
+        flags.append("unjustified_dearomatization")
+    if reagent_byproduct_trap:
+        flags.append("reagent_byproduct_trap")
+    if unjustified_strained:
+        flags.append("unjustified_strained_ring")
+    if unconsumed_stoich:
+        flags.append("unconsumed_stoich_equiv")
+
+    cats = sorted({_REDFLAG_TAG_MAP[f] for f in flags if f in _REDFLAG_TAG_MAP})
+    n_flags = len(flags)
+    feat = [
+        1.0 if heavy_elem_subset_ok else 0.0,
+        min(10.0, float(excess_heavy)) / 5.0,
+        float(carbon_deficit_ratio),
+        1.0 if h_parity_consistent else 0.0,
+        1.0 if charged_neutral_mismatch else 0.0,
+        1.0 if spurious_salt_dissoc else 0.0,
+        1.0 if spectator_broken else 0.0,
+        1.0 if unjustified_dearomatization else 0.0,
+        1.0 if reagent_byproduct_trap else 0.0,
+        1.0 if unjustified_strained else 0.0,
+        1.0 if unconsumed_stoich else 0.0,
+        min(4.0, float(n_flags)) / 4.0,
+        1.0 if n_flags == 0 else 0.0,
+        0.0,
+    ]
+    return MacroConservationReport(
+        heavy_elem_subset_ok=heavy_elem_subset_ok,
+        excess_heavy_atoms=excess_heavy,
+        carbon_deficit_ratio=round(carbon_deficit_ratio, 4),
+        h_parity_consistent=h_parity_consistent,
+        charged_input_neutral_macro_mismatch=charged_neutral_mismatch,
+        spurious_salt_dissociation=spurious_salt_dissoc,
+        spectator_ring_pattern_broken=spectator_broken,
+        unjustified_dearomatization=unjustified_dearomatization,
+        reagent_byproduct_trap=reagent_byproduct_trap,
+        unjustified_strained_ring=unjustified_strained,
+        unconsumed_stoich_equiv=unconsumed_stoich,
+        red_flags=flags,
+        red_flag_categories=cats,
+        feature_vector=feat,
+    )
+
+
 def audit_macro_conservation(
     init_frags: list[str],
     reagent_smiles_str: str,
     bp: Any,
     pool: list[Any] | None = None,
     parsed_cond_json: dict[str, Any] | None = None,
+    *,
+    mol_cache: dict[Any, Any] | None = None,
 ) -> MacroConservationReport:
     """Audit a candidate `BeamSearchPathway` (or pathway-like object) against physical conservation."""
     with suppress_rdkit_warnings():
+        if mol_cache is not None:
+            return _audit_macro_conservation_cached(
+                init_frags, reagent_smiles_str, bp, pool, parsed_cond_json, mol_cache
+            )
         sub_mols = [Chem.MolFromSmiles(s) for s in init_frags if s]
         sub_mols = [m for m in sub_mols if m is not None]
         eff_reag_str = reagent_smiles_str

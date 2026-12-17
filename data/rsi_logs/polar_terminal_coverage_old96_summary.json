@@ -1,0 +1,2116 @@
+{
+  "schema": "orgchem_mech.polar_terminal_coverage_summary.v1",
+  "cohort": "both",
+  "n_problems": 96,
+  "seeds": [
+    42,
+    7,
+    123
+  ],
+  "n_predictions": 288,
+  "execution_guardrails": {
+    "offline_only": true,
+    "model_inference_executed": false,
+    "new_search_executed": false,
+    "reranker_or_fusion_built": false,
+    "confirm_380_touched": false,
+    "tier3_touched": false,
+    "external_data_touched": false,
+    "default_arm_changed": false
+  },
+  "input_hashes": {
+    "polar_steps_split_json": "132dea006b0ca13297b6e387a9a034af5ce25d77e63f20f15541549b830cb860",
+    "polar_steps_cohorts_json": "c357b8d01cd5acca233d97ad454991c2ee8b2c343a91753977703eb7be432186",
+    "polar_ablation_cde_old96_summary_json": "45817063ae710411d1b2b9a95c91bba5702c77167ef27632b257218077058c3c",
+    "polar_ablation_cde_old96_seed_json": {
+      "42": "fcd70161e50f76d20cd2f8e44f2a303c4e828ec573157391864f85a3ec527e13",
+      "7": "3784a86c20ed23dbf47891be0ba59a21e095d27a54a201f790d11c07941ee698",
+      "123": "cbbd54963a51a18742da4b44535254738d9208d9f0d1b17bffe59c68da26c6b9"
+    }
+  },
+  "output_items_path": "data/rsi_logs/polar_terminal_coverage_old96_items.json",
+  "output_items_sha256": "c1748254c3d8073c3da8e057707d87cdb9bf55198ee1ff87b2972532efc40620",
+  "section1_pairing_and_baselines": {
+    "pairing": {
+      "expected_pairs": 288,
+      "paired_count": 288,
+      "unique_problem_count": 96,
+      "seeds": [
+        42,
+        7,
+        123
+      ],
+      "duplicate_pairs": 0,
+      "missing_pairs": 0,
+      "recomputation_discrepancies": {
+        "rank": 0,
+        "exact_path": 0,
+        "first_in_top8": 0,
+        "products_invariant": 0
+      }
+    },
+    "per_seed_totals": {
+      "42": {
+        "C": {
+          "first_top8": 46,
+          "top1": 24,
+          "top4": 28,
+          "exact_path": 24
+        },
+        "D": {
+          "first_top8": 52,
+          "top1": 18,
+          "top4": 27,
+          "exact_path": 14
+        },
+        "E": {
+          "first_top8": 57,
+          "top1": 24,
+          "top4": 32,
+          "exact_path": 24
+        }
+      },
+      "7": {
+        "C": {
+          "first_top8": 56,
+          "top1": 30,
+          "top4": 44,
+          "exact_path": 23
+        },
+        "D": {
+          "first_top8": 57,
+          "top1": 24,
+          "top4": 34,
+          "exact_path": 17
+        },
+        "E": {
+          "first_top8": 59,
+          "top1": 26,
+          "top4": 42,
+          "exact_path": 23
+        }
+      },
+      "123": {
+        "C": {
+          "first_top8": 45,
+          "top1": 25,
+          "top4": 32,
+          "exact_path": 25
+        },
+        "D": {
+          "first_top8": 44,
+          "top1": 16,
+          "top4": 27,
+          "exact_path": 11
+        },
+        "E": {
+          "first_top8": 46,
+          "top1": 25,
+          "top4": 32,
+          "exact_path": 25
+        }
+      }
+    },
+    "pooled_totals": {
+      "C": {
+        "first_top8": 147,
+        "top1": 79,
+        "top4": 104,
+        "exact_path": 72
+      },
+      "D": {
+        "first_top8": 153,
+        "top1": 58,
+        "top4": 88,
+        "exact_path": 42
+      },
+      "E": {
+        "first_top8": 162,
+        "top1": 75,
+        "top4": 106,
+        "exact_path": 72
+      }
+    },
+    "baseline_12_verification": {
+      "all_12_matched": true,
+      "checks": [
+        {
+          "arm": "C",
+          "metric": "first_top8",
+          "expected": 147,
+          "recomputed": 147,
+          "summary_json": 147,
+          "matched": true
+        },
+        {
+          "arm": "C",
+          "metric": "top1",
+          "expected": 79,
+          "recomputed": 79,
+          "summary_json": 79,
+          "matched": true
+        },
+        {
+          "arm": "C",
+          "metric": "top4",
+          "expected": 104,
+          "recomputed": 104,
+          "summary_json": 104,
+          "matched": true
+        },
+        {
+          "arm": "C",
+          "metric": "exact_path",
+          "expected": 72,
+          "recomputed": 72,
+          "summary_json": 72,
+          "matched": true
+        },
+        {
+          "arm": "D",
+          "metric": "first_top8",
+          "expected": 153,
+          "recomputed": 153,
+          "summary_json": 153,
+          "matched": true
+        },
+        {
+          "arm": "D",
+          "metric": "top1",
+          "expected": 58,
+          "recomputed": 58,
+          "summary_json": 58,
+          "matched": true
+        },
+        {
+          "arm": "D",
+          "metric": "top4",
+          "expected": 88,
+          "recomputed": 88,
+          "summary_json": 88,
+          "matched": true
+        },
+        {
+          "arm": "D",
+          "metric": "exact_path",
+          "expected": 42,
+          "recomputed": 42,
+          "summary_json": 42,
+          "matched": true
+        },
+        {
+          "arm": "E",
+          "metric": "first_top8",
+          "expected": 162,
+          "recomputed": 162,
+          "summary_json": 162,
+          "matched": true
+        },
+        {
+          "arm": "E",
+          "metric": "top1",
+          "expected": 75,
+          "recomputed": 75,
+          "summary_json": 75,
+          "matched": true
+        },
+        {
+          "arm": "E",
+          "metric": "top4",
+          "expected": 106,
+          "recomputed": 106,
+          "summary_json": 106,
+          "matched": true
+        },
+        {
+          "arm": "E",
+          "metric": "exact_path",
+          "expected": 72,
+          "recomputed": 72,
+          "summary_json": 72,
+          "matched": true
+        }
+      ]
+    }
+  },
+  "section2_arm_c_decomposition": {
+    "pooled": {
+      "n": 288,
+      "rank_1": 79,
+      "rank_1_pct": 27.43,
+      "rank_2_to_4": 25,
+      "rank_2_to_4_pct": 8.68,
+      "rank_2": 16,
+      "rank_3": 4,
+      "rank_4": 5,
+      "not_in_top4_rank_0": 184,
+      "not_in_top4_pct": 63.89,
+      "top4_oracle_ceiling_count": 104,
+      "top4_oracle_ceiling_pct": 36.11,
+      "max_gain_over_top1_pp": 8.68
+    },
+    "per_seed": {
+      "42": {
+        "n": 96,
+        "rank_1": 24,
+        "rank_1_pct": 25.0,
+        "rank_2_to_4": 4,
+        "rank_2_to_4_pct": 4.17,
+        "rank_2": 2,
+        "rank_3": 2,
+        "rank_4": 0,
+        "not_in_top4_rank_0": 68,
+        "not_in_top4_pct": 70.83,
+        "top4_oracle_ceiling_count": 28,
+        "top4_oracle_ceiling_pct": 29.17,
+        "max_gain_over_top1_pp": 4.17
+      },
+      "7": {
+        "n": 96,
+        "rank_1": 30,
+        "rank_1_pct": 31.25,
+        "rank_2_to_4": 14,
+        "rank_2_to_4_pct": 14.58,
+        "rank_2": 11,
+        "rank_3": 1,
+        "rank_4": 2,
+        "not_in_top4_rank_0": 52,
+        "not_in_top4_pct": 54.17,
+        "top4_oracle_ceiling_count": 44,
+        "top4_oracle_ceiling_pct": 45.83,
+        "max_gain_over_top1_pp": 14.58
+      },
+      "123": {
+        "n": 96,
+        "rank_1": 25,
+        "rank_1_pct": 26.04,
+        "rank_2_to_4": 7,
+        "rank_2_to_4_pct": 7.29,
+        "rank_2": 3,
+        "rank_3": 1,
+        "rank_4": 3,
+        "not_in_top4_rank_0": 64,
+        "not_in_top4_pct": 66.67,
+        "top4_oracle_ceiling_count": 32,
+        "top4_oracle_ceiling_pct": 33.33,
+        "max_gain_over_top1_pp": 7.29
+      }
+    },
+    "by_step_count": {
+      "single_step": {
+        "n": 42,
+        "rank_1": 0,
+        "rank_1_pct": 0.0,
+        "rank_2_to_4": 1,
+        "rank_2_to_4_pct": 2.38,
+        "rank_2": 0,
+        "rank_3": 1,
+        "rank_4": 0,
+        "not_in_top4_rank_0": 41,
+        "not_in_top4_pct": 97.62,
+        "top4_oracle_ceiling_count": 1,
+        "top4_oracle_ceiling_pct": 2.38,
+        "max_gain_over_top1_pp": 2.38
+      },
+      "multi_step": {
+        "n": 246,
+        "rank_1": 79,
+        "rank_1_pct": 32.11,
+        "rank_2_to_4": 24,
+        "rank_2_to_4_pct": 9.76,
+        "rank_2": 16,
+        "rank_3": 3,
+        "rank_4": 5,
+        "not_in_top4_rank_0": 143,
+        "not_in_top4_pct": 58.13,
+        "top4_oracle_ceiling_count": 103,
+        "top4_oracle_ceiling_pct": 41.87,
+        "max_gain_over_top1_pp": 9.76
+      }
+    },
+    "by_step0_first_top8": {
+      "c_first_in_top8_true": {
+        "n": 147,
+        "rank_1": 78,
+        "rank_1_pct": 53.06,
+        "rank_2_to_4": 24,
+        "rank_2_to_4_pct": 16.33,
+        "rank_2": 16,
+        "rank_3": 3,
+        "rank_4": 5,
+        "not_in_top4_rank_0": 45,
+        "not_in_top4_pct": 30.61,
+        "top4_oracle_ceiling_count": 102,
+        "top4_oracle_ceiling_pct": 69.39,
+        "max_gain_over_top1_pp": 16.33
+      },
+      "c_first_in_top8_false": {
+        "n": 141,
+        "rank_1": 1,
+        "rank_1_pct": 0.71,
+        "rank_2_to_4": 1,
+        "rank_2_to_4_pct": 0.71,
+        "rank_2": 0,
+        "rank_3": 1,
+        "rank_4": 0,
+        "not_in_top4_rank_0": 139,
+        "not_in_top4_pct": 98.58,
+        "top4_oracle_ceiling_count": 2,
+        "top4_oracle_ceiling_pct": 1.42,
+        "max_gain_over_top1_pp": 0.71
+      }
+    },
+    "oracle_ceiling": {
+      "current_top1_count": 79,
+      "current_top1_pct": 27.43,
+      "fixed_pool_top4_count": 104,
+      "fixed_pool_oracle_pct": 36.11,
+      "max_gain_count": 25,
+      "max_gain_pp": 8.68,
+      "is_post_hoc_upper_bound_only": true,
+      "not_expected_reranker_gain": true,
+      "not_in_top4_implies_never_generated_internally": false,
+      "caveat_zh": "36.11%（相对现状 27.43% 最多 +8.68 个百分点）仅是固定 Top-4 输出池上的事后理想排序上限，不是可预期涨幅；未进前四（184/288）只说明未进入最终输出的 4 个去重终产物，不能表述为内部束搜索从未生成过正确结构。"
+    },
+    "rank_2_to_4_cases": [
+      {
+        "seed": 42,
+        "id": "MECH_5913",
+        "steps": 3,
+        "c_rank": 2,
+        "c_conf": 0.8963302107244898,
+        "c_first_in_top8": true,
+        "c_first_state_rank": 2,
+        "c_depth": 2,
+        "c_expansions": 8,
+        "e_rank": 2
+      },
+      {
+        "seed": 42,
+        "id": "MECH_8506",
+        "steps": 3,
+        "c_rank": 2,
+        "c_conf": 0.8966526900538425,
+        "c_first_in_top8": true,
+        "c_first_state_rank": 4,
+        "c_depth": 2,
+        "c_expansions": 8,
+        "e_rank": 2
+      },
+      {
+        "seed": 42,
+        "id": "MECH_27081",
+        "steps": 2,
+        "c_rank": 3,
+        "c_conf": 0.7675153975894022,
+        "c_first_in_top8": true,
+        "c_first_state_rank": 2,
+        "c_depth": 1,
+        "c_expansions": 8,
+        "e_rank": 4
+      },
+      {
+        "seed": 42,
+        "id": "MECH_7023",
+        "steps": 2,
+        "c_rank": 3,
+        "c_conf": 0.7329831341883983,
+        "c_first_in_top8": true,
+        "c_first_state_rank": 2,
+        "c_depth": 1,
+        "c_expansions": 2,
+        "e_rank": 3
+      },
+      {
+        "seed": 7,
+        "id": "MECH_12686",
+        "steps": 4,
+        "c_rank": 2,
+        "c_conf": 0.5585023899334315,
+        "c_first_in_top8": true,
+        "c_first_state_rank": 2,
+        "c_depth": 1,
+        "c_expansions": 8,
+        "e_rank": 2
+      },
+      {
+        "seed": 7,
+        "id": "MECH_19601",
+        "steps": 3,
+        "c_rank": 2,
+        "c_conf": 0.584209155362748,
+        "c_first_in_top8": true,
+        "c_first_state_rank": 1,
+        "c_depth": 4,
+        "c_expansions": 8,
+        "e_rank": 2
+      },
+      {
+        "seed": 7,
+        "id": "MECH_22083",
+        "steps": 3,
+        "c_rank": 2,
+        "c_conf": 0.9549132962682852,
+        "c_first_in_top8": true,
+        "c_first_state_rank": 2,
+        "c_depth": 3,
+        "c_expansions": 8,
+        "e_rank": 2
+      },
+      {
+        "seed": 7,
+        "id": "MECH_23280",
+        "steps": 3,
+        "c_rank": 2,
+        "c_conf": 0.5766675721643132,
+        "c_first_in_top8": true,
+        "c_first_state_rank": 1,
+        "c_depth": 5,
+        "c_expansions": 6,
+        "e_rank": 2
+      },
+      {
+        "seed": 7,
+        "id": "MECH_26641",
+        "steps": 2,
+        "c_rank": 2,
+        "c_conf": 0.5369571962190595,
+        "c_first_in_top8": true,
+        "c_first_state_rank": 4,
+        "c_depth": 2,
+        "c_expansions": 8,
+        "e_rank": 2
+      },
+      {
+        "seed": 7,
+        "id": "MECH_5326",
+        "steps": 4,
+        "c_rank": 2,
+        "c_conf": 0.6304509139964296,
+        "c_first_in_top8": true,
+        "c_first_state_rank": 2,
+        "c_depth": 5,
+        "c_expansions": 8,
+        "e_rank": 2
+      },
+      {
+        "seed": 7,
+        "id": "MECH_5913",
+        "steps": 3,
+        "c_rank": 2,
+        "c_conf": 0.9711813749816812,
+        "c_first_in_top8": true,
+        "c_first_state_rank": 2,
+        "c_depth": 2,
+        "c_expansions": 5,
+        "e_rank": 2
+      },
+      {
+        "seed": 7,
+        "id": "MECH_7023",
+        "steps": 2,
+        "c_rank": 2,
+        "c_conf": 0.5348131519262336,
+        "c_first_in_top8": true,
+        "c_first_state_rank": 2,
+        "c_depth": 1,
+        "c_expansions": 2,
+        "e_rank": 2
+      },
+      {
+        "seed": 7,
+        "id": "MECH_8506",
+        "steps": 3,
+        "c_rank": 2,
+        "c_conf": 0.6742159699181719,
+        "c_first_in_top8": true,
+        "c_first_state_rank": 2,
+        "c_depth": 2,
+        "c_expansions": 8,
+        "e_rank": 2
+      },
+      {
+        "seed": 7,
+        "id": "MECH_8995",
+        "steps": 2,
+        "c_rank": 2,
+        "c_conf": 0.6285123707335185,
+        "c_first_in_top8": true,
+        "c_first_state_rank": 3,
+        "c_depth": 2,
+        "c_expansions": 8,
+        "e_rank": 2
+      },
+      {
+        "seed": 7,
+        "id": "MECH_9684",
+        "steps": 4,
+        "c_rank": 2,
+        "c_conf": 0.7820942878292341,
+        "c_first_in_top8": true,
+        "c_first_state_rank": 2,
+        "c_depth": 1,
+        "c_expansions": 8,
+        "e_rank": 2
+      },
+      {
+        "seed": 7,
+        "id": "MECH_8509",
+        "steps": 1,
+        "c_rank": 3,
+        "c_conf": 0.5073639631418215,
+        "c_first_in_top8": false,
+        "c_first_state_rank": 0,
+        "c_depth": 1,
+        "c_expansions": 7,
+        "e_rank": 0
+      },
+      {
+        "seed": 7,
+        "id": "MECH_4195",
+        "steps": 2,
+        "c_rank": 4,
+        "c_conf": 0.7414803417242406,
+        "c_first_in_top8": true,
+        "c_first_state_rank": 3,
+        "c_depth": 3,
+        "c_expansions": 5,
+        "e_rank": 4
+      },
+      {
+        "seed": 7,
+        "id": "MECH_8955",
+        "steps": 2,
+        "c_rank": 4,
+        "c_conf": 0.4230010435813211,
+        "c_first_in_top8": true,
+        "c_first_state_rank": 4,
+        "c_depth": 3,
+        "c_expansions": 4,
+        "e_rank": 4
+      },
+      {
+        "seed": 123,
+        "id": "MECH_22567",
+        "steps": 2,
+        "c_rank": 2,
+        "c_conf": 0.6221477247512981,
+        "c_first_in_top8": true,
+        "c_first_state_rank": 1,
+        "c_depth": 1,
+        "c_expansions": 3,
+        "e_rank": 2
+      },
+      {
+        "seed": 123,
+        "id": "MECH_8506",
+        "steps": 3,
+        "c_rank": 2,
+        "c_conf": 0.9445263509245244,
+        "c_first_in_top8": true,
+        "c_first_state_rank": 4,
+        "c_depth": 2,
+        "c_expansions": 8,
+        "e_rank": 2
+      },
+      {
+        "seed": 123,
+        "id": "MECH_9077",
+        "steps": 2,
+        "c_rank": 2,
+        "c_conf": 0.6767769244097357,
+        "c_first_in_top8": true,
+        "c_first_state_rank": 1,
+        "c_depth": 1,
+        "c_expansions": 5,
+        "e_rank": 2
+      },
+      {
+        "seed": 123,
+        "id": "MECH_7023",
+        "steps": 2,
+        "c_rank": 3,
+        "c_conf": 0.35979631634499654,
+        "c_first_in_top8": true,
+        "c_first_state_rank": 1,
+        "c_depth": 1,
+        "c_expansions": 2,
+        "e_rank": 3
+      },
+      {
+        "seed": 123,
+        "id": "MECH_4195",
+        "steps": 2,
+        "c_rank": 4,
+        "c_conf": 0.9506170106859301,
+        "c_first_in_top8": true,
+        "c_first_state_rank": 3,
+        "c_depth": 1,
+        "c_expansions": 5,
+        "e_rank": 4
+      },
+      {
+        "seed": 123,
+        "id": "MECH_8955",
+        "steps": 2,
+        "c_rank": 4,
+        "c_conf": 0.9287452896123103,
+        "c_first_in_top8": true,
+        "c_first_state_rank": 2,
+        "c_depth": 1,
+        "c_expansions": 3,
+        "e_rank": 4
+      },
+      {
+        "seed": 123,
+        "id": "MECH_8995",
+        "steps": 2,
+        "c_rank": 4,
+        "c_conf": 0.8804186144272919,
+        "c_first_in_top8": true,
+        "c_first_state_rank": 3,
+        "c_depth": 1,
+        "c_expansions": 3,
+        "e_rank": 4
+      }
+    ]
+  },
+  "section3_ce_top4_contingency": {
+    "pooled_288": {
+      "n": 288,
+      "both_hit": 102,
+      "c_only": 2,
+      "e_only": 4,
+      "neither": 180,
+      "c_marginal": 104,
+      "c_marginal_pct": 36.11,
+      "e_marginal": 106,
+      "e_marginal_pct": 36.81,
+      "union_hit": 108,
+      "union_coverage_pct": 37.5,
+      "union_gain_over_c_count": 4,
+      "union_gain_over_c_pp": 1.39,
+      "union_gain_over_e_count": 2,
+      "union_gain_over_e_pp": 0.69
+    },
+    "per_seed_96": {
+      "42": {
+        "n": 96,
+        "both_hit": 28,
+        "c_only": 0,
+        "e_only": 4,
+        "neither": 64,
+        "c_marginal": 28,
+        "c_marginal_pct": 29.17,
+        "e_marginal": 32,
+        "e_marginal_pct": 33.33,
+        "union_hit": 32,
+        "union_coverage_pct": 33.33,
+        "union_gain_over_c_count": 4,
+        "union_gain_over_c_pp": 4.16,
+        "union_gain_over_e_count": 0,
+        "union_gain_over_e_pp": 0.0
+      },
+      "7": {
+        "n": 96,
+        "both_hit": 42,
+        "c_only": 2,
+        "e_only": 0,
+        "neither": 52,
+        "c_marginal": 44,
+        "c_marginal_pct": 45.83,
+        "e_marginal": 42,
+        "e_marginal_pct": 43.75,
+        "union_hit": 44,
+        "union_coverage_pct": 45.83,
+        "union_gain_over_c_count": 0,
+        "union_gain_over_c_pp": 0.0,
+        "union_gain_over_e_count": 2,
+        "union_gain_over_e_pp": 2.08
+      },
+      "123": {
+        "n": 96,
+        "both_hit": 32,
+        "c_only": 0,
+        "e_only": 0,
+        "neither": 64,
+        "c_marginal": 32,
+        "c_marginal_pct": 33.33,
+        "e_marginal": 32,
+        "e_marginal_pct": 33.33,
+        "union_hit": 32,
+        "union_coverage_pct": 33.33,
+        "union_gain_over_c_count": 0,
+        "union_gain_over_c_pp": 0.0,
+        "union_gain_over_e_count": 0,
+        "union_gain_over_e_pp": 0.0
+      }
+    },
+    "dedup_per_problem_96": {
+      "ever_hit_ge_1_of_3_seeds": {
+        "n": 96,
+        "both_hit": 43,
+        "c_only": 2,
+        "e_only": 1,
+        "neither": 50,
+        "c_marginal": 45,
+        "c_marginal_pct": 46.88,
+        "e_marginal": 44,
+        "e_marginal_pct": 45.83,
+        "union_hit": 46,
+        "union_coverage_pct": 47.92,
+        "union_gain_over_c_count": 1,
+        "union_gain_over_c_pp": 1.04,
+        "union_gain_over_e_count": 2,
+        "union_gain_over_e_pp": 2.09
+      },
+      "majority_hit_ge_2_of_3_seeds": {
+        "n": 96,
+        "both_hit": 32,
+        "c_only": 0,
+        "e_only": 3,
+        "neither": 61,
+        "c_marginal": 32,
+        "c_marginal_pct": 33.33,
+        "e_marginal": 35,
+        "e_marginal_pct": 36.46,
+        "union_hit": 35,
+        "union_coverage_pct": 36.46,
+        "union_gain_over_c_count": 3,
+        "union_gain_over_c_pp": 3.13,
+        "union_gain_over_e_count": 0,
+        "union_gain_over_e_pp": 0.0
+      },
+      "all_3_seeds_hit": {
+        "n": 96,
+        "both_hit": 27,
+        "c_only": 0,
+        "e_only": 0,
+        "neither": 69,
+        "c_marginal": 27,
+        "c_marginal_pct": 28.12,
+        "e_marginal": 27,
+        "e_marginal_pct": 28.12,
+        "union_hit": 27,
+        "union_coverage_pct": 28.12,
+        "union_gain_over_c_count": 0,
+        "union_gain_over_c_pp": 0.0,
+        "union_gain_over_e_count": 0,
+        "union_gain_over_e_pp": 0.0
+      },
+      "seed_averaged_union_rate_pct": 37.5,
+      "distinct_e_only_problem_ids": [
+        "MECH_10520",
+        "MECH_11518",
+        "MECH_28259",
+        "MECH_9003"
+      ],
+      "distinct_e_only_problem_count": 4,
+      "distinct_c_only_problem_ids": [
+        "MECH_26628",
+        "MECH_8509"
+      ],
+      "distinct_c_only_problem_count": 2,
+      "discordant_problems_all_seeds": {
+        "MECH_10520": [
+          {
+            "seed": 42,
+            "c_rank": 0,
+            "e_rank": 4,
+            "ce_top4_cell": "e_only",
+            "c_first_in_top8": false,
+            "e_first_in_top8": true
+          },
+          {
+            "seed": 7,
+            "c_rank": 1,
+            "e_rank": 2,
+            "ce_top4_cell": "both_hit",
+            "c_first_in_top8": true,
+            "e_first_in_top8": false
+          },
+          {
+            "seed": 123,
+            "c_rank": 0,
+            "e_rank": 0,
+            "ce_top4_cell": "neither",
+            "c_first_in_top8": false,
+            "e_first_in_top8": false
+          }
+        ],
+        "MECH_11518": [
+          {
+            "seed": 42,
+            "c_rank": 0,
+            "e_rank": 4,
+            "ce_top4_cell": "e_only",
+            "c_first_in_top8": false,
+            "e_first_in_top8": true
+          },
+          {
+            "seed": 7,
+            "c_rank": 1,
+            "e_rank": 3,
+            "ce_top4_cell": "both_hit",
+            "c_first_in_top8": false,
+            "e_first_in_top8": false
+          },
+          {
+            "seed": 123,
+            "c_rank": 0,
+            "e_rank": 0,
+            "ce_top4_cell": "neither",
+            "c_first_in_top8": false,
+            "e_first_in_top8": false
+          }
+        ],
+        "MECH_26628": [
+          {
+            "seed": 42,
+            "c_rank": 0,
+            "e_rank": 0,
+            "ce_top4_cell": "neither",
+            "c_first_in_top8": false,
+            "e_first_in_top8": true
+          },
+          {
+            "seed": 7,
+            "c_rank": 1,
+            "e_rank": 0,
+            "ce_top4_cell": "c_only",
+            "c_first_in_top8": true,
+            "e_first_in_top8": false
+          },
+          {
+            "seed": 123,
+            "c_rank": 0,
+            "e_rank": 0,
+            "ce_top4_cell": "neither",
+            "c_first_in_top8": false,
+            "e_first_in_top8": false
+          }
+        ],
+        "MECH_28259": [
+          {
+            "seed": 42,
+            "c_rank": 0,
+            "e_rank": 4,
+            "ce_top4_cell": "e_only",
+            "c_first_in_top8": false,
+            "e_first_in_top8": true
+          },
+          {
+            "seed": 7,
+            "c_rank": 1,
+            "e_rank": 2,
+            "ce_top4_cell": "both_hit",
+            "c_first_in_top8": true,
+            "e_first_in_top8": false
+          },
+          {
+            "seed": 123,
+            "c_rank": 0,
+            "e_rank": 0,
+            "ce_top4_cell": "neither",
+            "c_first_in_top8": false,
+            "e_first_in_top8": false
+          }
+        ],
+        "MECH_8509": [
+          {
+            "seed": 42,
+            "c_rank": 0,
+            "e_rank": 0,
+            "ce_top4_cell": "neither",
+            "c_first_in_top8": false,
+            "e_first_in_top8": false
+          },
+          {
+            "seed": 7,
+            "c_rank": 3,
+            "e_rank": 0,
+            "ce_top4_cell": "c_only",
+            "c_first_in_top8": false,
+            "e_first_in_top8": false
+          },
+          {
+            "seed": 123,
+            "c_rank": 0,
+            "e_rank": 0,
+            "ce_top4_cell": "neither",
+            "c_first_in_top8": false,
+            "e_first_in_top8": false
+          }
+        ],
+        "MECH_9003": [
+          {
+            "seed": 42,
+            "c_rank": 0,
+            "e_rank": 3,
+            "ce_top4_cell": "e_only",
+            "c_first_in_top8": false,
+            "e_first_in_top8": true
+          },
+          {
+            "seed": 7,
+            "c_rank": 0,
+            "e_rank": 0,
+            "ce_top4_cell": "neither",
+            "c_first_in_top8": false,
+            "e_first_in_top8": false
+          },
+          {
+            "seed": 123,
+            "c_rank": 0,
+            "e_rank": 0,
+            "ce_top4_cell": "neither",
+            "c_first_in_top8": false,
+            "e_first_in_top8": false
+          }
+        ]
+      }
+    },
+    "discordant_predictions": [
+      {
+        "seed": 7,
+        "id": "MECH_26628",
+        "cell": "c_only",
+        "steps": 4,
+        "c_rank": 1,
+        "e_rank": 0,
+        "c_first_in_top8": true,
+        "e_first_in_top8": false
+      },
+      {
+        "seed": 7,
+        "id": "MECH_8509",
+        "cell": "c_only",
+        "steps": 1,
+        "c_rank": 3,
+        "e_rank": 0,
+        "c_first_in_top8": false,
+        "e_first_in_top8": false
+      },
+      {
+        "seed": 42,
+        "id": "MECH_10520",
+        "cell": "e_only",
+        "steps": 4,
+        "c_rank": 0,
+        "e_rank": 4,
+        "c_first_in_top8": false,
+        "e_first_in_top8": true
+      },
+      {
+        "seed": 42,
+        "id": "MECH_11518",
+        "cell": "e_only",
+        "steps": 4,
+        "c_rank": 0,
+        "e_rank": 4,
+        "c_first_in_top8": false,
+        "e_first_in_top8": true
+      },
+      {
+        "seed": 42,
+        "id": "MECH_28259",
+        "cell": "e_only",
+        "steps": 4,
+        "c_rank": 0,
+        "e_rank": 4,
+        "c_first_in_top8": false,
+        "e_first_in_top8": true
+      },
+      {
+        "seed": 42,
+        "id": "MECH_9003",
+        "cell": "e_only",
+        "steps": 1,
+        "c_rank": 0,
+        "e_rank": 3,
+        "c_first_in_top8": false,
+        "e_first_in_top8": true
+      }
+    ],
+    "complementarity_rule": {
+      "min_e_only_total": 9,
+      "min_seeds_with_e_only": 2,
+      "observed_e_only_total": 4,
+      "observed_seeds_with_e_only_count": 1,
+      "observed_seeds_with_e_only": [
+        "42"
+      ],
+      "meets_min_total": false,
+      "meets_min_seeds": false,
+      "is_complementary_signal": false,
+      "judgment": "limited_theoretical_gain",
+      "judgment_zh": "理论收益有限",
+      "fusion_implemented": false
+    }
+  },
+  "section4_ce_first_step_transitions": {
+    "net_first_top8_accounting": {
+      "c_first_top8": 147,
+      "e_first_top8": 162,
+      "gained_count": 18,
+      "lost_count": 3,
+      "retained_count": 144,
+      "neither_count": 123,
+      "net_gained_minus_lost": 15
+    },
+    "pooled_288": {
+      "gained": {
+        "n": 18,
+        "C": {
+          "top1": 0,
+          "top1_rate": 0.0,
+          "top1_pct": 0.0,
+          "top4": 0,
+          "top4_rate": 0.0,
+          "top4_pct": 0.0,
+          "exact_path": 0,
+          "exact_path_rate": 0.0,
+          "exact_path_pct": 0.0
+        },
+        "E": {
+          "top1": 0,
+          "top1_rate": 0.0,
+          "top1_pct": 0.0,
+          "top4": 4,
+          "top4_rate": 0.2222,
+          "top4_pct": 22.22,
+          "exact_path": 0,
+          "exact_path_rate": 0.0,
+          "exact_path_pct": 0.0
+        },
+        "delta_E_minus_C": {
+          "top1": 0,
+          "top4": 4,
+          "exact_path": 0
+        },
+        "intermediate_elimination_cause": "不可观察（已有离线日志仅记录首步 Top-8 诊断与终态前四输出，未保存第 2 步起逐轮束搜索展开快照、STOP 概率及中间剪枝轨迹，故不推断具体淘汰原因）"
+      },
+      "lost": {
+        "n": 3,
+        "C": {
+          "top1": 3,
+          "top1_rate": 1.0,
+          "top1_pct": 100.0,
+          "top4": 3,
+          "top4_rate": 1.0,
+          "top4_pct": 100.0,
+          "exact_path": 0,
+          "exact_path_rate": 0.0,
+          "exact_path_pct": 0.0
+        },
+        "E": {
+          "top1": 0,
+          "top1_rate": 0.0,
+          "top1_pct": 0.0,
+          "top4": 2,
+          "top4_rate": 0.6667,
+          "top4_pct": 66.67,
+          "exact_path": 0,
+          "exact_path_rate": 0.0,
+          "exact_path_pct": 0.0
+        },
+        "delta_E_minus_C": {
+          "top1": -3,
+          "top4": -1,
+          "exact_path": 0
+        },
+        "intermediate_elimination_cause": "不可观察（已有离线日志仅记录首步 Top-8 诊断与终态前四输出，未保存第 2 步起逐轮束搜索展开快照、STOP 概率及中间剪枝轨迹，故不推断具体淘汰原因）"
+      },
+      "retained": {
+        "n": 144,
+        "C": {
+          "top1": 75,
+          "top1_rate": 0.5208,
+          "top1_pct": 52.08,
+          "top4": 99,
+          "top4_rate": 0.6875,
+          "top4_pct": 68.75,
+          "exact_path": 72,
+          "exact_path_rate": 0.5,
+          "exact_path_pct": 50.0
+        },
+        "E": {
+          "top1": 75,
+          "top1_rate": 0.5208,
+          "top1_pct": 52.08,
+          "top4": 99,
+          "top4_rate": 0.6875,
+          "top4_pct": 68.75,
+          "exact_path": 72,
+          "exact_path_rate": 0.5,
+          "exact_path_pct": 50.0
+        },
+        "delta_E_minus_C": {
+          "top1": 0,
+          "top4": 0,
+          "exact_path": 0
+        },
+        "intermediate_elimination_cause": "不可观察（已有离线日志仅记录首步 Top-8 诊断与终态前四输出，未保存第 2 步起逐轮束搜索展开快照、STOP 概率及中间剪枝轨迹，故不推断具体淘汰原因）"
+      },
+      "neither": {
+        "n": 123,
+        "C": {
+          "top1": 1,
+          "top1_rate": 0.0081,
+          "top1_pct": 0.81,
+          "top4": 2,
+          "top4_rate": 0.0163,
+          "top4_pct": 1.63,
+          "exact_path": 0,
+          "exact_path_rate": 0.0,
+          "exact_path_pct": 0.0
+        },
+        "E": {
+          "top1": 0,
+          "top1_rate": 0.0,
+          "top1_pct": 0.0,
+          "top4": 1,
+          "top4_rate": 0.0081,
+          "top4_pct": 0.81,
+          "exact_path": 0,
+          "exact_path_rate": 0.0,
+          "exact_path_pct": 0.0
+        },
+        "delta_E_minus_C": {
+          "top1": -1,
+          "top4": -1,
+          "exact_path": 0
+        },
+        "intermediate_elimination_cause": "不可观察（已有离线日志仅记录首步 Top-8 诊断与终态前四输出，未保存第 2 步起逐轮束搜索展开快照、STOP 概率及中间剪枝轨迹，故不推断具体淘汰原因）"
+      }
+    },
+    "per_seed_96": {
+      "42": {
+        "net_first_top8_delta": 11,
+        "groups": {
+          "gained": {
+            "n": 11,
+            "C": {
+              "top1": 0,
+              "top1_rate": 0.0,
+              "top1_pct": 0.0,
+              "top4": 0,
+              "top4_rate": 0.0,
+              "top4_pct": 0.0,
+              "exact_path": 0,
+              "exact_path_rate": 0.0,
+              "exact_path_pct": 0.0
+            },
+            "E": {
+              "top1": 0,
+              "top1_rate": 0.0,
+              "top1_pct": 0.0,
+              "top4": 4,
+              "top4_rate": 0.3636,
+              "top4_pct": 36.36,
+              "exact_path": 0,
+              "exact_path_rate": 0.0,
+              "exact_path_pct": 0.0
+            },
+            "delta_E_minus_C": {
+              "top1": 0,
+              "top4": 4,
+              "exact_path": 0
+            },
+            "intermediate_elimination_cause": "不可观察（已有离线日志仅记录首步 Top-8 诊断与终态前四输出，未保存第 2 步起逐轮束搜索展开快照、STOP 概率及中间剪枝轨迹，故不推断具体淘汰原因）"
+          },
+          "lost": {
+            "n": 0,
+            "C": {
+              "top1": 0,
+              "top1_rate": 0.0,
+              "top1_pct": 0.0,
+              "top4": 0,
+              "top4_rate": 0.0,
+              "top4_pct": 0.0,
+              "exact_path": 0,
+              "exact_path_rate": 0.0,
+              "exact_path_pct": 0.0
+            },
+            "E": {
+              "top1": 0,
+              "top1_rate": 0.0,
+              "top1_pct": 0.0,
+              "top4": 0,
+              "top4_rate": 0.0,
+              "top4_pct": 0.0,
+              "exact_path": 0,
+              "exact_path_rate": 0.0,
+              "exact_path_pct": 0.0
+            },
+            "delta_E_minus_C": {
+              "top1": 0,
+              "top4": 0,
+              "exact_path": 0
+            },
+            "intermediate_elimination_cause": "不可观察（已有离线日志仅记录首步 Top-8 诊断与终态前四输出，未保存第 2 步起逐轮束搜索展开快照、STOP 概率及中间剪枝轨迹，故不推断具体淘汰原因）"
+          },
+          "retained": {
+            "n": 46,
+            "C": {
+              "top1": 24,
+              "top1_rate": 0.5217,
+              "top1_pct": 52.17,
+              "top4": 28,
+              "top4_rate": 0.6087,
+              "top4_pct": 60.87,
+              "exact_path": 24,
+              "exact_path_rate": 0.5217,
+              "exact_path_pct": 52.17
+            },
+            "E": {
+              "top1": 24,
+              "top1_rate": 0.5217,
+              "top1_pct": 52.17,
+              "top4": 28,
+              "top4_rate": 0.6087,
+              "top4_pct": 60.87,
+              "exact_path": 24,
+              "exact_path_rate": 0.5217,
+              "exact_path_pct": 52.17
+            },
+            "delta_E_minus_C": {
+              "top1": 0,
+              "top4": 0,
+              "exact_path": 0
+            },
+            "intermediate_elimination_cause": "不可观察（已有离线日志仅记录首步 Top-8 诊断与终态前四输出，未保存第 2 步起逐轮束搜索展开快照、STOP 概率及中间剪枝轨迹，故不推断具体淘汰原因）"
+          },
+          "neither": {
+            "n": 39,
+            "C": {
+              "top1": 0,
+              "top1_rate": 0.0,
+              "top1_pct": 0.0,
+              "top4": 0,
+              "top4_rate": 0.0,
+              "top4_pct": 0.0,
+              "exact_path": 0,
+              "exact_path_rate": 0.0,
+              "exact_path_pct": 0.0
+            },
+            "E": {
+              "top1": 0,
+              "top1_rate": 0.0,
+              "top1_pct": 0.0,
+              "top4": 0,
+              "top4_rate": 0.0,
+              "top4_pct": 0.0,
+              "exact_path": 0,
+              "exact_path_rate": 0.0,
+              "exact_path_pct": 0.0
+            },
+            "delta_E_minus_C": {
+              "top1": 0,
+              "top4": 0,
+              "exact_path": 0
+            },
+            "intermediate_elimination_cause": "不可观察（已有离线日志仅记录首步 Top-8 诊断与终态前四输出，未保存第 2 步起逐轮束搜索展开快照、STOP 概率及中间剪枝轨迹，故不推断具体淘汰原因）"
+          }
+        }
+      },
+      "7": {
+        "net_first_top8_delta": 3,
+        "groups": {
+          "gained": {
+            "n": 6,
+            "C": {
+              "top1": 0,
+              "top1_rate": 0.0,
+              "top1_pct": 0.0,
+              "top4": 0,
+              "top4_rate": 0.0,
+              "top4_pct": 0.0,
+              "exact_path": 0,
+              "exact_path_rate": 0.0,
+              "exact_path_pct": 0.0
+            },
+            "E": {
+              "top1": 0,
+              "top1_rate": 0.0,
+              "top1_pct": 0.0,
+              "top4": 0,
+              "top4_rate": 0.0,
+              "top4_pct": 0.0,
+              "exact_path": 0,
+              "exact_path_rate": 0.0,
+              "exact_path_pct": 0.0
+            },
+            "delta_E_minus_C": {
+              "top1": 0,
+              "top4": 0,
+              "exact_path": 0
+            },
+            "intermediate_elimination_cause": "不可观察（已有离线日志仅记录首步 Top-8 诊断与终态前四输出，未保存第 2 步起逐轮束搜索展开快照、STOP 概率及中间剪枝轨迹，故不推断具体淘汰原因）"
+          },
+          "lost": {
+            "n": 3,
+            "C": {
+              "top1": 3,
+              "top1_rate": 1.0,
+              "top1_pct": 100.0,
+              "top4": 3,
+              "top4_rate": 1.0,
+              "top4_pct": 100.0,
+              "exact_path": 0,
+              "exact_path_rate": 0.0,
+              "exact_path_pct": 0.0
+            },
+            "E": {
+              "top1": 0,
+              "top1_rate": 0.0,
+              "top1_pct": 0.0,
+              "top4": 2,
+              "top4_rate": 0.6667,
+              "top4_pct": 66.67,
+              "exact_path": 0,
+              "exact_path_rate": 0.0,
+              "exact_path_pct": 0.0
+            },
+            "delta_E_minus_C": {
+              "top1": -3,
+              "top4": -1,
+              "exact_path": 0
+            },
+            "intermediate_elimination_cause": "不可观察（已有离线日志仅记录首步 Top-8 诊断与终态前四输出，未保存第 2 步起逐轮束搜索展开快照、STOP 概率及中间剪枝轨迹，故不推断具体淘汰原因）"
+          },
+          "retained": {
+            "n": 53,
+            "C": {
+              "top1": 26,
+              "top1_rate": 0.4906,
+              "top1_pct": 49.06,
+              "top4": 39,
+              "top4_rate": 0.7358,
+              "top4_pct": 73.58,
+              "exact_path": 23,
+              "exact_path_rate": 0.434,
+              "exact_path_pct": 43.4
+            },
+            "E": {
+              "top1": 26,
+              "top1_rate": 0.4906,
+              "top1_pct": 49.06,
+              "top4": 39,
+              "top4_rate": 0.7358,
+              "top4_pct": 73.58,
+              "exact_path": 23,
+              "exact_path_rate": 0.434,
+              "exact_path_pct": 43.4
+            },
+            "delta_E_minus_C": {
+              "top1": 0,
+              "top4": 0,
+              "exact_path": 0
+            },
+            "intermediate_elimination_cause": "不可观察（已有离线日志仅记录首步 Top-8 诊断与终态前四输出，未保存第 2 步起逐轮束搜索展开快照、STOP 概率及中间剪枝轨迹，故不推断具体淘汰原因）"
+          },
+          "neither": {
+            "n": 34,
+            "C": {
+              "top1": 1,
+              "top1_rate": 0.0294,
+              "top1_pct": 2.94,
+              "top4": 2,
+              "top4_rate": 0.0588,
+              "top4_pct": 5.88,
+              "exact_path": 0,
+              "exact_path_rate": 0.0,
+              "exact_path_pct": 0.0
+            },
+            "E": {
+              "top1": 0,
+              "top1_rate": 0.0,
+              "top1_pct": 0.0,
+              "top4": 1,
+              "top4_rate": 0.0294,
+              "top4_pct": 2.94,
+              "exact_path": 0,
+              "exact_path_rate": 0.0,
+              "exact_path_pct": 0.0
+            },
+            "delta_E_minus_C": {
+              "top1": -1,
+              "top4": -1,
+              "exact_path": 0
+            },
+            "intermediate_elimination_cause": "不可观察（已有离线日志仅记录首步 Top-8 诊断与终态前四输出，未保存第 2 步起逐轮束搜索展开快照、STOP 概率及中间剪枝轨迹，故不推断具体淘汰原因）"
+          }
+        }
+      },
+      "123": {
+        "net_first_top8_delta": 1,
+        "groups": {
+          "gained": {
+            "n": 1,
+            "C": {
+              "top1": 0,
+              "top1_rate": 0.0,
+              "top1_pct": 0.0,
+              "top4": 0,
+              "top4_rate": 0.0,
+              "top4_pct": 0.0,
+              "exact_path": 0,
+              "exact_path_rate": 0.0,
+              "exact_path_pct": 0.0
+            },
+            "E": {
+              "top1": 0,
+              "top1_rate": 0.0,
+              "top1_pct": 0.0,
+              "top4": 0,
+              "top4_rate": 0.0,
+              "top4_pct": 0.0,
+              "exact_path": 0,
+              "exact_path_rate": 0.0,
+              "exact_path_pct": 0.0
+            },
+            "delta_E_minus_C": {
+              "top1": 0,
+              "top4": 0,
+              "exact_path": 0
+            },
+            "intermediate_elimination_cause": "不可观察（已有离线日志仅记录首步 Top-8 诊断与终态前四输出，未保存第 2 步起逐轮束搜索展开快照、STOP 概率及中间剪枝轨迹，故不推断具体淘汰原因）"
+          },
+          "lost": {
+            "n": 0,
+            "C": {
+              "top1": 0,
+              "top1_rate": 0.0,
+              "top1_pct": 0.0,
+              "top4": 0,
+              "top4_rate": 0.0,
+              "top4_pct": 0.0,
+              "exact_path": 0,
+              "exact_path_rate": 0.0,
+              "exact_path_pct": 0.0
+            },
+            "E": {
+              "top1": 0,
+              "top1_rate": 0.0,
+              "top1_pct": 0.0,
+              "top4": 0,
+              "top4_rate": 0.0,
+              "top4_pct": 0.0,
+              "exact_path": 0,
+              "exact_path_rate": 0.0,
+              "exact_path_pct": 0.0
+            },
+            "delta_E_minus_C": {
+              "top1": 0,
+              "top4": 0,
+              "exact_path": 0
+            },
+            "intermediate_elimination_cause": "不可观察（已有离线日志仅记录首步 Top-8 诊断与终态前四输出，未保存第 2 步起逐轮束搜索展开快照、STOP 概率及中间剪枝轨迹，故不推断具体淘汰原因）"
+          },
+          "retained": {
+            "n": 45,
+            "C": {
+              "top1": 25,
+              "top1_rate": 0.5556,
+              "top1_pct": 55.56,
+              "top4": 32,
+              "top4_rate": 0.7111,
+              "top4_pct": 71.11,
+              "exact_path": 25,
+              "exact_path_rate": 0.5556,
+              "exact_path_pct": 55.56
+            },
+            "E": {
+              "top1": 25,
+              "top1_rate": 0.5556,
+              "top1_pct": 55.56,
+              "top4": 32,
+              "top4_rate": 0.7111,
+              "top4_pct": 71.11,
+              "exact_path": 25,
+              "exact_path_rate": 0.5556,
+              "exact_path_pct": 55.56
+            },
+            "delta_E_minus_C": {
+              "top1": 0,
+              "top4": 0,
+              "exact_path": 0
+            },
+            "intermediate_elimination_cause": "不可观察（已有离线日志仅记录首步 Top-8 诊断与终态前四输出，未保存第 2 步起逐轮束搜索展开快照、STOP 概率及中间剪枝轨迹，故不推断具体淘汰原因）"
+          },
+          "neither": {
+            "n": 50,
+            "C": {
+              "top1": 0,
+              "top1_rate": 0.0,
+              "top1_pct": 0.0,
+              "top4": 0,
+              "top4_rate": 0.0,
+              "top4_pct": 0.0,
+              "exact_path": 0,
+              "exact_path_rate": 0.0,
+              "exact_path_pct": 0.0
+            },
+            "E": {
+              "top1": 0,
+              "top1_rate": 0.0,
+              "top1_pct": 0.0,
+              "top4": 0,
+              "top4_rate": 0.0,
+              "top4_pct": 0.0,
+              "exact_path": 0,
+              "exact_path_rate": 0.0,
+              "exact_path_pct": 0.0
+            },
+            "delta_E_minus_C": {
+              "top1": 0,
+              "top4": 0,
+              "exact_path": 0
+            },
+            "intermediate_elimination_cause": "不可观察（已有离线日志仅记录首步 Top-8 诊断与终态前四输出，未保存第 2 步起逐轮束搜索展开快照、STOP 概率及中间剪枝轨迹，故不推断具体淘汰原因）"
+          }
+        }
+      }
+    },
+    "gained_cases": [
+      {
+        "seed": 42,
+        "id": "MECH_10520",
+        "steps": 4,
+        "transition": "gained",
+        "c_first_state_rank": 0,
+        "e_first_state_rank": 2,
+        "c_first_stage": "missing_pos_only",
+        "e_first_stage": "in_beam",
+        "c_terminal_rank": 0,
+        "e_terminal_rank": 4,
+        "c_exact_path": false,
+        "e_exact_path": false,
+        "c_depth": 1,
+        "e_depth": 1,
+        "c_intermediates": 0,
+        "e_intermediates": 0,
+        "c_expansions": 8,
+        "e_expansions": 8,
+        "c_conf": 0.9992487590305793,
+        "e_conf": 0.9945148451774803,
+        "intermediate_elimination_cause": "不可观察（已有离线日志仅记录首步 Top-8 诊断与终态前四输出，未保存第 2 步起逐轮束搜索展开快照、STOP 概率及中间剪枝轨迹，故不推断具体淘汰原因）"
+      },
+      {
+        "seed": 42,
+        "id": "MECH_20548",
+        "steps": 4,
+        "transition": "gained",
+        "c_first_state_rank": 0,
+        "e_first_state_rank": 2,
+        "c_first_stage": "missing_pos_only",
+        "e_first_stage": "in_beam",
+        "c_terminal_rank": 0,
+        "e_terminal_rank": 0,
+        "c_exact_path": false,
+        "e_exact_path": false,
+        "c_depth": 1,
+        "e_depth": 1,
+        "c_intermediates": 0,
+        "e_intermediates": 0,
+        "c_expansions": 8,
+        "e_expansions": 4,
+        "c_conf": 0.9994648811517941,
+        "e_conf": 0.9985689771013226,
+        "intermediate_elimination_cause": "不可观察（已有离线日志仅记录首步 Top-8 诊断与终态前四输出，未保存第 2 步起逐轮束搜索展开快照、STOP 概率及中间剪枝轨迹，故不推断具体淘汰原因）"
+      },
+      {
+        "seed": 42,
+        "id": "MECH_26628",
+        "steps": 4,
+        "transition": "gained",
+        "c_first_state_rank": 0,
+        "e_first_state_rank": 2,
+        "c_first_stage": "missing_pos_only",
+        "e_first_stage": "in_beam",
+        "c_terminal_rank": 0,
+        "e_terminal_rank": 0,
+        "c_exact_path": false,
+        "e_exact_path": false,
+        "c_depth": 1,
+        "e_depth": 1,
+        "c_intermediates": 0,
+        "e_intermediates": 0,
+        "c_expansions": 8,
+        "e_expansions": 8,
+        "c_conf": 0.9983061327956402,
+        "e_conf": 0.9983061327956402,
+        "intermediate_elimination_cause": "不可观察（已有离线日志仅记录首步 Top-8 诊断与终态前四输出，未保存第 2 步起逐轮束搜索展开快照、STOP 概率及中间剪枝轨迹，故不推断具体淘汰原因）"
+      },
+      {
+        "seed": 42,
+        "id": "MECH_10101",
+        "steps": 4,
+        "transition": "gained",
+        "c_first_state_rank": 0,
+        "e_first_state_rank": 2,
+        "c_first_stage": "missing_pos_only",
+        "e_first_stage": "in_beam",
+        "c_terminal_rank": 0,
+        "e_terminal_rank": 0,
+        "c_exact_path": false,
+        "e_exact_path": false,
+        "c_depth": 1,
+        "e_depth": 1,
+        "c_intermediates": 0,
+        "e_intermediates": 0,
+        "c_expansions": 8,
+        "e_expansions": 8,
+        "c_conf": 0.9999991557857552,
+        "e_conf": 0.9999977738049047,
+        "intermediate_elimination_cause": "不可观察（已有离线日志仅记录首步 Top-8 诊断与终态前四输出，未保存第 2 步起逐轮束搜索展开快照、STOP 概率及中间剪枝轨迹，故不推断具体淘汰原因）"
+      },
+      {
+        "seed": 42,
+        "id": "MECH_28259",
+        "steps": 4,
+        "transition": "gained",
+        "c_first_state_rank": 0,
+        "e_first_state_rank": 2,
+        "c_first_stage": "missing_pos_only",
+        "e_first_stage": "in_beam",
+        "c_terminal_rank": 0,
+        "e_terminal_rank": 4,
+        "c_exact_path": false,
+        "e_exact_path": false,
+        "c_depth": 1,
+        "e_depth": 1,
+        "c_intermediates": 0,
+        "e_intermediates": 0,
+        "c_expansions": 8,
+        "e_expansions": 8,
+        "c_conf": 0.9993265070323595,
+        "e_conf": 0.9952496151810143,
+        "intermediate_elimination_cause": "不可观察（已有离线日志仅记录首步 Top-8 诊断与终态前四输出，未保存第 2 步起逐轮束搜索展开快照、STOP 概率及中间剪枝轨迹，故不推断具体淘汰原因）"
+      },
+      {
+        "seed": 42,
+        "id": "MECH_9003",
+        "steps": 1,
+        "transition": "gained",
+        "c_first_state_rank": 0,
+        "e_first_state_rank": 7,
+        "c_first_stage": "edit_not_in_top48",
+        "e_first_stage": "in_beam",
+        "c_terminal_rank": 0,
+        "e_terminal_rank": 3,
+        "c_exact_path": false,
+        "e_exact_path": false,
+        "c_depth": 6,
+        "e_depth": 1,
+        "c_intermediates": 0,
+        "e_intermediates": 0,
+        "c_expansions": 8,
+        "e_expansions": 8,
+        "c_conf": 0.817518411280983,
+        "e_conf": 0.6327397787436355,
+        "intermediate_elimination_cause": "不可观察（已有离线日志仅记录首步 Top-8 诊断与终态前四输出，未保存第 2 步起逐轮束搜索展开快照、STOP 概率及中间剪枝轨迹，故不推断具体淘汰原因）"
+      },
+      {
+        "seed": 42,
+        "id": "MECH_12686",
+        "steps": 4,
+        "transition": "gained",
+        "c_first_state_rank": 0,
+        "e_first_state_rank": 2,
+        "c_first_stage": "missing_pos_only",
+        "e_first_stage": "in_beam",
+        "c_terminal_rank": 0,
+        "e_terminal_rank": 0,
+        "c_exact_path": false,
+        "e_exact_path": false,
+        "c_depth": 1,
+        "e_depth": 1,
+        "c_intermediates": 0,
+        "e_intermediates": 0,
+        "c_expansions": 8,
+        "e_expansions": 8,
+        "c_conf": 0.9999351268106735,
+        "e_conf": 0.9998939033713135,
+        "intermediate_elimination_cause": "不可观察（已有离线日志仅记录首步 Top-8 诊断与终态前四输出，未保存第 2 步起逐轮束搜索展开快照、STOP 概率及中间剪枝轨迹，故不推断具体淘汰原因）"
+      },
+      {
+        "seed": 42,
+        "id": "MECH_11518",
+        "steps": 4,
+        "transition": "gained",
+        "c_first_state_rank": 0,
+        "e_first_state_rank": 2,
+        "c_first_stage": "missing_pos_only",
+        "e_first_stage": "in_beam",
+        "c_terminal_rank": 0,
+        "e_terminal_rank": 4,
+        "c_exact_path": false,
+        "e_exact_path": false,
+        "c_depth": 1,
+        "e_depth": 1,
+        "c_intermediates": 0,
+        "e_intermediates": 0,
+        "c_expansions": 8,
+        "e_expansions": 8,
+        "c_conf": 0.9992263347742406,
+        "e_conf": 0.9988954408931986,
+        "intermediate_elimination_cause": "不可观察（已有离线日志仅记录首步 Top-8 诊断与终态前四输出，未保存第 2 步起逐轮束搜索展开快照、STOP 概率及中间剪枝轨迹，故不推断具体淘汰原因）"
+      },
+      {
+        "seed": 42,
+        "id": "MECH_9684",
+        "steps": 4,
+        "transition": "gained",
+        "c_first_state_rank": 0,
+        "e_first_state_rank": 2,
+        "c_first_stage": "missing_pos_only",
+        "e_first_stage": "in_beam",
+        "c_terminal_rank": 0,
+        "e_terminal_rank": 0,
+        "c_exact_path": false,
+        "e_exact_path": false,
+        "c_depth": 1,
+        "e_depth": 1,
+        "c_intermediates": 0,
+        "e_intermediates": 0,
+        "c_expansions": 8,
+        "e_expansions": 8,
+        "c_conf": 0.9998849083077304,
+        "e_conf": 0.9951007109088431,
+        "intermediate_elimination_cause": "不可观察（已有离线日志仅记录首步 Top-8 诊断与终态前四输出，未保存第 2 步起逐轮束搜索展开快照、STOP 概率及中间剪枝轨迹，故不推断具体淘汰原因）"
+      },
+      {
+        "seed": 42,
+        "id": "MECH_30633",
+        "steps": 4,
+        "transition": "gained",
+        "c_first_state_rank": 0,
+        "e_first_state_rank": 2,
+        "c_first_stage": "missing_pos_only",
+        "e_first_stage": "in_beam",
+        "c_terminal_rank": 0,
+        "e_terminal_rank": 0,
+        "c_exact_path": false,
+        "e_exact_path": false,
+        "c_depth": 1,
+        "e_depth": 1,
+        "c_intermediates": 0,
+        "e_intermediates": 0,
+        "c_expansions": 8,
+        "e_expansions": 8,
+        "c_conf": 0.9992583173347409,
+        "e_conf": 0.9992415286671724,
+        "intermediate_elimination_cause": "不可观察（已有离线日志仅记录首步 Top-8 诊断与终态前四输出，未保存第 2 步起逐轮束搜索展开快照、STOP 概率及中间剪枝轨迹，故不推断具体淘汰原因）"
+      },
+      {
+        "seed": 42,
+        "id": "MECH_5326",
+        "steps": 4,
+        "transition": "gained",
+        "c_first_state_rank": 0,
+        "e_first_state_rank": 2,
+        "c_first_stage": "missing_pos_only",
+        "e_first_stage": "in_beam",
+        "c_terminal_rank": 0,
+        "e_terminal_rank": 0,
+        "c_exact_path": false,
+        "e_exact_path": false,
+        "c_depth": 1,
+        "e_depth": 1,
+        "c_intermediates": 0,
+        "e_intermediates": 0,
+        "c_expansions": 8,
+        "e_expansions": 5,
+        "c_conf": 0.9998548233529948,
+        "e_conf": 0.9998476941289037,
+        "intermediate_elimination_cause": "不可观察（已有离线日志仅记录首步 Top-8 诊断与终态前四输出，未保存第 2 步起逐轮束搜索展开快照、STOP 概率及中间剪枝轨迹，故不推断具体淘汰原因）"
+      },
+      {
+        "seed": 7,
+        "id": "MECH_23023",
+        "steps": 3,
+        "transition": "gained",
+        "c_first_state_rank": 0,
+        "e_first_state_rank": 4,
+        "c_first_stage": "missing_pos_only",
+        "e_first_stage": "in_beam",
+        "c_terminal_rank": 0,
+        "e_terminal_rank": 0,
+        "c_exact_path": false,
+        "e_exact_path": false,
+        "c_depth": 3,
+        "e_depth": 3,
+        "c_intermediates": 0,
+        "e_intermediates": 0,
+        "c_expansions": 5,
+        "e_expansions": 5,
+        "c_conf": 0.5113345358875064,
+        "e_conf": 0.5113345358875064,
+        "intermediate_elimination_cause": "不可观察（已有离线日志仅记录首步 Top-8 诊断与终态前四输出，未保存第 2 步起逐轮束搜索展开快照、STOP 概率及中间剪枝轨迹，故不推断具体淘汰原因）"
+      },
+      {
+        "seed": 7,
+        "id": "MECH_1099",
+        "steps": 3,
+        "transition": "gained",
+        "c_first_state_rank": 0,
+        "e_first_state_rank": 5,
+        "c_first_stage": "missing_pos_only",
+        "e_first_stage": "in_beam",
+        "c_terminal_rank": 0,
+        "e_terminal_rank": 0,
+        "c_exact_path": false,
+        "e_exact_path": false,
+        "c_depth": 1,
+        "e_depth": 1,
+        "c_intermediates": 0,
+        "e_intermediates": 0,
+        "c_expansions": 8,
+        "e_expansions": 8,
+        "c_conf": 0.8779401979102827,
+        "e_conf": 0.8779401979102827,
+        "intermediate_elimination_cause": "不可观察（已有离线日志仅记录首步 Top-8 诊断与终态前四输出，未保存第 2 步起逐轮束搜索展开快照、STOP 概率及中间剪枝轨迹，故不推断具体淘汰原因）"
+      },
+      {
+        "seed": 7,
+        "id": "MECH_3800",
+        "steps": 3,
+        "transition": "gained",
+        "c_first_state_rank": 0,
+        "e_first_state_rank": 5,
+        "c_first_stage": "missing_pos_only",
+        "e_first_stage": "in_beam",
+        "c_terminal_rank": 0,
+        "e_terminal_rank": 0,
+        "c_exact_path": false,
+        "e_exact_path": false,
+        "c_depth": 1,
+        "e_depth": 1,
+        "c_intermediates": 0,
+        "e_intermediates": 0,
+        "c_expansions": 8,
+        "e_expansions": 8,
+        "c_conf": 0.9880221556495423,
+        "e_conf": 0.9880221556495423,
+        "intermediate_elimination_cause": "不可观察（已有离线日志仅记录首步 Top-8 诊断与终态前四输出，未保存第 2 步起逐轮束搜索展开快照、STOP 概率及中间剪枝轨迹，故不推断具体淘汰原因）"
+      },
+      {
+        "seed": 7,
+        "id": "MECH_18162",
+        "steps": 3,
+        "transition": "gained",
+        "c_first_state_rank": 0,
+        "e_first_state_rank": 3,
+        "c_first_stage": "missing_pos_only",
+        "e_first_stage": "in_beam",
+        "c_terminal_rank": 0,
+        "e_terminal_rank": 0,
+        "c_exact_path": false,
+        "e_exact_path": false,
+        "c_depth": 3,
+        "e_depth": 1,
+        "c_intermediates": 0,
+        "e_intermediates": 0,
+        "c_expansions": 8,
+        "e_expansions": 8,
+        "c_conf": 0.8876416426793009,
+        "e_conf": 0.9355152506826665,
+        "intermediate_elimination_cause": "不可观察（已有离线日志仅记录首步 Top-8 诊断与终态前四输出，未保存第 2 步起逐轮束搜索展开快照、STOP 概率及中间剪枝轨迹，故不推断具体淘汰原因）"
+      },
+      {
+        "seed": 7,
+        "id": "MECH_14895",
+        "steps": 3,
+        "transition": "gained",
+        "c_first_state_rank": 0,
+        "e_first_state_rank": 5,
+        "c_first_stage": "missing_pos_only",
+        "e_first_stage": "in_beam",
+        "c_terminal_rank": 0,
+        "e_terminal_rank": 0,
+        "c_exact_path": false,
+        "e_exact_path": false,
+        "c_depth": 1,
+        "e_depth": 1,
+        "c_intermediates": 0,
+        "e_intermediates": 0,
+        "c_expansions": 8,
+        "e_expansions": 8,
+        "c_conf": 0.9740072670473928,
+        "e_conf": 0.9740072670473928,
+        "intermediate_elimination_cause": "不可观察（已有离线日志仅记录首步 Top-8 诊断与终态前四输出，未保存第 2 步起逐轮束搜索展开快照、STOP 概率及中间剪枝轨迹，故不推断具体淘汰原因）"
+      },
+      {
+        "seed": 7,
+        "id": "MECH_21440",
+        "steps": 4,
+        "transition": "gained",
+        "c_first_state_rank": 0,
+        "e_first_state_rank": 1,
+        "c_first_stage": "missing_pos_only",
+        "e_first_stage": "in_beam",
+        "c_terminal_rank": 0,
+        "e_terminal_rank": 0,
+        "c_exact_path": false,
+        "e_exact_path": false,
+        "c_depth": 2,
+        "e_depth": 1,
+        "c_intermediates": 0,
+        "e_intermediates": 0,
+        "c_expansions": 8,
+        "e_expansions": 8,
+        "c_conf": 0.5853395735573336,
+        "e_conf": 0.8825757280709772,
+        "intermediate_elimination_cause": "不可观察（已有离线日志仅记录首步 Top-8 诊断与终态前四输出，未保存第 2 步起逐轮束搜索展开快照、STOP 概率及中间剪枝轨迹，故不推断具体淘汰原因）"
+      },
+      {
+        "seed": 123,
+        "id": "MECH_5754",
+        "steps": 3,
+        "transition": "gained",
+        "c_first_state_rank": 0,
+        "e_first_state_rank": 3,
+        "c_first_stage": "edit_not_in_top48",
+        "e_first_stage": "in_beam",
+        "c_terminal_rank": 0,
+        "e_terminal_rank": 0,
+        "c_exact_path": false,
+        "e_exact_path": false,
+        "c_depth": 2,
+        "e_depth": 2,
+        "c_intermediates": 0,
+        "e_intermediates": 0,
+        "c_expansions": 5,
+        "e_expansions": 7,
+        "c_conf": 0.6059265365508515,
+        "e_conf": 0.6059265365508514,
+        "intermediate_elimination_cause": "不可观察（已有离线日志仅记录首步 Top-8 诊断与终态前四输出，未保存第 2 步起逐轮束搜索展开快照、STOP 概率及中间剪枝轨迹，故不推断具体淘汰原因）"
+      }
+    ],
+    "lost_cases": [
+      {
+        "seed": 7,
+        "id": "MECH_10520",
+        "steps": 4,
+        "transition": "lost",
+        "c_first_state_rank": 2,
+        "e_first_state_rank": 0,
+        "c_first_stage": "in_beam",
+        "e_first_stage": "missing_pos_only",
+        "c_terminal_rank": 1,
+        "e_terminal_rank": 2,
+        "c_exact_path": false,
+        "e_exact_path": false,
+        "c_depth": 2,
+        "e_depth": 1,
+        "c_intermediates": 0,
+        "e_intermediates": 0,
+        "c_expansions": 8,
+        "e_expansions": 8,
+        "c_conf": 0.5561271392179632,
+        "e_conf": 0.6610977931522549,
+        "intermediate_elimination_cause": "不可观察（已有离线日志仅记录首步 Top-8 诊断与终态前四输出，未保存第 2 步起逐轮束搜索展开快照、STOP 概率及中间剪枝轨迹，故不推断具体淘汰原因）"
+      },
+      {
+        "seed": 7,
+        "id": "MECH_26628",
+        "steps": 4,
+        "transition": "lost",
+        "c_first_state_rank": 3,
+        "e_first_state_rank": 0,
+        "c_first_stage": "in_beam",
+        "e_first_stage": "missing_pos_only",
+        "c_terminal_rank": 1,
+        "e_terminal_rank": 0,
+        "c_exact_path": false,
+        "e_exact_path": false,
+        "c_depth": 2,
+        "e_depth": 1,
+        "c_intermediates": 0,
+        "e_intermediates": 0,
+        "c_expansions": 8,
+        "e_expansions": 7,
+        "c_conf": 0.4538344202898204,
+        "e_conf": 0.981928483257571,
+        "intermediate_elimination_cause": "不可观察（已有离线日志仅记录首步 Top-8 诊断与终态前四输出，未保存第 2 步起逐轮束搜索展开快照、STOP 概率及中间剪枝轨迹，故不推断具体淘汰原因）"
+      },
+      {
+        "seed": 7,
+        "id": "MECH_28259",
+        "steps": 4,
+        "transition": "lost",
+        "c_first_state_rank": 2,
+        "e_first_state_rank": 0,
+        "c_first_stage": "in_beam",
+        "e_first_stage": "missing_pos_only",
+        "c_terminal_rank": 1,
+        "e_terminal_rank": 2,
+        "c_exact_path": false,
+        "e_exact_path": false,
+        "c_depth": 2,
+        "e_depth": 1,
+        "c_intermediates": 0,
+        "e_intermediates": 0,
+        "c_expansions": 8,
+        "e_expansions": 8,
+        "c_conf": 0.5358904097704177,
+        "e_conf": 0.9589603289348003,
+        "intermediate_elimination_cause": "不可观察（已有离线日志仅记录首步 Top-8 诊断与终态前四输出，未保存第 2 步起逐轮束搜索展开快照、STOP 概率及中间剪枝轨迹，故不推断具体淘汰原因）"
+      }
+    ],
+    "unchanged_step0_terminal_diff_cases": [
+      {
+        "seed": 7,
+        "id": "MECH_8509",
+        "steps": 1,
+        "transition": "neither",
+        "c_first_state_rank": 0,
+        "e_first_state_rank": 0,
+        "c_first_stage": "missing_pos_only",
+        "e_first_stage": "missing_pos_only",
+        "c_terminal_rank": 3,
+        "e_terminal_rank": 0,
+        "c_exact_path": false,
+        "e_exact_path": false,
+        "c_depth": 1,
+        "e_depth": 1,
+        "c_intermediates": 0,
+        "e_intermediates": 0,
+        "c_expansions": 7,
+        "e_expansions": 8,
+        "c_conf": 0.5073639631418215,
+        "e_conf": 0.9002686058500353,
+        "intermediate_elimination_cause": "不可观察（已有离线日志仅记录首步 Top-8 诊断与终态前四输出，未保存第 2 步起逐轮束搜索展开快照、STOP 概率及中间剪枝轨迹，故不推断具体淘汰原因）"
+      },
+      {
+        "seed": 7,
+        "id": "MECH_11518",
+        "steps": 4,
+        "transition": "neither",
+        "c_first_state_rank": 0,
+        "e_first_state_rank": 0,
+        "c_first_stage": "missing_pos_only",
+        "e_first_stage": "missing_pos_only",
+        "c_terminal_rank": 1,
+        "e_terminal_rank": 3,
+        "c_exact_path": false,
+        "e_exact_path": false,
+        "c_depth": 3,
+        "e_depth": 1,
+        "c_intermediates": 0,
+        "e_intermediates": 0,
+        "c_expansions": 8,
+        "e_expansions": 8,
+        "c_conf": 0.8243979632817571,
+        "e_conf": 0.9085411632100184,
+        "intermediate_elimination_cause": "不可观察（已有离线日志仅记录首步 Top-8 诊断与终态前四输出，未保存第 2 步起逐轮束搜索展开快照、STOP 概率及中间剪枝轨迹，故不推断具体淘汰原因）"
+      }
+    ],
+    "observability": {
+      "intermediate_beam_logs_present": false,
+      "intermediate_elimination_cause": "不可观察（已有离线日志仅记录首步 Top-8 诊断与终态前四输出，未保存第 2 步起逐轮束搜索展开快照、STOP 概率及中间剪枝轨迹，故不推断具体淘汰原因）"
+    }
+  }
+}

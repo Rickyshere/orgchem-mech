@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import argparse
 from collections import defaultdict
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -25,6 +26,7 @@ import random
 import sys
 import time
 from typing import Any
+import warnings
 
 from rdkit import Chem, RDLogger
 from scipy.stats import binomtest
@@ -37,8 +39,10 @@ if __name__ == "__main__":
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
+from orgchem_mech.chem import llm_condition_parser as llm_cp  # noqa: E402
 from orgchem_mech.chem.forward_predictor import predict_substrate_reaction_pathways  # noqa: E402
 from orgchem_mech.chem.llm_condition_parser import (  # noqa: E402
+    COND_JSON_SCHEMA,
     SWITCH_NAMES,
     deterministic_condition_parse,
     get_llm_condition_parser,
@@ -46,6 +50,122 @@ from orgchem_mech.chem.llm_condition_parser import (  # noqa: E402
 )
 from orgchem_mech.chem.mechanism_chain_validator import audit_predicted_pathway  # noqa: E402
 from orgchem_mech.chem.rdkit_utils import suppress_rdkit_warnings  # noqa: E402
+
+REPORT_FP_SCHEMA = "orgchem_mech.nl_cond_item_fp.v1"
+CACHE_FP_SCHEMA = "orgchem_mech.nl_cond_cache_fp.v1"
+
+
+def _json_sha256(payload: Any) -> str:
+    encoded = json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+    return hashlib.sha256(encoded).hexdigest()
+
+
+def _file_sha256(path: Path) -> str:
+    if not path.exists() or not path.is_file():
+        return "missing"
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def _build_item_fingerprints(row: dict[str, Any]) -> tuple[str, dict[str, str]]:
+    components = {
+        "substrate": [str(s) for s in (row.get("substrate_smiles") or [])],
+        "conditions": str(row.get("conditions", "")),
+        "answer": [str(s) for s in (row.get("answer_product_smiles") or [])],
+        "track": str(row.get("track", "unknown")),
+        "scoring_annotations": (
+            {"expected_json": row["expected_json"]}
+            if isinstance(row.get("expected_json"), dict)
+            else {"expected_json": None}
+        ),
+    }
+    field_fps = {k: _json_sha256(v) for k, v in components.items()}
+    content_fp = _json_sha256({"schema": REPORT_FP_SCHEMA, "fields": components})
+    return content_fp, field_fps
+
+
+def _parse_input_fingerprint(row: dict[str, Any]) -> str:
+    return _json_sha256(
+        {
+            "substrate_smiles": ".".join(str(s) for s in (row.get("substrate_smiles") or [])),
+            "conditions": str(row.get("conditions", "")),
+        }
+    )
+
+
+def _deterministic_code_fingerprint(recovery_model: str | None) -> str:
+    parts: dict[str, Any] = {
+        "llm_condition_parser_py": _file_sha256(Path(llm_cp.__file__)),
+        "condition_text_py": _file_sha256(Path(llm_cp.__file__).with_name("condition_text.py")),
+    }
+    if recovery_model:
+        rm_path = Path(recovery_model)
+        if not rm_path.is_absolute():
+            rm_path = ROOT / rm_path
+        parts["condition_recovery_py"] = _file_sha256(Path(llm_cp.__file__).with_name("condition_recovery.py"))
+        parts["recovery_model_path"] = str(recovery_model)
+        parts["recovery_model_sha256"] = _file_sha256(rm_path)
+    return _json_sha256(parts)
+
+
+def _resolve_parse_config(
+    *,
+    parser_mode: str,
+    adapter_dir: str | None,
+    recovery_model: str | None,
+    max_new_tokens: int,
+) -> tuple[dict[str, Any], str]:
+    if parser_mode == "deterministic":
+        cfg: dict[str, Any] = {
+            "parser_mode": "deterministic",
+            "recovery_model": recovery_model or "",
+            "code_sha256": _deterministic_code_fingerprint(recovery_model),
+        }
+        return cfg, _json_sha256(cfg)
+
+    model_dir = os.environ.get("ORGCHEM_LLM_COND_MODEL", "").strip() or llm_cp.DEFAULT_QWEN3_MODEL_DIR
+    eff_adapter = ""
+    if parser_mode == "qwen3_lora":
+        if adapter_dir:
+            p = Path(adapter_dir).expanduser()
+            if not p.is_absolute():
+                p = ROOT / p
+            eff_adapter = str(p)
+        else:
+            default_adp = ROOT / "models" / "qwen3_4b_cond_lora"
+            if default_adp.exists() and (default_adp / "adapter_config.json").exists():
+                eff_adapter = str(default_adp)
+
+    model_path = Path(model_dir)
+    adapter_info: dict[str, Any] | None = None
+    if eff_adapter:
+        ap_dir = Path(eff_adapter)
+        adapter_info = {
+            "adapter_dir": eff_adapter,
+            "adapter_config_sha256": _file_sha256(ap_dir / "adapter_config.json"),
+            "adapter_weights_sha256": _file_sha256(ap_dir / "adapter_model.safetensors"),
+        }
+
+    cfg = {
+        "parser_mode": parser_mode,
+        "model": {
+            "model_dir": model_dir,
+            "config_sha256": _file_sha256(model_path / "config.json"),
+            "tokenizer_config_sha256": _file_sha256(model_path / "tokenizer_config.json"),
+        },
+        "adapter": adapter_info,
+        "prompt": {
+            "cond_json_schema": COND_JSON_SCHEMA,
+            "system_prompt": llm_cp.SYSTEM_PROMPT,
+            "sample_chat_messages": llm_cp.build_condition_prompt("<SUB>", "<COND>"),
+        },
+        "decoding": {
+            "do_sample": False,
+            "max_new_tokens": int(max_new_tokens),
+            "enable_thinking": False,
+        },
+        "reconcile_code_sha256": _deterministic_code_fingerprint(None),
+    }
+    return cfg, _json_sha256(cfg)
 
 
 def _canon(smi: str) -> str:
@@ -139,70 +259,151 @@ def _parse_all_conditions(
     cache_path: Path,
     refresh_cache: bool,
     recovery_model: str | None = None,
+    max_new_tokens: int = 260,
+    cache_stats: dict[str, Any] | None = None,
 ) -> dict[str, dict[str, Any]]:
     """Run Condition-to-JSON parsing (and unload LLM cleanly afterwards)."""
+    stats: dict[str, Any] = {
+        "cache_schema": CACHE_FP_SCHEMA,
+        "parser_mode": parser_mode,
+        "total": len(rows),
+        "hits": 0,
+        "recomputed": 0,
+        "invalidated_missing_fingerprint": 0,
+        "invalidated_config_mismatch": 0,
+        "invalidated_input_mismatch": 0,
+        "refresh_cache": bool(refresh_cache),
+        "config_fingerprint": None,
+    }
     if parser_mode == "baseline":
+        if cache_stats is not None:
+            cache_stats.update(stats)
         return {}
 
-    existing: dict[str, dict[str, Any]] = {}
-    # Deterministic parsing is inexpensive. An ID-only cache would hide rule changes.
-    if parser_mode != "deterministic" and cache_path.exists() and not refresh_cache:
+    _, config_fp = _resolve_parse_config(
+        parser_mode=parser_mode,
+        adapter_dir=adapter_dir,
+        recovery_model=recovery_model,
+        max_new_tokens=max_new_tokens,
+    )
+    stats["config_fingerprint"] = config_fp
+
+    valid_cached: dict[str, dict[str, Any]] = {}
+    missing_fp_count = 0
+    config_mismatch_count = 0
+    if cache_path.exists() and not refresh_cache:
         for line in cache_path.read_text(encoding="utf-8").splitlines():
-            if line.strip():
-                obj = json.loads(line)
-                existing[str(obj["id"])] = obj["parsed"]
+            if not line.strip():
+                continue
+            obj = json.loads(line)
+            rid = str(obj.get("id", ""))
+            in_fp = obj.get("input_fingerprint")
+            cfg_fp = obj.get("config_fingerprint")
+            cache_fp = obj.get("cache_fingerprint")
+            if not rid or not in_fp or not cfg_fp or not cache_fp or not isinstance(obj.get("parsed"), dict):
+                missing_fp_count += 1
+                continue
+            expected_cache_fp = _json_sha256(
+                {"schema": CACHE_FP_SCHEMA, "config_fp": config_fp, "input_fp": in_fp}
+            )
+            if cfg_fp != config_fp or cache_fp != expected_cache_fp:
+                config_mismatch_count += 1
+                continue
+            valid_cached[rid] = obj
+
+    if missing_fp_count > 0:
+        warnings.warn(
+            f"Ignoring {missing_fp_count} legacy condition cache entries missing content/config fingerprints.",
+            UserWarning,
+        )
+
+    existing: dict[str, dict[str, Any]] = {}
+    missing: list[dict[str, Any]] = []
+    input_fps: dict[str, str] = {}
+    for r in rows:
+        rid = str(r["id"])
+        in_fp = _parse_input_fingerprint(r)
+        input_fps[rid] = in_fp
+        cached = valid_cached.get(rid)
+        if cached is not None:
+            if cached["input_fingerprint"] == in_fp:
+                existing[rid] = cached["parsed"]
+                stats["hits"] += 1
+            else:
+                stats["invalidated_input_mismatch"] += 1
+                missing.append(r)
+        else:
+            missing.append(r)
+
+    stats["invalidated_missing_fingerprint"] = missing_fp_count
+    stats["invalidated_config_mismatch"] = config_mismatch_count
+    stats["recomputed"] = len(missing)
 
     if parser_mode == "deterministic":
-        out: dict[str, dict[str, Any]] = {}
-        parse = deterministic_condition_parse
-        if recovery_model:
-            from orgchem_mech.chem.condition_recovery import ReagentRecovery
+        if missing:
+            parse = deterministic_condition_parse
+            if recovery_model:
+                from orgchem_mech.chem.condition_recovery import ReagentRecovery
 
-            parse = ReagentRecovery.load(ROOT / recovery_model).parse
+                parse = ReagentRecovery.load(ROOT / recovery_model).parse
+            for r in missing:
+                rid = str(r["id"])
+                sub_s = ".".join(r.get("substrate_smiles", []))
+                existing[rid] = parse(r.get("conditions", ""), sub_s).to_dict()
+    else:
+        # LLM mode: qwen3_zeroshot or qwen3_lora
+        if parser_mode == "qwen3_zeroshot":
+            os.environ["ORGCHEM_LLM_COND_ADAPTER"] = "off"
+        elif parser_mode == "qwen3_lora":
+            if adapter_dir:
+                os.environ["ORGCHEM_LLM_COND_ADAPTER"] = adapter_dir
+            else:
+                os.environ.pop("ORGCHEM_LLM_COND_ADAPTER", None)
+
+        if missing:
+            parser = get_llm_condition_parser()
+            if parser is None:
+                raise SystemExit("Qwen3 condition parser model not found!")
+            print(f"Parsing {len(missing)}/{len(rows)} conditions with {parser.source_tag} (batched)...", flush=True)
+            t0 = time.perf_counter()
+            bsz = 8
+            for start in range(0, len(missing), bsz):
+                chunk = missing[start : start + bsz]
+                pairs = [(r.get("conditions", ""), ".".join(r.get("substrate_smiles", []))) for r in chunk]
+                parsed_chunk = parser.parse_batch(pairs, batch_size=bsz, max_new_tokens=max_new_tokens)
+                for r, res in zip(chunk, parsed_chunk):
+                    existing[str(r["id"])] = res.to_dict()
+                done = min(len(missing), start + bsz)
+                print(f"  [LLM Parse] {done}/{len(missing)} ({time.perf_counter()-t0:.1f}s)", flush=True)
+            unload_llm_condition_parser()
+            print(f"Unloaded LLM parser to free VRAM ({time.perf_counter()-t0:.1f}s total).", flush=True)
+
+    if missing or missing_fp_count or config_mismatch_count or not cache_path.exists():
+        cache_path.parent.mkdir(parents=True, exist_ok=True)
+        lines = []
         for r in rows:
             rid = str(r["id"])
-            sub_s = ".".join(r.get("substrate_smiles", []))
-            out[rid] = parse(r.get("conditions", ""), sub_s).to_dict()
-        cache_path.parent.mkdir(parents=True, exist_ok=True)
-        cache_path.write_text(
-            "\n".join(json.dumps({"id": r["id"], "parsed": out[str(r["id"])]}, ensure_ascii=False) for r in rows) + "\n",
-            encoding="utf-8",
-        )
-        return out
+            in_fp = input_fps[rid]
+            cache_fp = _json_sha256(
+                {"schema": CACHE_FP_SCHEMA, "config_fp": config_fp, "input_fp": in_fp}
+            )
+            lines.append(
+                json.dumps(
+                    {
+                        "id": r["id"],
+                        "cache_schema": CACHE_FP_SCHEMA,
+                        "config_fingerprint": config_fp,
+                        "input_fingerprint": in_fp,
+                        "cache_fingerprint": cache_fp,
+                        "parsed": existing[rid],
+                    },
+                    ensure_ascii=False,
+                )
+            )
+        cache_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
-    # LLM mode: qwen3_zeroshot or qwen3_lora
-    if parser_mode == "qwen3_zeroshot":
-        os.environ["ORGCHEM_LLM_COND_ADAPTER"] = "off"
-    elif parser_mode == "qwen3_lora":
-        if adapter_dir:
-            os.environ["ORGCHEM_LLM_COND_ADAPTER"] = adapter_dir
-        else:
-            os.environ.pop("ORGCHEM_LLM_COND_ADAPTER", None)
-
-    missing = [r for r in rows if str(r["id"]) not in existing]
-    if missing:
-        parser = get_llm_condition_parser()
-        if parser is None:
-            raise SystemExit("Qwen3 condition parser model not found!")
-        print(f"Parsing {len(missing)}/{len(rows)} conditions with {parser.source_tag} (batched)...", flush=True)
-        t0 = time.perf_counter()
-        cache_path.parent.mkdir(parents=True, exist_ok=True)
-        bsz = 8
-        for start in range(0, len(missing), bsz):
-            chunk = missing[start : start + bsz]
-            pairs = [(r.get("conditions", ""), ".".join(r.get("substrate_smiles", []))) for r in chunk]
-            parsed_chunk = parser.parse_batch(pairs, batch_size=bsz, max_new_tokens=260)
-            for r, res in zip(chunk, parsed_chunk):
-                existing[str(r["id"])] = res.to_dict()
-            done = min(len(missing), start + bsz)
-            print(f"  [LLM Parse] {done}/{len(missing)} ({time.perf_counter()-t0:.1f}s)", flush=True)
-        cache_path.write_text(
-            "\n".join(json.dumps({"id": r["id"], "parsed": existing[str(r["id"])]}, ensure_ascii=False) for r in rows) + "\n",
-            encoding="utf-8",
-        )
-        unload_llm_condition_parser()
-        print(f"Unloaded LLM parser to free VRAM ({time.perf_counter()-t0:.1f}s total).", flush=True)
-
+    if cache_stats is not None:
+        cache_stats.update(stats)
     return {str(r["id"]): existing[str(r["id"])] for r in rows}
 
 
@@ -285,9 +486,13 @@ def _compute_intrinsic_metrics(rows: list[dict[str, Any]], parsed_map: dict[str,
 
 
 def _compare_reports(
-    baseline: dict[str, Any], items: list[dict[str, Any]], curated: list[int]
+    baseline: dict[str, Any],
+    items: list[dict[str, Any]],
+    curated: list[int],
+    *,
+    allow_unverified_baseline: bool = False,
 ) -> dict[str, Any]:
-    """Pair by sample identity, including the textbook-only vector in older reports."""
+    """Pair by sample identity and content fingerprint, including the textbook-only vector."""
     previous = baseline["items"]
     by_id = {r["id"]: r for r in previous}
     current_ids = {r["id"] for r in items}
@@ -296,10 +501,45 @@ def _compare_reports(
     if set(by_id) != current_ids or any(by_id[r["id"]]["track"] != r["track"] for r in items):
         raise ValueError("Baseline and current benchmark must have the same sample IDs and tracks")
 
+    missing_prev = [str(r["id"]) for r in previous if not r.get("content_fingerprint")]
+    missing_curr = [str(r["id"]) for r in items if not r.get("content_fingerprint")]
+    if missing_prev or missing_curr:
+        if not allow_unverified_baseline:
+            raise ValueError(
+                "Paired report is missing item content_fingerprint "
+                f"(baseline_missing={missing_prev[:5]}, current_missing={missing_curr[:5]}). "
+                "Rebuild the baseline report or pass --allow-unverified-baseline for unverified compatibility mode."
+            )
+        pairing_verified = False
+        pairing_status = "unverified_legacy_compat"
+    else:
+        mismatches: list[str] = []
+        for r in items:
+            rid = r["id"]
+            old_r = by_id[rid]
+            if old_r["content_fingerprint"] != r["content_fingerprint"]:
+                old_fields = old_r.get("field_fingerprints") or {}
+                new_fields = r.get("field_fingerprints") or {}
+                diff_fields = [
+                    k
+                    for k in ("substrate", "conditions", "answer", "track", "scoring_annotations")
+                    if old_fields.get(k) != new_fields.get(k)
+                ]
+                mismatches.append(f"{rid}({','.join(diff_fields) or 'content'})")
+        if mismatches:
+            raise ValueError(
+                f"Paired evaluation content fingerprint mismatch before significance test: {', '.join(mismatches[:10])}"
+            )
+        pairing_verified = True
+        pairing_status = "verified"
+
     def compare(group: list[dict[str, Any]], metric: str) -> dict[str, Any]:
-        return _mcnemar_and_bootstrap(
+        res = _mcnemar_and_bootstrap(
             [int(by_id[r["id"]][metric]) for r in group], [int(r[metric]) for r in group]
         )
+        res["pairing_verified"] = pairing_verified
+        res["pairing_status"] = pairing_status
+        return res
 
     results = {f"pure_{k}_overall": compare(items, k) for k in ("top1", "top4")}
     for track in dict.fromkeys(r["track"] for r in items):
@@ -312,7 +552,10 @@ def _compare_reports(
         aligned = [old[r["id"]] for r in items if r["track"] == textbook]
         if len(aligned) != len(curated):
             raise ValueError("Invalid curated textbook vector length")
-        results["curated_top1_Track_1"] = _mcnemar_and_bootstrap(aligned, curated)
+        curated_res = _mcnemar_and_bootstrap(aligned, curated)
+        curated_res["pairing_verified"] = pairing_verified
+        curated_res["pairing_status"] = pairing_status
+        results["curated_top1_Track_1"] = curated_res
     return results
 
 
@@ -340,6 +583,7 @@ def main() -> None:
     ap.add_argument("--adapter-dir", default=None)
     ap.add_argument("--bench", default="data/splits/nl_cond_bench.jsonl")
     ap.add_argument("--baseline-report", default=None)
+    ap.add_argument("--allow-unverified-baseline", action="store_true")
     ap.add_argument("--eval-curated-track1", action="store_true")
     ap.add_argument("--refresh-cache", action="store_true")
     ap.add_argument("--max-items", type=int, default=0)
@@ -351,6 +595,7 @@ def main() -> None:
     bench_path = Path(args.bench)
     if not bench_path.is_absolute():
         bench_path = ROOT / bench_path
+    bench_sha256 = _file_sha256(bench_path)
     rows = [json.loads(l) for l in bench_path.read_text(encoding="utf-8").splitlines() if l.strip()]
     if args.max_items > 0:
         rows = rows[: args.max_items]
@@ -359,6 +604,7 @@ def main() -> None:
         raise ValueError("Benchmark must be non-empty and have unique sample IDs")
     cache_path = ROOT / "out" / "tmp" / f"nl_cond_cache_{args.tag}.jsonl"
     errors: list[dict[str, str]] = []
+    cache_stats: dict[str, Any] = {}
     parse_start = time.perf_counter()
     parsed_map = _parse_all_conditions(
         rows,
@@ -367,6 +613,7 @@ def main() -> None:
         cache_path=cache_path,
         refresh_cache=args.refresh_cache,
         recovery_model=args.recovery_model,
+        cache_stats=cache_stats,
     )
 
     parse_elapsed_s = time.perf_counter() - parse_start
@@ -424,10 +671,13 @@ def main() -> None:
                 if hit1 and ok_m:
                     st["joint"] += 1
 
+            content_fp, field_fps = _build_item_fingerprints(row)
             item_records.append(
                 {
                     "id": rid,
                     "track": trk,
+                    "content_fingerprint": content_fp,
+                    "field_fingerprints": field_fps,
                     "top1": int(hit1),
                     "top4": int(hit4),
                     "mech_gate": int(ok_m),
@@ -539,12 +789,26 @@ def main() -> None:
         print(f"  Track_1_Curated          | Top-1: {c_hit1}/{len(t1_rows)} ({curated_t1_summary['top1_pct']:.2f}%) | Top-4: {c_hit4}/{len(t1_rows)} ({curated_t1_summary['top4_pct']:.2f}%)")
 
     significance: dict[str, Any] = {}
+    baseline_pairing: dict[str, Any] = {"paired": False, "verified": False, "status": "none"}
     if args.baseline_report:
         bp = Path(args.baseline_report)
         if not bp.is_absolute():
             bp = ROOT / bp
         baseline = json.loads(bp.read_text(encoding="utf-8"))
-        significance = _compare_reports(baseline, item_records, curated_t1_vec)
+        significance = _compare_reports(
+            baseline,
+            item_records,
+            curated_t1_vec,
+            allow_unverified_baseline=args.allow_unverified_baseline,
+        )
+        first_metric = next(iter(significance.values()), {})
+        baseline_pairing = {
+            "paired": True,
+            "baseline_report": str(args.baseline_report),
+            "verified": bool(first_metric.get("pairing_verified", False)),
+            "status": str(first_metric.get("pairing_status", "unknown")),
+            "allow_unverified_baseline": bool(args.allow_unverified_baseline),
+        }
         print(f"\n=== Significance vs {bp.name} ===")
         print(json.dumps(significance, indent=2, ensure_ascii=False))
 
@@ -552,6 +816,18 @@ def main() -> None:
     out_path.parent.mkdir(parents=True, exist_ok=True)
     report = {
         "tag": args.tag,
+        "report_fingerprint_schema": REPORT_FP_SCHEMA,
+        "benchmark_metadata": {
+            "bench": str(args.bench),
+            "bench_sha256": bench_sha256,
+            "n_items": len(rows),
+            "max_items": args.max_items,
+            "item_content_fingerprints_sha256": _json_sha256(
+                [r["content_fingerprint"] for r in item_records]
+            ),
+        },
+        "cache_metadata": cache_stats,
+        "baseline_pairing": baseline_pairing,
         "arguments": vars(args),
         "parse_elapsed_s": round(parse_elapsed_s, 4),
         "errors": errors,

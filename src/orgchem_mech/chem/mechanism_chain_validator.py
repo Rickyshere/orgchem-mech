@@ -152,11 +152,76 @@ def _check_mol_electronic_integrity(mols: list[Chem.Mol], *, allow_radical: bool
     return no_dummy, octet_ok, rad_count, tot_q, tot_e
 
 
+def _mcv_frag_info(tok: str, mol_cache: dict[Any, Any]) -> dict[str, Any] | None:
+    key = ("mcv_frag", tok)
+    if key in mol_cache:
+        return mol_cache[key]
+    m = Chem.MolFromSmiles(tok)
+    if m is None:
+        mol_cache[key] = None
+        return None
+    nodum_p, oct_p, rad_p, tot_q, tot_e = _check_mol_electronic_integrity([m], allow_radical=False)
+    _, _, rad_a, _, _ = _check_mol_electronic_integrity([m], allow_radical=True)
+    info = {
+        "mol": m,
+        "canon": _canon(Chem.MolToSmiles(m, isomericSmiles=False, canonical=True)),
+        "heavy_atoms": m.GetNumHeavyAtoms(),
+        "no_dummy": nodum_p,
+        "octet_ok": oct_p,
+        "rad_polar": rad_p,
+        "rad_allow": rad_a,
+        "tot_q": tot_q,
+        "tot_e": tot_e,
+    }
+    mol_cache[key] = info
+    return info
+
+
+def _mcv_side_summary(
+    side_smi: str,
+    *,
+    allow_radical: bool,
+    mol_cache: dict[Any, Any],
+) -> tuple[bool, bool, bool, int, int, int, list[str], set[str]]:
+    key = ("mcv_side", side_smi, allow_radical)
+    if key in mol_cache:
+        return mol_cache[key]
+    ok = True
+    no_dummy = True
+    octet_ok = True
+    rad_count = 0
+    tot_q = 0
+    tot_e = 0
+    canons: list[str] = []
+    any_frag = False
+    for tok in side_smi.split("."):
+        t = tok.strip()
+        if not t:
+            continue
+        info = _mcv_frag_info(t, mol_cache)
+        if info is None:
+            ok = False
+        else:
+            any_frag = True
+            no_dummy = no_dummy and info["no_dummy"]
+            octet_ok = octet_ok and info["octet_ok"]
+            rad_count += info["rad_allow"] if allow_radical else info["rad_polar"]
+            tot_q += info["tot_q"]
+            tot_e += info["tot_e"]
+            canons.append(info["canon"])
+    sanitized_ok = ok and any_frag
+    canons.sort()
+    res = (sanitized_ok, no_dummy, octet_ok, rad_count, tot_q, tot_e, canons, set(canons))
+    mol_cache[key] = res
+    return res
+
+
 def audit_reaction_step(
     rxn_smiles: str,
     step_index: int = 1,
     *,
     allow_radical: bool = False,
+    mol_cache: dict[Any, Any] | None = None,
 ) -> StepElectronAudit:
     """Audit one elementary or macro step `lhs>>rhs` for valence, octet, charge & electron parity."""
     issues: list[str] = []
@@ -178,14 +243,25 @@ def audit_reaction_step(
             )
 
         lhs_str, rhs_str = rxn_smiles.split(">>", 1)
-        lhs_mols, lhs_ok = _parse_side_mols(lhs_str)
-        rhs_mols, rhs_ok = _parse_side_mols(rhs_str)
-        sanitized_ok = lhs_ok and rhs_ok
+        if mol_cache is not None:
+            lhs_ok, l_nodum, l_oct, l_rad, l_q, l_e, l_can, _ = _mcv_side_summary(
+                lhs_str, allow_radical=allow_radical, mol_cache=mol_cache
+            )
+            rhs_ok, r_nodum, r_oct, r_rad, r_q, r_e, r_can, _ = _mcv_side_summary(
+                rhs_str, allow_radical=allow_radical, mol_cache=mol_cache
+            )
+            sanitized_ok = lhs_ok and rhs_ok
+        else:
+            lhs_mols, lhs_ok = _parse_side_mols(lhs_str)
+            rhs_mols, rhs_ok = _parse_side_mols(rhs_str)
+            sanitized_ok = lhs_ok and rhs_ok
+            l_nodum, l_oct, l_rad, l_q, l_e = _check_mol_electronic_integrity(lhs_mols, allow_radical=allow_radical)
+            r_nodum, r_oct, r_rad, r_q, r_e = _check_mol_electronic_integrity(rhs_mols, allow_radical=allow_radical)
+            l_can = sorted(_canon(Chem.MolToSmiles(m, isomericSmiles=False, canonical=True)) for m in lhs_mols)
+            r_can = sorted(_canon(Chem.MolToSmiles(m, isomericSmiles=False, canonical=True)) for m in rhs_mols)
+
         if not sanitized_ok:
             issues.append("RDKit sanitization failed on LHS or RHS")
-
-        l_nodum, l_oct, l_rad, l_q, l_e = _check_mol_electronic_integrity(lhs_mols, allow_radical=allow_radical)
-        r_nodum, r_oct, r_rad, r_q, r_e = _check_mol_electronic_integrity(rhs_mols, allow_radical=allow_radical)
 
         no_dummy_ok = l_nodum and r_nodum
         octet_ok = l_oct and r_oct
@@ -193,9 +269,6 @@ def audit_reaction_step(
         closed_shell_ok = allow_radical or (r_rad <= l_rad)
         charge_conserved = l_q == r_q
         electron_parity_ok = allow_radical or ((l_e % 2) == (r_e % 2))
-
-        l_can = sorted(_canon(Chem.MolToSmiles(m, isomericSmiles=False, canonical=True)) for m in lhs_mols)
-        r_can = sorted(_canon(Chem.MolToSmiles(m, isomericSmiles=False, canonical=True)) for m in rhs_mols)
         non_trivial_ok = l_can != r_can
 
         if not no_dummy_ok:
@@ -484,7 +557,7 @@ def score_pathway_mechanism_plausibility(
 
 def audit_predicted_pathway(
     candidate: Any, *, require_charge_conservation_on_elementary: bool = True, raise_on_macro_error: bool = False,
-    compute_plausibility: bool = True,
+    compute_plausibility: bool = True, mol_cache: dict[Any, Any] | None = None,
 ) -> MechanismChainAuditReport:
     """Always audit the product, chain and macro conservation. Only soft scoring is optional."""
     issues: list[str] = []
@@ -499,10 +572,14 @@ def audit_predicted_pathway(
     # 1. Audit major product itself
     rct_smi = getattr(candidate, "reactant_smiles", "") or ""
     with suppress_rdkit_warnings():
-        rct_mols, _ = _parse_side_mols(rct_smi)
-        _, _, rct_rad, _, _ = _check_mol_electronic_integrity(rct_mols, allow_radical=allow_radical)
-        p_mols, p_ok = _parse_side_mols(major_smi)
-        p_nodum, p_oct, p_rad, _, _ = _check_mol_electronic_integrity(p_mols, allow_radical=allow_radical)
+        if mol_cache is not None:
+            _, _, _, rct_rad, _, _, _, _ = _mcv_side_summary(rct_smi, allow_radical=allow_radical, mol_cache=mol_cache)
+            p_ok, p_nodum, p_oct, p_rad, _, _, _, _ = _mcv_side_summary(major_smi, allow_radical=allow_radical, mol_cache=mol_cache)
+        else:
+            rct_mols, _ = _parse_side_mols(rct_smi)
+            _, _, rct_rad, _, _ = _check_mol_electronic_integrity(rct_mols, allow_radical=allow_radical)
+            p_mols, p_ok = _parse_side_mols(major_smi)
+            p_nodum, p_oct, p_rad, _, _ = _check_mol_electronic_integrity(p_mols, allow_radical=allow_radical)
     p_cs = allow_radical or (p_rad <= rct_rad)
 
     if not p_ok:
@@ -523,12 +600,16 @@ def audit_predicted_pathway(
         rxn_smi = st[2] if isinstance(st, (tuple, list)) and len(st) >= 3 else ""
         if not rxn_smi:
             continue
-        sa = audit_reaction_step(rxn_smi, step_index=idx, allow_radical=allow_radical)
+        sa = audit_reaction_step(rxn_smi, step_index=idx, allow_radical=allow_radical, mol_cache=mol_cache)
         step_audits.append(sa)
         if ">>" in rxn_smi:
             l_part, r_part = rxn_smi.split(">>", 1)
-            step_lhs_sets.append({_canon(t) for t in l_part.split(".") if t.strip()})
-            step_rhs_sets.append({_canon(t) for t in r_part.split(".") if t.strip()})
+            if mol_cache is not None:
+                step_lhs_sets.append(_mcv_side_summary(l_part, allow_radical=allow_radical, mol_cache=mol_cache)[7])
+                step_rhs_sets.append(_mcv_side_summary(r_part, allow_radical=allow_radical, mol_cache=mol_cache)[7])
+            else:
+                step_lhs_sets.append({_canon(t) for t in l_part.split(".") if t.strip()})
+                step_rhs_sets.append({_canon(t) for t in r_part.split(".") if t.strip()})
 
     # 3. Check mechanism-chain continuity across consecutive steps
     chain_continuity_ok = True
@@ -541,10 +622,16 @@ def audit_predicted_pathway(
             has_shared_organic = False
             with suppress_rdkit_warnings():
                 for s in shared:
-                    m = Chem.MolFromSmiles(s)
-                    if m is not None and m.GetNumHeavyAtoms() >= 2:
-                        has_shared_organic = True
-                        break
+                    if mol_cache is not None:
+                        info = _mcv_frag_info(s, mol_cache)
+                        if info is not None and info["heavy_atoms"] >= 2:
+                            has_shared_organic = True
+                            break
+                    else:
+                        m = Chem.MolFromSmiles(s)
+                        if m is not None and m.GetNumHeavyAtoms() >= 2:
+                            has_shared_organic = True
+                            break
             if not has_shared_organic and not shared:
                 chain_continuity_ok = False
                 issues.append(f"Mechanism chain discontinuity between step {i + 1} and step {i + 2}")
@@ -552,8 +639,13 @@ def audit_predicted_pathway(
     # 4. Check final step RHS links to major_product_smiles
     final_product_linked_ok = True
     if step_rhs_sets and major_smi:
-        canon_major = _canon(major_smi)
-        major_frags = {_canon(t) for t in major_smi.split(".") if t.strip()}
+        if mol_cache is not None:
+            canon_major_info = _mcv_frag_info(major_smi, mol_cache)
+            canon_major = canon_major_info["canon"] if canon_major_info is not None else major_smi.strip()
+            major_frags = _mcv_side_summary(major_smi, allow_radical=allow_radical, mol_cache=mol_cache)[7]
+        else:
+            canon_major = _canon(major_smi)
+            major_frags = {_canon(t) for t in major_smi.split(".") if t.strip()}
         last_rhs = step_rhs_sets[-1]
         if canon_major not in last_rhs and not (major_frags & last_rhs):
             # Allow workup proton neutralization on L2 beam search final step
@@ -600,7 +692,10 @@ def audit_predicted_pathway(
         reag_disp = (getattr(candidate, "reagents_display", "") or "").strip()
         if reag_disp in ("极性基元多步推导", "基元极性电子流", "极性基元步骤"):
             reag_disp = ""
-        mrep = audit_macro_conservation(init_frags, reag_disp, candidate, pool=None)
+        if mol_cache is not None:
+            mrep = audit_macro_conservation(init_frags, reag_disp, candidate, pool=None, mol_cache=mol_cache)
+        else:
+            mrep = audit_macro_conservation(init_frags, reag_disp, candidate, pool=None)
         macro_conservation_ok = len(mrep.red_flags) == 0
         macro_conservation_issues = list(mrep.red_flags)
     except Exception:
