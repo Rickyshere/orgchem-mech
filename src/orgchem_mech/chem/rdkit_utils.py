@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 from contextlib import contextmanager
+import threading
 from typing import Iterator
 
 from rdkit import Chem, RDLogger
@@ -13,14 +14,22 @@ class SmilesParseError(ValueError):
     """Raised when RDKit cannot parse a SMILES string."""
 
 
+_SUPPRESS_DEPTH = threading.local()
+
+
 @contextmanager
 def suppress_rdkit_warnings() -> Iterator[None]:
     """Temporarily silence non-fatal RDKit warnings during canonical normalization."""
-    RDLogger.DisableLog("rdApp.warning")
+    depth = getattr(_SUPPRESS_DEPTH, "depth", 0)
+    if depth == 0:
+        RDLogger.DisableLog("rdApp.warning")
+    _SUPPRESS_DEPTH.depth = depth + 1
     try:
         yield
     finally:
-        RDLogger.EnableLog("rdApp.warning")
+        _SUPPRESS_DEPTH.depth = depth
+        if depth == 0:
+            RDLogger.EnableLog("rdApp.warning")
 
 
 def default_valence_electrons(atomic_num: int) -> int:

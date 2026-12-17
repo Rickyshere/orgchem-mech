@@ -62,11 +62,27 @@ def probabilities(logits):
     return (p/p.sum()).tolist()
 
 
-def one_step(model,smiles,counters,*,compute_plausibility=True):
-    graph=make_graph(smiles)
-    scores,_=predict(model,graph)
+def one_step(model,smiles,counters,*,compute_plausibility=True,mol_cache=None,perf_counts=None,graph=None,first_scorer=None):
+    graph=make_graph(smiles) if graph is None else graph
+    scores,out=predict(model,graph)
+    first_pos_edges=None
+    if first_scorer is not None:
+        scored=first_scorer(graph,scores,out)
+        if isinstance(scored,tuple):
+            scores,first_pos_edges=scored
+        else:
+            scores=scored
+    extra_kw={'pos_edges':first_pos_edges} if first_pos_edges is not None else {}
+    if decode is _ORIG_DECODE and (mol_cache is not None or perf_counts is not None):
+        return decode(graph,scores,width=P['width'],limit=P['beam'],counts=counters,
+                      compute_plausibility=compute_plausibility,mol_cache=mol_cache,
+                      perf_counts=perf_counts,**extra_kw)
     return decode(graph,scores,width=P['width'],limit=P['beam'],counts=counters,
-                  compute_plausibility=compute_plausibility)
+                  compute_plausibility=compute_plausibility,**extra_kw)
+
+
+_ORIG_ONE_STEP=one_step
+_ORIG_DECODE=decode
 
 
 def ranked(records):
@@ -82,20 +98,34 @@ def one_records(proposals):
 
 
 @torch.inference_mode()
-def recursive(model,smiles,counters,*,first_model=None,conditional=None,fast=False,top_one=False):
+def recursive(model,smiles,counters,*,first_model=None,conditional=None,fast=False,top_one=False,
+              dedup_intra=True,perf_counts=None,first_scorer=None):
     """Best-first beam with explicit STOP branches and no target or reference depth."""
     start=time.perf_counter()
     def elapsed():
         return (time.perf_counter()-start)*1000
     policy=model if first_model is None else first_model
+    dedup=bool(fast and dedup_intra)
+    mol_cache={} if dedup else None
+    decoded_cache={} if dedup else None
+    root_graph=None
     if fast:
-        root=one_step(policy,smiles,counters,compute_plausibility=False)
+        if (dedup or first_scorer is not None) and one_step is _ORIG_ONE_STEP:
+            root_graph=make_graph(smiles)
+            root=one_step(policy,smiles,counters,compute_plausibility=False,mol_cache=mol_cache,
+                          perf_counts=perf_counts,graph=root_graph,first_scorer=first_scorer)
+        else:
+            root=one_step(policy,smiles,counters,compute_plausibility=False)
     else:
-        root=one_step(policy,smiles,counters)
+        if first_scorer is not None and one_step is _ORIG_ONE_STEP:
+            root=one_step(policy,smiles,counters,first_scorer=first_scorer)
+        else:
+            root=one_step(policy,smiles,counters)
     first_ms=elapsed()
     stop_kwargs={}
     if conditional is not None:
-        x,_,_,_,src,dst,batch,n=pack_graphs([make_graph(smiles)],'cpu')
+        init_g=root_graph if root_graph is not None else make_graph(smiles)
+        x,_,_,_,src,dst,batch,n=pack_graphs([init_g],'cpu')
         stop_kwargs=dict(conditional=conditional,initial=model.encode(x,src,dst,batch,n)[1])
     graphs={}
     finished,live,snapshots=[],[],[]
@@ -143,9 +173,24 @@ def recursive(model,smiles,counters,*,first_model=None,conditional=None,fast=Fal
             counters['expansion_limit']+=1
             break
         path,prefix,g=live.pop(0)
-        scores,_=predict(model,g)
-        props=decode(g,scores,width=P['width'],limit=P['beam'],counts=counters,
-                     compute_plausibility=not fast)
+        if dedup and g.smiles in decoded_cache:
+            props,delta_counts=decoded_cache[g.smiles]
+            counters.update(delta_counts)
+            if perf_counts is not None:
+                perf_counts['expansion_cache_hits']+=1
+        else:
+            scores,_=predict(model,g)
+            before_counts=Counter(counters) if dedup else None
+            if decode is _ORIG_DECODE and mol_cache is not None:
+                props=decode(g,scores,width=P['width'],limit=P['beam'],counts=counters,
+                             compute_plausibility=not fast,mol_cache=mol_cache,perf_counts=perf_counts)
+            else:
+                props=decode(g,scores,width=P['width'],limit=P['beam'],counts=counters,
+                             compute_plausibility=not fast)
+            if dedup:
+                decoded_cache[g.smiles]=(props,counters-before_counts)
+    if dedup and perf_counts is not None:
+        perf_counts['mol_cache_entries']+=len(mol_cache)
     return root,first_ms,snapshots
 
 

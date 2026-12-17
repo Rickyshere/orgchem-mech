@@ -1,0 +1,64 @@
+{
+  "seed": 42,
+  "cohort": "both",
+  "n": 96,
+  "fast_base": {
+    "n": 96,
+    "dedup_intra": false,
+    "total_ms": 64402.9,
+    "mean_ms": 670.86,
+    "components_ms": {
+      "make_graph_ms": 11113.72,
+      "model_inference_ms": 2792.1,
+      "predict_ms": 1602.48,
+      "stop_scores_ms": 1189.63,
+      "decode_paths_ms": 248.11,
+      "materialize_ms": 8203.68,
+      "audit_total_ms": 40260.23,
+      "audit_macro_sub_ms": 19483.88,
+      "audit_step_sub_ms": 9740.21
+    },
+    "calls": {
+      "make_graph": 4584,
+      "predict": 679,
+      "paths": 679,
+      "materialize": 14324,
+      "audit_step": 5514,
+      "audit_macro": 5514,
+      "audit_total": 5514,
+      "stop_scores": 679
+    },
+    "perf_counts": {}
+  },
+  "fast_opt": {
+    "n": 96,
+    "dedup_intra": true,
+    "total_ms": 27678.13,
+    "mean_ms": 288.31,
+    "components_ms": {
+      "make_graph_ms": 9573.35,
+      "model_inference_ms": 2388.03,
+      "predict_ms": 1332.64,
+      "stop_scores_ms": 1055.39,
+      "decode_paths_ms": 214.02,
+      "materialize_ms": 6532.9,
+      "audit_total_ms": 7456.27,
+      "audit_macro_sub_ms": 4852.83,
+      "audit_step_sub_ms": 158.8
+    },
+    "calls": {
+      "make_graph": 4584,
+      "predict": 652,
+      "paths": 652,
+      "materialize": 13751,
+      "audit_step": 5296,
+      "audit_macro": 5296,
+      "audit_total": 5296,
+      "stop_scores": 679
+    },
+    "perf_counts": {
+      "mol_cache_entries": 27113,
+      "expansion_cache_hits": 27
+    }
+  }
+}
