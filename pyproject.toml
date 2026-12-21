@@ -8,7 +8,8 @@ version = "0.1.0"
 description = "Neuro-symbolic deterministic verifier and publication-grade SVG arrow-pushing renderer for undergraduate organic chemistry mechanisms"
 readme = "README.md"
 requires-python = ">=3.11"
-license = "MIT"
+license = "LicenseRef-MITNC-1.0"
+license-files = ["LICENSE"]
 dependencies = [
     "rdkit>=2025.3.1",
     "synkit>=1.6.2",
